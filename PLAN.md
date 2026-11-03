@@ -29,7 +29,7 @@
   - Do: read the official tutorial (https://docs.astro.build/en/tutorial/0-introduction/) plus the docs on on-demand rendering, adapters, middleware, Actions, `astro:env`, and React islands (`client:*` directives).
   - Done when: `docs/decisions.md` has a short "Astro conventions we follow" note (rendering mode, islands policy, Actions for mutations, env schema).
 
-- [ ] **1.2 Inspect the Notion workspace (read-only, no import yet)**
+- [x] **1.2 Inspect the Notion workspace (read-only, no import yet)**
   - Do: with the Notion MCP tools, fetch the root page, walk all child pages and databases, and list the data sources with their property schemas and row counts. Identify the blog posts database/pages, the planning/tasks database, the people and any other relevant content. Fetch the Notion users list.
   - Done when: `docs/notion-migration.md` contains an **inventory** (what exists, where, how many items, property schemas, sample row) and a list of open questions. Nothing is written to Firestore or Notion.
 
