@@ -45,3 +45,11 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **`notionExtra`** map on posts and tasks for migrated properties without a target field (was only mentioned in §9).
 - **Tag ID = slug of the name**, so case-insensitive uniqueness is enforced by Firestore itself instead of app code.
 - AGENTS.md §1 and §4 updated to match; details in `docs/data-model.md`.
+
+## 2026-11-03 — Firebase tooling (PLAN 1.5)
+
+- `firebase-tools` is a **devDependency** (not a global install), so every teammate runs the same CLI version via `npm run emulators`.
+- firebase-tools 15 requires **Java 21+** for the Firestore emulator. Ian's machine: OpenJDK 21 via Homebrew, registered in `~/Library/Java/JavaVirtualMachines` (Zulu 17 stays installed).
+- Admin init lives in `src/lib/server/admin-init.ts` and takes plain options, so the Astro server (values from `astro:env`) and `scripts/` (values from `process.env`, since `astro:env` doesn't work there) share one implementation. `firebase-admin.ts` is the only place that wires it to `astro:env`.
+- The client SDK only initialises Auth (sign-in → ID token). No client Firestore yet, since all reads are server-side.
+- `SESSION_COOKIE_NAME` is server/public with default `session` (not a secret). `BLOB_READ_WRITE_TOKEN` and `FIREBASE_SERVICE_ACCOUNT_BASE64` are server secrets, optional until they are needed.

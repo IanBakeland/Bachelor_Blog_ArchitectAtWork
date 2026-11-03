@@ -1,11 +1,38 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import react from '@astrojs/react';
 import vercel from '@astrojs/vercel';
+
+const publicClient = {
+  context: /** @type {const} */ ('client'),
+  access: /** @type {const} */ ('public'),
+};
+const serverSecret = {
+  context: /** @type {const} */ ('server'),
+  access: /** @type {const} */ ('secret'),
+};
 
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
   integrations: [react()],
   adapter: vercel(),
+  env: {
+    schema: {
+      // Public Firebase web config (safe in the browser bundle).
+      PUBLIC_FIREBASE_API_KEY: envField.string(publicClient),
+      PUBLIC_FIREBASE_AUTH_DOMAIN: envField.string(publicClient),
+      PUBLIC_FIREBASE_PROJECT_ID: envField.string(publicClient),
+      PUBLIC_FIREBASE_APP_ID: envField.string(publicClient),
+      USE_FIREBASE_EMULATORS: envField.boolean({ ...publicClient, default: false }),
+      // Server-only.
+      FIREBASE_SERVICE_ACCOUNT_BASE64: envField.string({ ...serverSecret, optional: true }),
+      BLOB_READ_WRITE_TOKEN: envField.string({ ...serverSecret, optional: true }),
+      SESSION_COOKIE_NAME: envField.string({
+        context: 'server',
+        access: 'public',
+        default: 'session',
+      }),
+    },
+  },
 });

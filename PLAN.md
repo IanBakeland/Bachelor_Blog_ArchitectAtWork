@@ -41,7 +41,7 @@
   - Do: `npm create astro@latest` (minimal, TypeScript strict). Add `@astrojs/react` and `@astrojs/vercel` (or the adapter chosen in 0.2) and set `output: 'server'`. Add ESLint, Prettier, Vitest and Playwright config, plus `tsx` for scripts. Styling is **plain CSS only**: do **not** add Tailwind or any CSS framework (decline it if the scaffolder offers it). Add the npm scripts from AGENTS.md §10.
   - Done when: `npm run dev` serves a placeholder page, and `npm run check`, `npm run lint`, `npm test` and `npm run build` all pass.
 
-- [ ] **1.5 Firebase project config and emulators**
+- [x] **1.5 Firebase project config and emulators**
   - Do: add `firebase.json` (auth and firestore emulators + rules file), `.firebaserc`, and a placeholder `firestore.rules` (deny all for now). Define env in `astro.config.mjs` with `envField`: `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_AUTH_DOMAIN`, `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_APP_ID`, `USE_FIREBASE_EMULATORS` (public, boolean), `FIREBASE_SERVICE_ACCOUNT_BASE64` (server, secret, optional when using emulators), `SESSION_COOKIE_NAME`, `BLOB_READ_WRITE_TOKEN` (server, secret; from a free dev Vercel Blob store locally). Write `.env.example`. Create `src/lib/server/firebase-admin.ts` and `src/lib/client/firebase.ts`, both emulator-aware.
   - Done when: `npm run emulators` starts Auth and Firestore. A smoke script writes and reads a doc through the Admin SDK against the emulator. No secret appears in the client bundle (grep `dist/` for `private_key`).
 
