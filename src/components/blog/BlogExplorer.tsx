@@ -14,13 +14,14 @@ import {
 import { formatDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
-import { CategoryBadge, TagChip } from '../ui/Badges';
+import { CategoryBadge } from '../ui/Badges';
 import { Button } from '../ui/Button';
 import { Combobox } from '../ui/Combobox';
 import { EmptyState } from '../ui/EmptyState';
 import { DateInput, Input, Select } from '../ui/Field';
 import { Icon } from '../ui/Icon';
 import { SegmentedControl } from '../ui/SegmentedControl';
+import { PostCard } from './PostCard';
 import './blog-explorer.css';
 
 interface Props {
@@ -312,37 +313,15 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
           {results.map((p) => {
             const author = personById.get(p.authorId);
             return (
-              <li key={p.id} className="post-card">
-                <a href={`/blog/${p.slug}`} className="post-card__link">
-                  {p.coverUrl ? (
-                    <img
-                      className="post-card__cover"
-                      src={p.coverUrl}
-                      alt={p.coverAlt ?? ''}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="post-card__cover post-card__cover--empty" aria-hidden="true" />
-                  )}
-                  <span className="post-card__body">
-                    <CategoryBadge category={p.category} />
-                    <span className="post-card__title">{p.title}</span>
-                    {p.excerpt && <span className="post-card__excerpt">{p.excerpt}</span>}
-                  </span>
-                </a>
-                <span className="post-card__meta">
-                  {author && <Avatar person={author} size="sm" decorative />}
-                  <span className="meta">
-                    {author?.name ?? '—'} · {formatDay(p.date)}
-                  </span>
-                </span>
-                {p.tagIds.length > 0 && (
-                  <span className="post-card__tags">
-                    {p.tagIds
-                      .map((t) => tagById.get(t))
-                      .map((t) => t && <TagChip key={t.id} name={t.name} color={t.color} />)}
-                  </span>
-                )}
+              <li key={p.id}>
+                <PostCard
+                  headingLevel={2}
+                  post={{
+                    ...p,
+                    author,
+                    tags: p.tagIds.map((t) => tagById.get(t)).filter((t) => t !== undefined),
+                  }}
+                />
               </li>
             );
           })}

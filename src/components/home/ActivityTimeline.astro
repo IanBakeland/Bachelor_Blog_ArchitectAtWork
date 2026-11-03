@@ -1,0 +1,109 @@
+---
+// Hero graphic: one mark per week since the first recorded activity.
+// Bar height = hours logged that week; a dot under the axis = a post published.
+import type { WeekActivity } from '../../lib/stats';
+import { formatDay } from '../../lib/time/dates';
+import { formatDuration } from '../../lib/time/duration';
+
+interface Props {
+  weeks: WeekActivity[];
+}
+const { weeks } = Astro.props;
+const shown = weeks.slice(-16); // the last 16 weeks keep the graphic readable
+const W = 600;
+const H = 150;
+const axis = 104;
+// Fixed spacing for at least 12 slots: early on the weeks fill from the left and the
+// rest of the axis is drawn dashed ("still to come"), without inventing an end date.
+const step = (W - 40) / Math.max(shown.length - 1, 11);
+const lastX = 20 + (shown.length - 1) * step;
+const max = Math.max(60, ...shown.map((w) => w.minutes));
+const current = weeks.at(-1);
+const totalMinutes = weeks.reduce((s, w) => s + w.minutes, 0);
+const totalPosts = weeks.reduce((s, w) => s + w.posts, 0);
+const label = `Activity per week: week ${current?.number ?? 1}, ${formatDuration(totalMinutes)} logged, ${totalPosts} posts published`;
+---
+
+<figure class="timeline" aria-label={label}>
+  <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+    <line x1="20" y1={axis} x2={lastX} y2={axis} class="axis"></line>
+    {lastX < W - 20 && <line x1={lastX} y1={axis} x2={W - 20} y2={axis} class="axis-future" />}
+    {shown.map((w, i) => {
+      const x = shown.length > 1 ? 20 + i * step : W / 2;
+      const h = w.minutes ? Math.max(4, (w.minutes / max) * 80) : 0;
+      return (
+        <g>
+          <title>{`Week ${w.number} (from ${formatDay(w.start)}): ${formatDuration(w.minutes)}, ${w.posts} posts`}</title>
+          <line x1={x} y1={axis - 4} x2={x} y2={axis + 4} class="tick" />
+          {h > 0 && (
+            <rect
+              x={x - 5}
+              y={axis - h}
+              width="10"
+              height={h}
+              rx="1"
+              class:list={['bar', { now: w.current }]}
+            />
+          )}
+          {w.current && <circle cx={x} cy={axis} r="5" class="now-dot" />}
+          {w.posts > 0 && (
+            <circle cx={x} cy={axis + 16} r={Math.min(3 + w.posts, 7)} class="post-dot" />
+          )}
+          {(i === 0 || w.current || i % 4 === 0) && (
+            <text x={x} y={H - 6} class="label">
+              W{w.number}
+            </text>
+          )}
+        </g>
+      );
+    })}
+  </svg>
+  <figcaption class="meta">
+    Week {current?.number ?? 1} · {formatDuration(totalMinutes)} logged · {totalPosts}
+    {totalPosts === 1 ? ' post' : ' posts'}
+  </figcaption>
+</figure>
+
+<style>
+  .timeline {
+    margin: 0;
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: var(--border);
+    border-radius: var(--radius-2);
+  }
+  svg {
+    inline-size: 100%;
+  }
+  .axis {
+    stroke: var(--color-text);
+  }
+  .axis-future {
+    stroke: var(--color-rule-strong);
+    stroke-dasharray: 3 5;
+  }
+  .tick {
+    stroke: var(--color-rule-strong);
+  }
+  .bar {
+    fill: var(--color-text);
+  }
+  .bar.now,
+  .now-dot {
+    fill: var(--cat-design);
+  }
+  .post-dot {
+    fill: var(--color-surface);
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--color-text-muted);
+    text-anchor: middle;
+  }
+  figcaption {
+    margin-block-start: var(--space-2);
+  }
+</style>

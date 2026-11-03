@@ -2,6 +2,9 @@ export const SITE = {
   name: 'Bachelorproef Blog: Architect@work',
   shortName: 'Architect@work',
   school: 'Howest · DEVINE',
+  /** The research question (from the team's Notion stakeholder post). */
+  researchQuestion:
+    "How can the arrival zone of ARCHITECT@WORK Kortrijk change from a passive passage into an experience that expresses the event's curated identity and connects visitors from their first steps inside?",
   nav: [
     { href: '/', label: 'Home' },
     { href: '/blog', label: 'Blog' },

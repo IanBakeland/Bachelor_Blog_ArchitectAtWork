@@ -113,7 +113,7 @@
   - Do: `/blog`. The server loads published posts' **metadata only** (no `content`), plus per-post time totals. A React island provides a list/gallery toggle; filters for category (3 always visible), tags (multi, AND/OR toggle optional), author/contributor, and date range (from–to, plus quick presets); and search (debounced, over title + excerpt + `searchText`). Show a result count, removable filter chips with "Clear all", sort (newest, oldest, title), state synced to URL params, and empty states ("No posts match" with a clear-filters button; "No posts yet" with a CTA for editors). Add `/blog/drafts` for editors.
   - Done when: unit tests cover the filter logic (combinations). e2e: apply category + tag + author + search → the correct count, removing a chip updates the results, and the URL can be shared.
 
-- [ ] **4.6 Homepage**
+- [x] **4.6 Homepage**
   - Do: hero (title, description, team identity, restrained grid/timeline graphic, "Explore the blog" link); team section from the `users` collection (photo or placeholder from `public/team/`, name, thesis role); recent posts (3–6 published); progress overview (total hours, published posts, tasks done, tasks in progress), all computed live and visible to everyone (drafts excluded).
   - Done when: the numbers match the database (an integration test seeds the emulator and asserts the rendered numbers), and the page looks finished at 1440px.
 

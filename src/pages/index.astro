@@ -1,33 +1,141 @@
 ---
 import AppLayout from '../layouts/AppLayout.astro';
+import ActivityTimeline from '../components/home/ActivityTimeline.astro';
+import { PostCard } from '../components/blog/PostCard';
 import { Avatar } from '../components/ui/Avatar';
-import { listActiveUsers } from '../lib/server/repos/users';
+import { buttonClass } from '../components/ui/Button';
+import { EmptyState } from '../components/ui/EmptyState';
+import { SITE } from '../config/site';
+import { personOf } from '../lib/people';
+import { listPublishedMeta } from '../lib/server/repos/posts';
+import { listTags } from '../lib/server/repos/tags';
+import { listTasks } from '../lib/server/repos/tasks';
+import { listEntries } from '../lib/server/repos/timeEntries';
+import { listActiveUsers, listUsers } from '../lib/server/repos/users';
+import { progressStats, weeklyActivity } from '../lib/stats';
+import { toDay, today } from '../lib/time/dates';
 
-// Placeholder homepage: the real one comes in Phase 5. The team section is real data already.
-const team = await listActiveUsers();
+// Everything below is computed from the database on each request; drafts never count.
+const [team, everyone, published, tasks, entries, tags] = await Promise.all([
+  listActiveUsers(),
+  listUsers(),
+  listPublishedMeta(),
+  listTasks(),
+  listEntries(),
+  listTags(),
+]);
+
+const stats = progressStats({ entries, posts: published, tasks });
+const hours = Math.floor(stats.totalMinutes / 60);
+const restMinutes = stats.totalMinutes % 60;
+const weeks = weeklyActivity({
+  entryDays: entries.map((e) => ({ day: e.date, minutes: e.durationMinutes })),
+  postDays: published.map((p) => toDay(p.publishedAt ?? p.createdAt)),
+  today: today(),
+});
+
+const userById = new Map(everyone.map((u) => [u.id, u]));
+const tagById = new Map(tags.map((t) => [t.id, t]));
+const cards = published.slice(0, 6).map((p) => {
+  const author = userById.get(p.authorId);
+  return {
+    slug: p.slug,
+    title: p.title,
+    excerpt: p.excerpt,
+    category: p.category,
+    date: toDay(p.publishedAt ?? p.createdAt),
+    ...(p.coverImage ? { coverUrl: p.coverImage.url, coverAlt: p.coverImage.alt } : {}),
+    ...(author ? { author: personOf(author) } : {}),
+    tags: p.tagIds
+      .map((id) => tagById.get(id))
+      .filter((t) => t !== undefined)
+      .map((t) => ({ id: t.id, name: t.name, color: t.color })),
+  };
+});
+const isEditor = Boolean(Astro.locals.user);
 ---
 
-<AppLayout>
-  <h1>Bachelorproef Blog: Architect@work</h1>
-  <p class="lede">The full homepage comes in Phase 5.</p>
+<AppLayout description={SITE.researchQuestion}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <p class="eyebrow">{SITE.school} · Bachelor's thesis</p>
+      <h1 id="hero-title" class="display">
+        Architect<span class="at">@</span>work
+      </h1>
+      <p class="lede">{SITE.researchQuestion}</p>
+      <p class="hero-sub">Our research, design and code, documented week by week.</p>
+      <p>
+        <a href="/blog" class={buttonClass('primary', 'lg')}>
+          Explore the blog →
+        </a>
+      </p>
+    </div>
+    <ActivityTimeline weeks={weeks} />
+  </section>
 
-  <section class="team" aria-labelledby="team-title">
-    <h2 id="team-title" class="eyebrow">
+  <section class="block" aria-labelledby="progress-title">
+    <h2 id="progress-title" class="block-title">
+      Progress
+    </h2>
+    <dl class="stats" data-testid="progress">
+      <div>
+        <dt class="eyebrow">Hours logged</dt>
+        <dd data-stat="hours">
+          {hours}
+          <span class="unit">h</span>
+          {restMinutes > 0 && <span class="rest"> {restMinutes}m</span>}
+        </dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Published posts</dt>
+        <dd data-stat="posts">{stats.publishedPosts}</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Tasks done</dt>
+        <dd data-stat="done">{stats.tasksDone}</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Tasks in progress</dt>
+        <dd data-stat="in-progress">{stats.tasksInProgress}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="block" aria-labelledby="recent-title">
+    <div class="block-head">
+      <h2 id="recent-title" class="block-title">
+        Recent posts
+      </h2>
+      {cards.length > 0 && <a href="/blog">All posts →</a>}
+    </div>
+    {cards.length === 0 ? (
+      <EmptyState title="No posts yet">
+        The first posts are on their way.
+        {isEditor && (
+          <a slot="action" href="/blog/new" class={buttonClass('primary')}>
+            Write the first post
+          </a>
+        )}
+      </EmptyState>
+    ) : (
+      <ul class="cards">
+        {cards.map((post) => (
+          <li>
+            <PostCard post={post} />
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  <section class="block" aria-labelledby="team-title">
+    <h2 id="team-title" class="block-title">
       Team
     </h2>
-    <ul>
+    <ul class="team">
       {team.map((m) => (
         <li>
-          <Avatar
-            person={{
-              name: m.fullName,
-              initials: m.initials,
-              color: m.color,
-              ...(m.photoUrl ? { photoUrl: m.photoUrl } : {}),
-            }}
-            size="lg"
-            decorative
-          />
+          <Avatar person={personOf(m)} size="lg" decorative />
           <span>
             <span class="name">{m.fullName}</span>
             <span class="meta">{m.thesisRole}</span>
@@ -39,24 +147,116 @@ const team = await listActiveUsers();
 </AppLayout>
 
 <style>
-  .team {
-    margin-block-start: var(--space-7);
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-7) var(--space-8);
+    align-items: center;
+    padding: var(--space-7) var(--space-6);
+    background-color: var(--color-surface);
+    background-image: linear-gradient(var(--color-rule) 1px, transparent 1px);
+    background-size: 100% 2rem;
+    border: var(--border);
+    border-radius: var(--radius-2);
   }
-  ul {
+  .hero-text {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+  .at {
+    color: var(--cat-design);
+  }
+  .lede {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+    color: var(--color-text);
+    max-inline-size: 34ch;
+  }
+  .hero-sub {
+    color: var(--color-text-muted);
+  }
+  .block {
+    padding-block: var(--space-8) 0;
+  }
+  .block-head {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-5) var(--space-7);
-    margin: var(--space-4) 0 0;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .block-title {
+    margin-block-end: var(--space-5);
+    font-size: var(--step-3);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    border-block: 1px solid var(--color-text);
+  }
+  .stats > div {
+    padding: var(--space-5) var(--space-4);
+  }
+  .stats > div + div {
+    border-inline-start: var(--border);
+  }
+  .stats dd {
+    margin: var(--space-2) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit,
+  .rest {
+    font-family: var(--font-mono);
+    font-size: var(--step-1);
+    color: var(--color-text-muted);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-6) var(--space-5);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
-  li {
+  .team {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .team li {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: var(--border);
+    border-radius: var(--radius-2);
   }
   .name {
     display: block;
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--space-5) var(--space-4);
+    }
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stats > div:nth-child(3) {
+      border-inline-start: 0;
+    }
+    .stats > div:nth-child(n + 3) {
+      border-block-start: var(--border);
+    }
   }
 </style>

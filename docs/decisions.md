@@ -150,3 +150,10 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - Only tags and people that occur in published posts are offered as filters. Category toggles always show all three.
 - On small screens the filter panel starts collapsed unless filters are active.
 - Playwright now has `actionTimeout: 10s`, so a stuck action names itself instead of a silent 30 s test timeout. e2e tests clean up the posts they create.
+
+## 2026-11-03 — Homepage (PLAN 4.6)
+
+- Hero: the team's real research question (`SITE.researchQuestion`, from their Notion post) instead of placeholder copy. The graphic is a **real activity timeline**: one slot per week since the first logged time or published post (bars = hours, circles = posts, current week in the Design accent), fixed spacing for ≥ 12 slots with a dashed "still to come" axis. No thesis end date is invented.
+- Progress numbers (hours, published posts, tasks done / in progress) come from `progressStats()` over live Firestore reads on every request; drafts never count. Recent posts: the 6 newest published, via a shared `PostCard` that the blog gallery now also uses. Team: active users with photo or initials avatar (the initials avatar is the placeholder; no stock photos in `public/team/`).
+- The integration test compares the rendered numbers with a fresh Firestore count using `expect.poll`, because other e2e files change data in parallel.
+- Screenshots used temporary emulator-only demo data (`demo: true`), removed right after.
