@@ -33,7 +33,7 @@
   - Do: with the Notion MCP tools, fetch the root page, walk all child pages and databases, and list the data sources with their property schemas and row counts. Identify the blog posts database/pages, the planning/tasks database, the people and any other relevant content. Fetch the Notion users list.
   - Done when: `docs/notion-migration.md` contains an **inventory** (what exists, where, how many items, property schemas, sample row) and a list of open questions. Nothing is written to Firestore or Notion.
 
-- [ ] **1.3 Finalise architecture and schema**
+- [x] **1.3 Finalise architecture and schema**
   - Do: compare the AGENTS.md §4 data model with what Notion contains. Adjust fields if needed (for example extra Notion properties worth keeping). Write `docs/data-model.md` (collections, fields, invariants, indexes).
   - Done when: the data model is documented. Any deviation from AGENTS.md is recorded in `docs/decisions.md`, and AGENTS.md §4 is updated to match.
 

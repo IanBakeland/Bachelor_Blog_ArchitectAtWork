@@ -36,3 +36,12 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Sessions:** we do **not** use Astro's built-in `session` (needs a storage driver); the Firebase httpOnly session cookie is enough.
 - **v6/v7 gotchas:** the Rust compiler errors on unclosed tags and doesn't fix invalid nesting, so write valid HTML. `compressHTML` defaults to `'jsx'`, so add `{" "}` between adjacent inline elements where a space matters. `src/fetch.ts` is reserved. `import.meta.env` values are never coerced, another reason to use `astro:env`.
 - Not read in depth: the beginner tutorial (pages/layouts/components basics); conventions above come from the reference guides.
+
+## 2026-11-03 — Data model after the Notion inventory (PLAN 1.3)
+
+- **AI disclosure:** posts get `aiUsed: boolean` (default false) and `aiNotes?: string`, from Notion's "AI used"/"AI notes" (user approved).
+- **Milestone and Week → tags**, not separate fields (user approved).
+- **Thesis role labels:** Ian = Development, Luna = UX, Indi = Design (user). Stored in `users.thesisRole`; still never used as a post category.
+- **`notionExtra`** map on posts and tasks for migrated properties without a target field (was only mentioned in §9).
+- **Tag ID = slug of the name**, so case-insensitive uniqueness is enforced by Firestore itself instead of app code.
+- AGENTS.md §1 and §4 updated to match; details in `docs/data-model.md`.

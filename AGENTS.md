@@ -24,12 +24,12 @@ It must replace their scattered Notion documentation. That documentation is migr
 | Display name | Full name       | Thesis role  | Platform role |
 |--------------|-----------------|--------------|---------------|
 | Ian          | Ian Bakeland    | Development  | editor        |
-| Luna         | Luna Ben Elfkih | Experience   | editor        |
-| Indi         | Indi Watté      | Visual       | editor        |
+| Luna         | Luna Ben Elfkih | UX           | editor        |
+| Indi         | Indi Watté      | Design       | editor        |
 
 There are **no viewer or coach accounts**. Visitors who are not logged in can read everything that is published. Only the three editors have accounts.
 
-Note: the thesis *roles* (Development / Experience / Visual) are **not** the same thing as the content *categories* (UX / Design / Development). Never derive one from the other.
+Note: the thesis *roles* (Development / UX / Design) use the same words as the content *categories* (UX / Design / Development), but they are **separate fields**. A person's role says nothing about a post's category: anyone can write in any category. Never derive one from the other.
 
 ---
 
@@ -130,7 +130,7 @@ type TaskStatus = 'not_started' | 'in_progress' | 'done'; // exactly these three
 users/{uid}
   displayName: string        // "Ian"
   fullName: string           // "Ian Bakeland"
-  thesisRole: string         // "Development" | "Experience" | "Visual"
+  thesisRole: string         // "Development" | "UX" | "Design" (label only, not a Category)
   // email is NOT stored here: users docs are publicly readable. Email lives only in Firebase Auth.
   role: Role
   photoUrl?: string
@@ -152,7 +152,10 @@ posts/{postId}
   contributorIds: uid[]
   status: PostStatus
   publishedAt?: Timestamp    // user-editable publication date
+  aiUsed: boolean            // AI disclosure (default false); shown on the post
+  aiNotes?: string           // how AI was used
   source?: { type: 'notion', url, notionId, importedAt }
+  notionExtra?: map          // migrated Notion properties without a target field
   createdAt, updatedAt, updatedBy
 
 tasks/{taskId}
@@ -167,6 +170,7 @@ tasks/{taskId}
   estimatedMinutes?: number
   order: number              // ordering within a Kanban column
   source?: { type: 'notion', url, notionId, importedAt }
+  notionExtra?: map
   createdBy, createdAt, updatedAt
 
 timeEntries/{entryId}
@@ -180,8 +184,8 @@ timeEntries/{entryId}
   createdBy: uid             // who registered it (audit)
   createdAt, updatedAt
 
-tags/{tagId}
-  name (unique, case-insensitive), slug
+tags/{slug}                  // doc ID = slug of the name → uniqueness is enforced by the ID
+  name, slug
   color: string              // from a fixed tag palette in tokens
   createdBy, createdAt
 ```
