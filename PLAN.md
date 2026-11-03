@@ -53,7 +53,7 @@
   - Do: following AGENTS.md §8, choose the fonts, type scale, colour palette (paper/ink, 3 category colours, 3 status colours, 3 personal colours, tag palette), spacing scale, radii and border styles. Write `src/styles/tokens.css`, `base.css` and `typography.css`. Build a static `/dev/ui` style-guide page that shows the type scale, colours, and a sample hero and post layout.
   - Done when: the style guide renders. Screenshots at 1440px and 390px are saved to `docs/screenshots/`. Contrast is checked (AA).
 
-- [ ] **2.2 🛑 Design sign-off**
+- [x] **2.2 🛑 Design sign-off**
   - Do: show the user the style-guide screenshots and ask for approval or adjustments (fonts, accents, overall feel).
   - Done when: the user approves. Changes are applied and the decision is logged.
 

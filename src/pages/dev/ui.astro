@@ -1,14 +1,7 @@
 ---
 // Style guide for visual QA (PLAN 2.1). Becomes editor-only once auth exists (Phase 3).
-import '@fontsource-variable/newsreader/opsz.css';
-import '@fontsource-variable/newsreader/opsz-italic.css';
-import '@fontsource-variable/ibm-plex-sans/wght.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '../../styles/tokens.css';
-import '../../styles/base.css';
-import '../../styles/typography.css';
-import '../../styles/prose.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ThemeToggle from '../../components/layout/ThemeToggle.astro';
 
 const scale = [
   ['--step-6', 'Display'],
@@ -23,12 +16,12 @@ const scale = [
 const sansSteps: readonly string[] = ['Body', 'Meta / small', 'Eyebrow'];
 
 const surfaces = [
-  ['--p-paper', 'Paper'],
-  ['--p-paper-raised', 'Paper raised'],
-  ['--p-paper-sunken', 'Paper sunken'],
-  ['--p-rule', 'Rule'],
-  ['--p-ink-muted', 'Ink muted'],
-  ['--p-ink', 'Ink'],
+  ['--color-bg', 'Paper'],
+  ['--color-surface', 'Paper raised'],
+  ['--color-sunken', 'Paper sunken'],
+  ['--color-rule', 'Rule'],
+  ['--color-text-muted', 'Ink muted'],
+  ['--color-text', 'Ink'],
 ];
 
 const categories = [
@@ -57,710 +50,708 @@ const weeks = Array.from({ length: 12 }, (_, i) => i + 1);
 const currentWeek = 2;
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Style guide · Architect@work</title>
-  </head>
-  <body>
-    <header class="guide-head container">
-      <p class="eyebrow">Style guide · v0.1 · for review</p>
-      <h1>Thesis lab notebook</h1>
-      <p class="lede">
-        Tokens, type and colour for the platform. Everything below is sample content.
-      </p>
-    </header>
+<BaseLayout title="Style guide">
+  <header class="guide-head container">
+    <div class="guide-bar">
+      <p class="eyebrow">Style guide · v0.2 · approved</p>
+      <ThemeToggle />
+    </div>
+    <h1>Thesis lab notebook</h1>
+    <p class="lede">
+      Tokens, type and colour for the platform. Everything below is sample content.
+    </p>
+  </header>
 
-    <main class="container">
-      <!-- 01 Hero sample -->
-      <section class="block" aria-labelledby="s-hero">
-        <h2 id="s-hero" class="block-title">
-          <span class="eyebrow">01</span> Hero (sample)
-        </h2>
-        <div class="hero">
-          <div class="hero-text">
-            <p class="eyebrow">Howest · DEVINE · Bachelor's thesis</p>
-            <p class="display">
-              Architect<span class="at">@</span>work
-            </p>
-            <p class="lede">
-              How can the arrival zone of ARCHITECT@WORK Kortrijk turn from a passive passage into
-              an experience? Our research, design and code, documented week by week.
-            </p>
-            <p>
-              <a href="#s-post" class="hero-link">
-                Read the blog →
-              </a>
-            </p>
-          </div>
-
-          <figure class="timeline" aria-label="Project timeline, week 2 of 12 (sample)">
-            <svg viewBox="0 0 600 120" role="img" aria-hidden="true" class="timeline-svg">
-              <line x1="20" y1="60" x2="580" y2="60" class="tl-axis"></line>
-              {weeks.map((w) => {
-                const x = 20 + (w - 1) * (560 / 11);
-                return (
-                  <g>
-                    <line x1={x} y1="52" x2={x} y2="68" class="tl-tick" />
-                    <circle
-                      cx={x}
-                      cy="60"
-                      r={w === currentWeek ? 7 : 4}
-                      class={w < currentWeek ? 'tl-done' : w === currentWeek ? 'tl-now' : 'tl-todo'}
-                    />
-                    <text x={x} y="96" class="tl-label">
-                      W{w}
-                    </text>
-                  </g>
-                );
-              })}
-              <text x="20" y="28" class="tl-label tl-label-start">
-                Oct 2026
-              </text>
-              <text x="580" y="28" class="tl-label tl-label-end">
-                Jan 2027
-              </text>
-            </svg>
-            <figcaption class="meta">Week {currentWeek} of 12 · 3 posts · 19 tasks</figcaption>
-          </figure>
-
-          <ul class="team" aria-label="Team">
-            {team.map(([key, initials, name, role]) => (
-              <li class="member">
-                <span class={`avatar avatar-${key}`} aria-hidden="true">
-                  {initials}
-                </span>
-                <span>
-                  <span class="member-name">{name}</span>
-                  <span class="meta member-role">{role}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+  <main class="container">
+    <!-- 01 Hero sample -->
+    <section class="block" aria-labelledby="s-hero">
+      <h2 id="s-hero" class="block-title">
+        <span class="eyebrow">01</span> Hero (sample)
+      </h2>
+      <div class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">Howest · DEVINE · Bachelor's thesis</p>
+          <p class="display">
+            Architect<span class="at">@</span>work
+          </p>
+          <p class="lede">
+            How can the arrival zone of ARCHITECT@WORK Kortrijk turn from a passive passage into an
+            experience? Our research, design and code, documented week by week.
+          </p>
+          <p>
+            <a href="#s-post" class="hero-link">
+              Read the blog →
+            </a>
+          </p>
         </div>
-      </section>
 
-      <!-- 02 Type -->
-      <section class="block" aria-labelledby="s-type">
-        <h2 id="s-type" class="block-title">
-          <span class="eyebrow">02</span> Type
-        </h2>
-        <div class="fonts">
-          <div>
-            <p class="eyebrow">Display · Newsreader</p>
-            <p class="font-sample serif">Aa — a calm, editorial serif</p>
-          </div>
-          <div>
-            <p class="eyebrow">UI &amp; body · IBM Plex Sans</p>
-            <p class="font-sample sans">Aa — readable at every size</p>
-          </div>
-          <div>
-            <p class="eyebrow">Metadata · IBM Plex Mono</p>
-            <p class="font-sample mono">2026-11-03 · 2h 15m</p>
-          </div>
-        </div>
-        <ol class="scale">
-          {scale.map(([token, label]) => (
-            <li>
-              <span class="meta scale-label">
-                {label} <span class="scale-token">{token}</span>
-              </span>
-              <span
-                class:list={['scale-sample', { serif: !sansSteps.includes(label) }]}
-                style={`font-size: var(${token})`}
-              >
-                Something between concepting and prototyping
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <figure class="timeline" aria-label="Project timeline, week 2 of 12 (sample)">
+          <svg viewBox="0 0 600 120" role="img" aria-hidden="true" class="timeline-svg">
+            <line x1="20" y1="60" x2="580" y2="60" class="tl-axis"></line>
+            {weeks.map((w) => {
+              const x = 20 + (w - 1) * (560 / 11);
+              return (
+                <g>
+                  <line x1={x} y1="52" x2={x} y2="68" class="tl-tick" />
+                  <circle
+                    cx={x}
+                    cy="60"
+                    r={w === currentWeek ? 7 : 4}
+                    class={w < currentWeek ? 'tl-done' : w === currentWeek ? 'tl-now' : 'tl-todo'}
+                  />
+                  <text x={x} y="96" class="tl-label">
+                    W{w}
+                  </text>
+                </g>
+              );
+            })}
+            <text x="20" y="28" class="tl-label tl-label-start">
+              Oct 2026
+            </text>
+            <text x="580" y="28" class="tl-label tl-label-end">
+              Jan 2027
+            </text>
+          </svg>
+          <figcaption class="meta">Week {currentWeek} of 12 · 3 posts · 19 tasks</figcaption>
+        </figure>
 
-      <!-- 03 Colour -->
-      <section class="block" aria-labelledby="s-colour">
-        <h2 id="s-colour" class="block-title">
-          <span class="eyebrow">03</span> Colour
-        </h2>
-
-        <h3 class="sub">Paper &amp; ink</h3>
-        <ul class="swatches">
-          {surfaces.map(([token, label]) => (
-            <li class="swatch">
-              <span class="chip" style={`background: var(${token})`} />
-              <span class="swatch-name">{label}</span>
-              <span class="meta">{token}</span>
-            </li>
-          ))}
-        </ul>
-
-        <h3 class="sub">Categories — one accent each, used everywhere</h3>
-        <ul class="swatches">
-          {categories.map(([key, label]) => (
-            <li class="swatch">
-              <span class="chip chip-split">
-                <span style={`background: var(--cat-${key})`} />
-                <span style={`background: var(--cat-${key}-tint)`} />
-              </span>
-              <span class="swatch-name">{label}</span>
-              <span class="meta">--cat-{key}</span>
-            </li>
-          ))}
-        </ul>
-
-        <h3 class="sub">Task status</h3>
-        <ul class="badges">
-          {statuses.map(([key, label]) => (
-            <li>
-              <span class={`status status-${key}`}>{label}</span>
-            </li>
-          ))}
-        </ul>
-
-        <h3 class="sub">People — avatars and charts</h3>
-        <ul class="badges">
-          {team.map(([key, initials, name]) => (
+        <ul class="team" aria-label="Team">
+          {team.map(([key, initials, name, role]) => (
             <li class="member">
               <span class={`avatar avatar-${key}`} aria-hidden="true">
                 {initials}
               </span>
-              <span class="meta">{name}</span>
-            </li>
-          ))}
-        </ul>
-
-        <h3 class="sub">Category vs tag — always look different</h3>
-        <ul class="badges">
-          {categories.map(([key, label]) => (
-            <li>
-              <span class={`category category-${key}`}>{label}</span>
-            </li>
-          ))}
-          {sampleTags.map((t, i) => (
-            <li>
-              <span class={`tag tag-${tags[i % tags.length]}`}>{t}</span>
-            </li>
-          ))}
-        </ul>
-        <p class="meta note">
-          Category: uppercase mono, bordered, square marker, exactly one per post. Tag: sentence
-          case, soft tint, any number.
-        </p>
-      </section>
-
-      <!-- 04 Space & shape -->
-      <section class="block" aria-labelledby="s-space">
-        <h2 id="s-space" class="block-title">
-          <span class="eyebrow">04</span> Space &amp; shape
-        </h2>
-        <ul class="space">
-          {space.map((n) => (
-            <li>
-              <span class="meta">--space-{n}</span>
-              <span class="space-bar" style={`inline-size: var(--space-${n})`} />
-            </li>
-          ))}
-        </ul>
-        <ul class="radii">
-          <li>
-            <span class="radius" style="border-radius: var(--radius-1)"></span>
-            <span class="meta">2px</span>
-          </li>
-          <li>
-            <span class="radius" style="border-radius: var(--radius-2)"></span>
-            <span class="meta">4px</span>
-          </li>
-          <li>
-            <span class="radius" style="border-radius: var(--radius-3)"></span>
-            <span class="meta">6px</span>
-          </li>
-        </ul>
-        <p class="meta note">
-          1px hairlines instead of shadows. Transitions 120–180ms, off with reduced motion.
-        </p>
-      </section>
-
-      <!-- 05 Post sample -->
-      <section class="block" aria-labelledby="s-post">
-        <h2 id="s-post" class="block-title">
-          <span class="eyebrow">05</span> Post (sample)
-        </h2>
-        <article class="post">
-          <header class="post-head">
-            <div class="post-labels">
-              <span class="category category-ux">UX</span>
-              <span class="tag tag-sand">Pitch deck</span>
-              <span class="tag tag-stone">Week 1</span>
-            </div>
-            <h1 class="post-title">Who is involved? Our stakeholder analysis</h1>
-            <p class="lede">
-              Before designing anything for the arrival zone, we mapped who has a say in this
-              project.
-            </p>
-            <div class="post-meta">
-              <span class="member">
-                <span class="avatar avatar-luna" aria-hidden="true">
-                  LB
-                </span>
-                <span>
-                  Luna Ben Elfkih <span class="meta">with Ian, Indi</span>
-                </span>
+              <span>
+                <span class="member-name">{name}</span>
+                <span class="meta member-role">{role}</span>
               </span>
-              <span class="meta">2026-10-28 · 6h 30m logged · AI not used</span>
-            </div>
-          </header>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
 
-          <div class="cover" role="img" aria-label="Cover image placeholder"></div>
+    <!-- 02 Type -->
+    <section class="block" aria-labelledby="s-type">
+      <h2 id="s-type" class="block-title">
+        <span class="eyebrow">02</span> Type
+      </h2>
+      <div class="fonts">
+        <div>
+          <p class="eyebrow">Display · Newsreader</p>
+          <p class="font-sample serif">Aa — a calm, editorial serif</p>
+        </div>
+        <div>
+          <p class="eyebrow">UI &amp; body · IBM Plex Sans</p>
+          <p class="font-sample sans">Aa — readable at every size</p>
+        </div>
+        <div>
+          <p class="eyebrow">Metadata · IBM Plex Mono</p>
+          <p class="font-sample mono">2026-11-03 · 2h 15m</p>
+        </div>
+      </div>
+      <ol class="scale">
+        {scale.map(([token, label]) => (
+          <li>
+            <span class="meta scale-label">
+              {label} <span class="scale-token">{token}</span>
+            </span>
+            <span
+              class:list={['scale-sample', { serif: !sansSteps.includes(label) }]}
+              style={`font-size: var(${token})`}
+            >
+              Something between concepting and prototyping
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
 
-          <div class="prose">
-            <p>
-              The brief is open. The client told us the solution doesn't have to be a wall if we
-              come up with something better. That freedom is great, but it means we need to
-              understand everyone involved before we start sketching.
-            </p>
-            <h2>The tensions</h2>
-            <ol>
-              <li>
-                <strong>Visibility vs not promotional.</strong> Exhibitors want to be seen.
-              </li>
-              <li>
-                <strong>Speed vs depth.</strong> Visitors want to get to the halls.
-              </li>
-            </ol>
-            <blockquote>
-              The closer to the centre, the more directly someone shapes the installation.
-            </blockquote>
-            <h3>Questions for the client</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Topic</th>
-                  <th>Question</th>
-                  <th>Owner</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Space</td>
-                  <td>Exact wall dimensions?</td>
-                  <td>Luna</td>
-                </tr>
-                <tr>
-                  <td>Data</td>
-                  <td>Which material data exists?</td>
-                  <td>Ian</td>
-                </tr>
-              </tbody>
-            </table>
-            <p>
-              Hand tracking runs at <code>~30 fps</code> on a laptop webcam:
-            </p>
-            <pre><code>const pinch = distance(thumb, index) &lt; 0.04;</code></pre>
+    <!-- 03 Colour -->
+    <section class="block" aria-labelledby="s-colour">
+      <h2 id="s-colour" class="block-title">
+        <span class="eyebrow">03</span> Colour
+      </h2>
+
+      <h3 class="sub">Paper &amp; ink</h3>
+      <ul class="swatches">
+        {surfaces.map(([token, label]) => (
+          <li class="swatch">
+            <span class="chip" style={`background: var(${token})`} />
+            <span class="swatch-name">{label}</span>
+            <span class="meta">{token}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="sub">Categories — one accent each, used everywhere</h3>
+      <ul class="swatches">
+        {categories.map(([key, label]) => (
+          <li class="swatch">
+            <span class="chip chip-split">
+              <span style={`background: var(--cat-${key})`} />
+              <span style={`background: var(--cat-${key}-tint)`} />
+            </span>
+            <span class="swatch-name">{label}</span>
+            <span class="meta">--cat-{key}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="sub">Task status</h3>
+      <ul class="badges">
+        {statuses.map(([key, label]) => (
+          <li>
+            <span class={`status status-${key}`}>{label}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="sub">People — avatars and charts</h3>
+      <ul class="badges">
+        {team.map(([key, initials, name]) => (
+          <li class="member">
+            <span class={`avatar avatar-${key}`} aria-hidden="true">
+              {initials}
+            </span>
+            <span class="meta">{name}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="sub">Category vs tag — always look different</h3>
+      <ul class="badges">
+        {categories.map(([key, label]) => (
+          <li>
+            <span class={`category category-${key}`}>{label}</span>
+          </li>
+        ))}
+        {sampleTags.map((t, i) => (
+          <li>
+            <span class={`tag tag-${tags[i % tags.length]}`}>{t}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="meta note">
+        Category: uppercase mono, bordered, square marker, exactly one per post. Tag: sentence case,
+        soft tint, any number.
+      </p>
+    </section>
+
+    <!-- 04 Space & shape -->
+    <section class="block" aria-labelledby="s-space">
+      <h2 id="s-space" class="block-title">
+        <span class="eyebrow">04</span> Space &amp; shape
+      </h2>
+      <ul class="space">
+        {space.map((n) => (
+          <li>
+            <span class="meta">--space-{n}</span>
+            <span class="space-bar" style={`inline-size: var(--space-${n})`} />
+          </li>
+        ))}
+      </ul>
+      <ul class="radii">
+        <li>
+          <span class="radius" style="border-radius: var(--radius-1)"></span>
+          <span class="meta">2px</span>
+        </li>
+        <li>
+          <span class="radius" style="border-radius: var(--radius-2)"></span>
+          <span class="meta">4px</span>
+        </li>
+        <li>
+          <span class="radius" style="border-radius: var(--radius-3)"></span>
+          <span class="meta">6px</span>
+        </li>
+      </ul>
+      <p class="meta note">
+        1px hairlines instead of shadows. Transitions 120–180ms, off with reduced motion.
+      </p>
+    </section>
+
+    <!-- 05 Post sample -->
+    <section class="block" aria-labelledby="s-post">
+      <h2 id="s-post" class="block-title">
+        <span class="eyebrow">05</span> Post (sample)
+      </h2>
+      <article class="post">
+        <header class="post-head">
+          <div class="post-labels">
+            <span class="category category-ux">UX</span>
+            <span class="tag tag-sand">Pitch deck</span>
+            <span class="tag tag-stone">Week 1</span>
           </div>
-        </article>
-      </section>
-    </main>
+          <h1 class="post-title">Who is involved? Our stakeholder analysis</h1>
+          <p class="lede">
+            Before designing anything for the arrival zone, we mapped who has a say in this project.
+          </p>
+          <div class="post-meta">
+            <span class="member">
+              <span class="avatar avatar-luna" aria-hidden="true">
+                LB
+              </span>
+              <span>
+                Luna Ben Elfkih <span class="meta">with Ian, Indi</span>
+              </span>
+            </span>
+            <span class="meta">2026-10-28 · 6h 30m logged · AI not used</span>
+          </div>
+        </header>
 
-    <style>
-      .guide-head {
-        padding-block: var(--space-8) var(--space-6);
-        border-block-end: 1px solid var(--color-text);
-      }
-      .guide-head h1 {
-        margin-block: var(--space-2);
-      }
+        <div class="cover" role="img" aria-label="Cover image placeholder"></div>
 
-      .block {
-        padding-block: var(--space-8);
-        border-block-end: var(--border);
-      }
-      .block-title {
-        display: flex;
-        align-items: baseline;
-        gap: var(--space-3);
-        margin-block-end: var(--space-6);
-        font-size: var(--step-2);
-      }
-      .sub {
-        margin-block: var(--space-6) var(--space-3);
-        font-family: var(--font-body);
-        font-size: var(--step--1);
-        font-weight: 600;
-      }
-      .note {
-        margin-block-start: var(--space-3);
-      }
+        <div class="prose">
+          <p>
+            The brief is open. The client told us the solution doesn't have to be a wall if we come
+            up with something better. That freedom is great, but it means we need to understand
+            everyone involved before we start sketching.
+          </p>
+          <h2>The tensions</h2>
+          <ol>
+            <li>
+              <strong>Visibility vs not promotional.</strong> Exhibitors want to be seen.
+            </li>
+            <li>
+              <strong>Speed vs depth.</strong> Visitors want to get to the halls.
+            </li>
+          </ol>
+          <blockquote>
+            The closer to the centre, the more directly someone shapes the installation.
+          </blockquote>
+          <h3>Questions for the client</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Question</th>
+                <th>Owner</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Space</td>
+                <td>Exact wall dimensions?</td>
+                <td>Luna</td>
+              </tr>
+              <tr>
+                <td>Data</td>
+                <td>Which material data exists?</td>
+                <td>Ian</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Hand tracking runs at <code>~30 fps</code> on a laptop webcam:
+          </p>
+          <pre><code>const pinch = distance(thumb, index) &lt; 0.04;</code></pre>
+        </div>
+      </article>
+    </section>
+  </main>
 
-      /* Hero: ruled-paper motif + timeline */
+  <style>
+    .guide-head {
+      padding-block: var(--space-8) var(--space-6);
+      border-block-end: 1px solid var(--color-text);
+    }
+    .guide-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .guide-head h1 {
+      margin-block: var(--space-2);
+    }
+
+    .block {
+      padding-block: var(--space-8);
+      border-block-end: var(--border);
+    }
+    .block-title {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      margin-block-end: var(--space-6);
+      font-size: var(--step-2);
+    }
+    .sub {
+      margin-block: var(--space-6) var(--space-3);
+      font-family: var(--font-body);
+      font-size: var(--step--1);
+      font-weight: 600;
+    }
+    .note {
+      margin-block-start: var(--space-3);
+    }
+
+    /* Hero: ruled-paper motif + timeline */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-7) var(--space-8);
+      padding: var(--space-7) var(--space-6);
+      background-color: var(--color-surface);
+      background-image: linear-gradient(var(--color-rule) 1px, transparent 1px);
+      background-size: 100% 2rem;
+      border: var(--border);
+      border-radius: var(--radius-2);
+    }
+    .hero-text {
+      display: grid;
+      gap: var(--space-4);
+      align-content: start;
+    }
+    .at {
+      color: var(--cat-design);
+    }
+    .hero-link {
+      font-weight: 500;
+    }
+    .timeline {
+      align-self: center;
+      padding: var(--space-5);
+      background: var(--color-surface);
+      border: var(--border);
+      border-radius: var(--radius-2);
+    }
+    .timeline figcaption {
+      margin-block-start: var(--space-2);
+    }
+    .timeline-svg {
+      inline-size: 100%;
+    }
+    .tl-axis {
+      stroke: var(--color-text);
+      stroke-width: 1;
+    }
+    .tl-tick {
+      stroke: var(--color-rule-strong);
+    }
+    .tl-done {
+      fill: var(--color-text);
+    }
+    .tl-now {
+      fill: var(--cat-design);
+    }
+    .tl-todo {
+      fill: var(--color-surface);
+      stroke: var(--color-text-faint);
+    }
+    .tl-label {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      fill: var(--color-text-muted);
+      text-anchor: middle;
+    }
+    .tl-label-start {
+      text-anchor: start;
+    }
+    .tl-label-end {
+      text-anchor: end;
+    }
+    .team {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-7);
+      padding: var(--space-5) 0 0;
+      border-block-start: 1px solid var(--color-text);
+      list-style: none;
+    }
+    .member {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .member-name {
+      display: block;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .member-role {
+      display: block;
+    }
+
+    /* Avatars */
+    .avatar {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 2.5rem;
+      block-size: 2.5rem;
+      border-radius: 50%;
+      color: var(--p-white);
+      font-family: var(--font-mono);
+      font-size: var(--step--1);
+      font-weight: 500;
+    }
+    .avatar-ian {
+      background: var(--person-ian);
+    }
+    .avatar-luna {
+      background: var(--person-luna);
+    }
+    .avatar-indi {
+      background: var(--person-indi);
+    }
+
+    /* Type */
+    .fonts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: var(--space-5);
+      margin-block-end: var(--space-7);
+    }
+    .font-sample {
+      font-size: var(--step-3);
+      line-height: var(--leading-tight);
+    }
+    .serif {
+      font-family: var(--font-display);
+    }
+    .sans {
+      font-family: var(--font-body);
+    }
+    .mono {
+      font-family: var(--font-mono);
+      font-size: var(--step-2);
+    }
+    .scale {
+      list-style: none;
+      padding: 0;
+    }
+    .scale li {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: var(--space-4);
+      align-items: baseline;
+      padding-block: var(--space-3);
+      border-block-end: var(--border);
+    }
+    .scale-token {
+      display: block;
+      color: var(--color-text-faint);
+    }
+    .scale-sample {
+      line-height: var(--leading-tight);
+      overflow-wrap: anywhere;
+    }
+
+    /* Colour */
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+      gap: var(--space-4);
+      list-style: none;
+      padding: 0;
+    }
+    .swatch {
+      display: grid;
+      gap: var(--space-1);
+    }
+    .chip {
+      display: block;
+      block-size: 4rem;
+      border: var(--border);
+      border-radius: var(--radius-2);
+    }
+    .chip-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    .swatch-name {
+      font-weight: 500;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+      list-style: none;
+      padding: 0;
+    }
+
+    .category {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 0.15rem var(--space-2);
+      border: 1px solid currentColor;
+      border-radius: var(--radius-1);
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-caps);
+    }
+    .category::before {
+      content: '';
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      background: currentColor;
+    }
+    .category-ux {
+      color: var(--cat-ux);
+      background: var(--cat-ux-tint);
+    }
+    .category-design {
+      color: var(--cat-design);
+      background: var(--cat-design-tint);
+    }
+    .category-development {
+      color: var(--cat-development);
+      background: var(--cat-development-tint);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.1rem var(--space-2);
+      border-radius: var(--radius-3);
+      font-size: var(--step--1);
+    }
+    .tag-stone {
+      background: var(--tag-stone);
+      color: var(--tag-stone-ink);
+    }
+    .tag-sand {
+      background: var(--tag-sand);
+      color: var(--tag-sand-ink);
+    }
+    .tag-sage {
+      background: var(--tag-sage);
+      color: var(--tag-sage-ink);
+    }
+    .tag-sky {
+      background: var(--tag-sky);
+      color: var(--tag-sky-ink);
+    }
+    .tag-lilac {
+      background: var(--tag-lilac);
+      color: var(--tag-lilac-ink);
+    }
+    .tag-rose {
+      background: var(--tag-rose);
+      color: var(--tag-rose-ink);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 0.1rem var(--space-2);
+      border-radius: var(--radius-2);
+      font-size: var(--step--1);
+      font-weight: 500;
+    }
+    .status::before {
+      content: '';
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status-not-started {
+      color: var(--status-not-started);
+      background: var(--status-not-started-tint);
+    }
+    .status-not-started::before {
+      background: transparent;
+      border: 1.5px solid currentColor;
+    }
+    .status-in-progress {
+      color: var(--status-in-progress);
+      background: var(--status-in-progress-tint);
+    }
+    .status-in-progress::before {
+      background: var(--status-in-progress-mark);
+    }
+    .status-done {
+      color: var(--status-done);
+      background: var(--status-done-tint);
+    }
+
+    /* Space & shape */
+    .space,
+    .radii {
+      list-style: none;
+      padding: 0;
+    }
+    .space li {
+      display: grid;
+      grid-template-columns: 7rem 1fr;
+      align-items: center;
+      padding-block: var(--space-1);
+    }
+    .space-bar {
+      display: block;
+      block-size: 0.75rem;
+      background: var(--color-text);
+    }
+    .radii {
+      display: flex;
+      gap: var(--space-5);
+      margin-block-start: var(--space-5);
+    }
+    .radii li {
+      display: grid;
+      gap: var(--space-1);
+      justify-items: center;
+    }
+    .radius {
+      display: block;
+      inline-size: 4rem;
+      block-size: 3rem;
+      border: 1px solid var(--color-text);
+    }
+
+    /* Post */
+    .post {
+      display: grid;
+      gap: var(--space-6);
+    }
+    .post-head {
+      display: grid;
+      gap: var(--space-4);
+      max-inline-size: var(--reading-max);
+    }
+    .post-labels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+    }
+    .post-title {
+      font-size: var(--step-5);
+    }
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-5);
+      align-items: center;
+      padding-block: var(--space-3);
+      border-block: var(--border);
+    }
+    .cover {
+      aspect-ratio: 16 / 7;
+      background-color: var(--color-sunken);
+      background-image:
+        linear-gradient(var(--color-rule) 1px, transparent 1px),
+        linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
+      background-size: 2rem 2rem;
+      border: var(--border);
+      border-radius: var(--radius-2);
+    }
+
+    @media (max-width: 56rem) {
       .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-        gap: var(--space-7) var(--space-8);
-        padding: var(--space-7) var(--space-6);
-        background-color: var(--color-surface);
-        background-image: linear-gradient(var(--color-rule) 1px, transparent 1px);
-        background-size: 100% 2rem;
-        border: var(--border);
-        border-radius: var(--radius-2);
-      }
-      .hero-text {
-        display: grid;
-        gap: var(--space-4);
-        align-content: start;
-      }
-      .at {
-        color: var(--cat-design);
-      }
-      .hero-link {
-        font-weight: 500;
-      }
-      .timeline {
-        align-self: center;
-        padding: var(--space-5);
-        background: var(--color-surface);
-        border: var(--border);
-        border-radius: var(--radius-2);
-      }
-      .timeline figcaption {
-        margin-block-start: var(--space-2);
-      }
-      .timeline-svg {
-        inline-size: 100%;
-      }
-      .tl-axis {
-        stroke: var(--color-text);
-        stroke-width: 1;
-      }
-      .tl-tick {
-        stroke: var(--color-rule-strong);
-      }
-      .tl-done {
-        fill: var(--color-text);
-      }
-      .tl-now {
-        fill: var(--cat-design);
-      }
-      .tl-todo {
-        fill: var(--color-surface);
-        stroke: var(--color-text-faint);
-      }
-      .tl-label {
-        font-family: var(--font-mono);
-        font-size: 14px;
-        fill: var(--color-text-muted);
-        text-anchor: middle;
-      }
-      .tl-label-start {
-        text-anchor: start;
-      }
-      .tl-label-end {
-        text-anchor: end;
-      }
-      .team {
-        grid-column: 1 / -1;
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-4) var(--space-7);
-        padding: var(--space-5) 0 0;
-        border-block-start: 1px solid var(--color-text);
-        list-style: none;
-      }
-      .member {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-3);
-      }
-      .member-name {
-        display: block;
-        font-weight: 500;
-        line-height: 1.2;
-      }
-      .member-role {
-        display: block;
-      }
-
-      /* Avatars */
-      .avatar {
-        display: inline-grid;
-        place-items: center;
-        inline-size: 2.5rem;
-        block-size: 2.5rem;
-        border-radius: 50%;
-        color: var(--p-white);
-        font-family: var(--font-mono);
-        font-size: var(--step--1);
-        font-weight: 500;
-      }
-      .avatar-ian {
-        background: var(--person-ian);
-      }
-      .avatar-luna {
-        background: var(--person-luna);
-      }
-      .avatar-indi {
-        background: var(--person-indi);
-      }
-
-      /* Type */
-      .fonts {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-        gap: var(--space-5);
-        margin-block-end: var(--space-7);
-      }
-      .font-sample {
-        font-size: var(--step-3);
-        line-height: var(--leading-tight);
-      }
-      .serif {
-        font-family: var(--font-display);
-      }
-      .sans {
-        font-family: var(--font-body);
-      }
-      .mono {
-        font-family: var(--font-mono);
-        font-size: var(--step-2);
-      }
-      .scale {
-        list-style: none;
-        padding: 0;
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-5) var(--space-4);
       }
       .scale li {
-        display: grid;
-        grid-template-columns: 11rem minmax(0, 1fr);
-        gap: var(--space-4);
-        align-items: baseline;
-        padding-block: var(--space-3);
-        border-block-end: var(--border);
-      }
-      .scale-token {
-        display: block;
-        color: var(--color-text-faint);
-      }
-      .scale-sample {
-        line-height: var(--leading-tight);
-        overflow-wrap: anywhere;
-      }
-
-      /* Colour */
-      .swatches {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-        gap: var(--space-4);
-        list-style: none;
-        padding: 0;
-      }
-      .swatch {
-        display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-1);
       }
-      .chip {
-        display: block;
-        block-size: 4rem;
-        border: var(--border);
-        border-radius: var(--radius-2);
-      }
-      .chip-split {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        overflow: hidden;
-      }
-      .swatch-name {
-        font-weight: 500;
-      }
-      .badges {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-3);
-        align-items: center;
-        list-style: none;
-        padding: 0;
-      }
-
-      .category {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-2);
-        padding: 0.15rem var(--space-2);
-        border: 1px solid currentColor;
-        border-radius: var(--radius-1);
-        font-family: var(--font-mono);
-        font-size: var(--step--2);
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: var(--tracking-caps);
-      }
-      .category::before {
-        content: '';
-        inline-size: 0.5rem;
-        block-size: 0.5rem;
-        background: currentColor;
-      }
-      .category-ux {
-        color: var(--cat-ux);
-        background: var(--cat-ux-tint);
-      }
-      .category-design {
-        color: var(--cat-design);
-        background: var(--cat-design-tint);
-      }
-      .category-development {
-        color: var(--cat-development);
-        background: var(--cat-development-tint);
-      }
-
-      .tag {
-        display: inline-block;
-        padding: 0.1rem var(--space-2);
-        border-radius: var(--radius-3);
-        font-size: var(--step--1);
-      }
-      .tag-stone {
-        background: var(--tag-stone);
-        color: var(--tag-stone-ink);
-      }
-      .tag-sand {
-        background: var(--tag-sand);
-        color: var(--tag-sand-ink);
-      }
-      .tag-sage {
-        background: var(--tag-sage);
-        color: var(--tag-sage-ink);
-      }
-      .tag-sky {
-        background: var(--tag-sky);
-        color: var(--tag-sky-ink);
-      }
-      .tag-lilac {
-        background: var(--tag-lilac);
-        color: var(--tag-lilac-ink);
-      }
-      .tag-rose {
-        background: var(--tag-rose);
-        color: var(--tag-rose-ink);
-      }
-
-      .status {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-2);
-        padding: 0.1rem var(--space-2);
-        border-radius: var(--radius-2);
-        font-size: var(--step--1);
-        font-weight: 500;
-      }
-      .status::before {
-        content: '';
-        inline-size: 0.5rem;
-        block-size: 0.5rem;
-        border-radius: 50%;
-        background: currentColor;
-      }
-      .status-not-started {
-        color: var(--status-not-started);
-        background: var(--status-not-started-tint);
-      }
-      .status-not-started::before {
-        background: transparent;
-        border: 1.5px solid currentColor;
-      }
-      .status-in-progress {
-        color: var(--status-in-progress);
-        background: var(--status-in-progress-tint);
-      }
-      .status-in-progress::before {
-        background: var(--status-in-progress-mark);
-      }
-      .status-done {
-        color: var(--status-done);
-        background: var(--status-done-tint);
-      }
-
-      /* Space & shape */
-      .space,
-      .radii {
-        list-style: none;
-        padding: 0;
-      }
-      .space li {
-        display: grid;
-        grid-template-columns: 7rem 1fr;
-        align-items: center;
-        padding-block: var(--space-1);
-      }
-      .space-bar {
-        display: block;
-        block-size: 0.75rem;
-        background: var(--color-text);
-      }
-      .radii {
-        display: flex;
-        gap: var(--space-5);
-        margin-block-start: var(--space-5);
-      }
-      .radii li {
-        display: grid;
-        gap: var(--space-1);
-        justify-items: center;
-      }
-      .radius {
-        display: block;
-        inline-size: 4rem;
-        block-size: 3rem;
-        border: 1px solid var(--color-text);
-      }
-
-      /* Post */
-      .post {
-        display: grid;
-        gap: var(--space-6);
-      }
-      .post-head {
-        display: grid;
-        gap: var(--space-4);
-        max-inline-size: var(--reading-max);
-      }
-      .post-labels {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-2);
-        align-items: center;
-      }
-      .post-title {
-        font-size: var(--step-5);
-      }
-      .post-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-3) var(--space-5);
-        align-items: center;
-        padding-block: var(--space-3);
-        border-block: var(--border);
-      }
-      .cover {
-        aspect-ratio: 16 / 7;
-        background-color: var(--color-sunken);
-        background-image:
-          linear-gradient(var(--color-rule) 1px, transparent 1px),
-          linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
-        background-size: 2rem 2rem;
-        border: var(--border);
-        border-radius: var(--radius-2);
-      }
-
-      @media (max-width: 56rem) {
-        .hero {
-          grid-template-columns: minmax(0, 1fr);
-          padding: var(--space-5) var(--space-4);
-        }
-        .scale li {
-          grid-template-columns: minmax(0, 1fr);
-          gap: var(--space-1);
-        }
-      }
-    </style>
-  </body>
-</html>
+    }
+  </style>
+</BaseLayout>

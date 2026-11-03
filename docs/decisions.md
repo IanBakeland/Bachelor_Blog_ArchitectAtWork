@@ -60,3 +60,10 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - Palette and patterns as in `docs/design-system.md`. AA contrast is enforced by a unit test instead of a one-off check.
 - Astro dev toolbar disabled (`devToolbar.enabled: false`) so screenshots show the real page.
 - `scripts/screenshot.ts` takes the 1440/390 screenshots and reports horizontal overflow and console errors.
+
+## 2026-11-03 — Design sign-off + dark mode (PLAN 2.2)
+
+- User approved the visual identity and asked for a **dark mode**: system preference by default, plus a toggle.
+- Implementation: `data-theme` on `<html>` set by an inline script in `BaseLayout` before first paint (saved choice → system). One dark block overriding semantic tokens only, so no `prefers-color-scheme` duplicate. No-JS visitors get light. Toggle is a plain `.astro` component with a small script (no React island needed).
+- Contrast test now checks both themes (90 checks, all AA).
+- Added `SITE_NOINDEX` (server/public, default `true`) to the env schema; `BaseLayout` emits `robots noindex` when set (AGENTS.md §5).

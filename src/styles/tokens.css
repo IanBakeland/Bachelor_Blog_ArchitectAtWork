@@ -17,6 +17,7 @@
   --p-white: #ffffff;
 
   /* ---------- Semantic: surfaces & text ---------- */
+  --color-scheme: light;
   --color-bg: var(--p-paper);
   --color-surface: var(--p-paper-raised);
   --color-sunken: var(--p-paper-sunken);
@@ -115,6 +116,56 @@
   --dur-fast: 120ms;
   --dur: 180ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Dark theme: "notebook at night". Only semantic tokens change.
+ * Activated by data-theme="dark" on <html> (set before paint from the saved
+ * choice or the system setting; see BaseLayout + ThemeToggle).
+ */
+:root[data-theme='dark'] {
+  --color-scheme: dark;
+  --color-bg: #161513;
+  --color-surface: #1e1d1a;
+  --color-sunken: #121110;
+  --color-text: #ece8df;
+  --color-text-muted: #a8a296;
+  --color-text-faint: #77726a;
+  --color-text-inverse: #161513;
+  --color-rule: #34322d;
+  --color-rule-strong: #4c4942;
+  --color-focus: #a4a8f7;
+  --color-link: #ece8df;
+  --color-danger: #f0857a;
+  --color-danger-tint: #3a1c19;
+
+  --cat-ux: #5cc2b8;
+  --cat-ux-tint: #15302d;
+  --cat-design: #f08a6a;
+  --cat-design-tint: #3a1f17;
+  --cat-development: #a4a8f7;
+  --cat-development-tint: #23244a;
+
+  --status-not-started: #b0aba1;
+  --status-not-started-tint: #2a2925;
+  --status-in-progress: #e8b44c;
+  --status-in-progress-tint: #3a2c10;
+  --status-in-progress-mark: #e8b44c;
+  --status-done: #7fc48d;
+  --status-done-tint: #1d3322;
+
+  --tag-stone: #2c2a26;
+  --tag-stone-ink: #d6d1c7;
+  --tag-sand: #3a3020;
+  --tag-sand-ink: #e7cf9a;
+  --tag-sage: #24301f;
+  --tag-sage-ink: #b9d0ad;
+  --tag-sky: #1e2b33;
+  --tag-sky-ink: #a9c9dc;
+  --tag-lilac: #2b2536;
+  --tag-lilac-ink: #cdbfe3;
+  --tag-rose: #3a2326;
+  --tag-rose-ink: #e8b5b9;
 }
 
 @media (prefers-reduced-motion: reduce) {

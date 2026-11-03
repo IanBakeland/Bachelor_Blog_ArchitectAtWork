@@ -29,6 +29,7 @@ export default defineConfig({
       // Server-only.
       FIREBASE_SERVICE_ACCOUNT_BASE64: envField.string({ ...serverSecret, optional: true }),
       BLOB_READ_WRITE_TOKEN: envField.string({ ...serverSecret, optional: true }),
+      SITE_NOINDEX: envField.boolean({ context: 'server', access: 'public', default: true }),
       SESSION_COOKIE_NAME: envField.string({
         context: 'server',
         access: 'public',

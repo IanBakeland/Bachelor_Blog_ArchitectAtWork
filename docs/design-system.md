@@ -1,13 +1,20 @@
 # Design system — "thesis lab notebook"
 
 Editorial, calm, precise: a well-typeset research journal on ruled paper. Not a SaaS dashboard.
-Live reference: `/dev/ui` (style guide). Screenshots: `docs/screenshots/style-guide-{1440,390}.png`.
+Live reference: `/dev/ui` (style guide). Screenshots: `docs/screenshots/style-guide{,-dark}-{1440,390}.png`.
 
 ## Tokens
 
 All values live in `src/styles/tokens.css`, in two layers:
 - **Primitives** `--p-*`: raw values (paper, ink, rules).
 - **Semantic** (`--color-*`, `--cat-*`, `--status-*`, `--person-*`, `--tag-*`, `--font-*`, `--step-*`, `--space-*`, `--radius-*`, `--dur*`): what components use. A dark theme later only overrides this layer.
+
+### Themes
+
+- **Light** is the default design. **Dark** ("notebook at night") overrides only the semantic tokens in `:root[data-theme='dark']`.
+- `BaseLayout` sets `data-theme` before first paint: the saved choice (`localStorage.theme`), else the system setting. Without JavaScript the page stays light.
+- `ThemeToggle` (header) switches and saves the choice. Until a visitor clicks it, the page follows system changes live.
+- Components must use semantic tokens (`--color-*`, `--cat-*`, …), never `--p-*` primitives, or they won't switch.
 
 ### Type
 
@@ -29,7 +36,7 @@ Self-hosted via `@fontsource`. Modular scale ratio 1.25, fluid between 390px and
 | People | `--person-ian` umber, `--person-luna` plum, `--person-indi` moss | White initials on top; hues chosen away from the category accents |
 | Tags | `--tag-{stone,sand,sage,sky,lilac,rose}` + `-ink` | Free tags pick from this palette |
 
-Every text/background pair is checked for WCAG AA (4.5:1) in `tests/unit/contrast.test.ts` (45 pairs). Add new pairs there when adding colours.
+Every text/background pair is checked for WCAG AA (4.5:1) in **both themes** in `tests/unit/contrast.test.ts` (90 checks). Add new pairs there when adding colours.
 
 ### Space, shape, motion
 

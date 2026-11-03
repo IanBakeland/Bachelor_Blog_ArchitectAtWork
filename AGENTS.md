@@ -272,7 +272,7 @@ View state (filters, view mode, search) lives in **URL query params**, so links 
 - **Shape and detail:** small radii (2 to 6px). Use 1px borders and separators rather than shadows and floating cards. A subtle grid/ruled-line motif or a timeline graphic in the hero is the "interesting but restrained" detail. Use whitespace generously.
 - **Avoid:** gradients, glassmorphism, oversized rounded cards everywhere, emoji-heavy UI, gratuitous animation (only short 120–200ms transitions for state changes; respect `prefers-reduced-motion`), and cluttered or multi-level navigation.
 - **Navigation:** one top bar with Home · Blog · Planning · Time Tracking. On the right for editors: "+ New post", "+ Log time" and an account menu (avatar/initials → Profile, Drafts, Log out). Visitors who are not logged in get only a discreet "Team login" link. Highlight the active route.
-- **Light theme first.** Structure the tokens so a dark theme can be added later without refactoring.
+- **Light and dark theme.** Dark follows the system setting by default, with a toggle in the header that saves the visitor's choice. Dark only overrides semantic tokens (see `docs/design-system.md`).
 - Write the system down in `docs/design-system.md` and build a hidden `/dev/ui` page (editor only) that shows every UI component, for visual QA.
 
 ---
