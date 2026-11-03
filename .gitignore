@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.env*
+!.env.example
+.emulator-data/
+service-account*.json
+migration/out/
+*-debug.log*
+.DS_Store
+test-results/
+playwright-report/
