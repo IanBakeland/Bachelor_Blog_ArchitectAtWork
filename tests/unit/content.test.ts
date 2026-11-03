@@ -173,3 +173,36 @@ describe('isValidDoc', () => {
     expect(isValidDoc('nope')).toBe(false);
   });
 });
+
+describe('headings / table of contents', () => {
+  it('gives unique readable ids that match the rendered HTML', async () => {
+    const { headings, tableOfContents } = await import('../../src/lib/content/toc');
+    const h = (level: number, text: string): JSONContent => ({
+      type: 'heading',
+      attrs: { level },
+      content: [{ type: 'text', text }],
+    });
+    const doc: JSONContent = {
+      type: 'doc',
+      content: [
+        h(1, 'Intro'),
+        h(2, 'How it works'),
+        h(3, 'Pinch'),
+        h(2, 'How it works'),
+        h(2, '!!!'),
+      ],
+    };
+    const list = headings(doc);
+    expect(list.map((x) => x.id)).toEqual([
+      'intro',
+      'how-it-works',
+      'pinch',
+      'how-it-works-2',
+      'section',
+    ]);
+    expect(tableOfContents(doc)).toHaveLength(4); // H1 excluded
+    const html = toHtml(doc);
+    for (const { id } of list) expect(html).toContain(`id="${id}"`);
+    expect(tableOfContents({ type: 'doc', content: [h(2, 'A'), h(2, 'B')] })).toEqual([]);
+  });
+});

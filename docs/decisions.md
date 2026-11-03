@@ -134,3 +134,10 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Publication date** is a Brussels calendar day in the form and a Timestamp at 12:00 UTC in Firestore (`src/lib/time/dates.ts`, unit-tested around midnight and DST).
 - **PostForm**: save bar with "Unsaved changes / Saved · HH:MM", Ctrl/Cmd+S, `beforeunload` guard, debounced localStorage backup with a restore/discard prompt when it's newer than the saved version, delete with ConfirmDialog, toasts. New posts switch the URL to `/blog/{id}/edit` with `history.replaceState` (no reload).
 - `/blog/[slug]`: drafts return 404 to visitors (not 403, which would reveal that the post exists).
+
+## 2026-11-03 — Post page (PLAN 4.4)
+
+- `/blog/[slug]` renders SSR HTML from JSON: category + tags, title, excerpt, cover, author + contributors, publication date, "updated" (only when it differs), time logged (sum of `timeEntries` with this `postId`), AI disclosure + notes; below: time entries table and linked tasks with status. Editors get Edit / Export .md / Delete (small island with ConfirmDialog). Drafts show a banner for editors and 404 for visitors.
+- Headings get stable ids (`headings()` in `src/lib/content/toc.ts`, same algorithm for TOC and renderer); a table of contents appears from 3 H2/H3 headings on (sticky side column on desktop, box above the text on mobile). Without TOC the reading column is centred.
+- Names resolve against **all** users (`listUsers`), not only active ones, so posts and entries by a former member keep their author. Pickers still use active users.
+- `/api/export/[id].md`: YAML front matter (title, date, category, author, contributors, tags, ai_used, excerpt) + `# Title` + body. Published = public; drafts only for editors (404 otherwise).

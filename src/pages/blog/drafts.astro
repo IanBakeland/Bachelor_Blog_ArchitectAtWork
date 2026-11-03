@@ -5,12 +5,12 @@ import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Icon } from '../../components/ui/Icon';
 import { listDraftsMeta } from '../../lib/server/repos/posts';
-import { listActiveUsers } from '../../lib/server/repos/users';
+import { listUsers } from '../../lib/server/repos/users';
 import { formatDay } from '../../lib/time/dates';
 
 const user = Astro.locals.user;
 if (!user) return Astro.redirect('/login?next=/blog/drafts');
-const [drafts, users] = await Promise.all([listDraftsMeta(), listActiveUsers()]);
+const [drafts, users] = await Promise.all([listDraftsMeta(), listUsers()]);
 const nameOf = (id: string) => users.find((u) => u.id === id)?.displayName ?? 'Unknown';
 const mine = drafts.filter((d) => d.authorId === user.uid);
 const others = drafts.filter((d) => d.authorId !== user.uid);

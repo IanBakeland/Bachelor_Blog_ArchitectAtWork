@@ -105,7 +105,7 @@
   - Do: `/blog/new` and `/blog/[id]/edit`. Metadata panel: title, excerpt, cover upload, category (required, segmented UX/Design/Development), tags (combobox with inline create), author (read-only, from the session), contributors (AvatarStack picker), publication date, Draft/Published toggle. Actions `createPost` and `updatePost` set `authorId` and timestamps on the server, derive `contentMarkdown`/`searchText`, and ensure slug uniqueness. Add a **dirty indicator** ("Unsaved changes" / "Saved · 12:04"), the Ctrl/Cmd+S shortcut, a `beforeunload` guard, a localStorage draft backup (recover prompt), a delete with confirmation, and toasts.
   - Done when: e2e tests show that create draft → leave → reopen → content intact → publish → visible in the blog, editing an existing post persists changes, and an anonymous visitor cannot reach these pages or call the actions.
 
-- [ ] **4.4 Post detail page**
+- [x] **4.4 Post detail page**
   - Do: `/blog/[slug]` renders the SSR HTML from JSON with a header (category badge, title, excerpt, cover, author + contributors avatars, publication date, last updated, total time spent on the post, tags). An optional table of contents for long posts. Below the content: time entries for this post and linked tasks with status. Editors see Edit, Export .md and Delete buttons. A draft gets a "Draft" banner and editor-only access.
   - Done when: rendering is pixel-checked at 1440px and 390px with the full-feature fixture post, and the Markdown export downloads correctly.
 
