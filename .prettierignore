@@ -4,3 +4,4 @@ dist/
 migration/
 package-lock.json
 *.md
+tests/fixtures/__snapshots__/
