@@ -88,3 +88,11 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - `/dev/*` is editor-only, as AGENTS.md §8 asks.
 - `create-user.ts` generates the password by default (shown once) or prompts with hidden input. `seed-team.ts` syncs `team.ts` metadata onto existing profiles; it can't create accounts because emails aren't in the repo.
 - Emulator accounts for local work: `ian@ / luna@ / indi@example.test`.
+
+## 2026-11-03 — Security rules and uploads (PLAN 3.3)
+
+- **Firestore rules** follow AGENTS.md §5: default deny; public read for `users`, `tasks`, `timeEntries`, `tags` and *published* `posts`; drafts editor-only (visitor list queries must filter `status == 'published'`). Editor-only writes with full field validation: `hasAll`/`hasOnly` key lists, enums, `YYYY-MM-DD` days, duration 1–1440 int, slug pattern, `authorId == auth.uid` and `createdBy == auth.uid` on create, immutable `authorId`/`createdBy`/`createdAt`, `createdAt/updatedAt == request.time`. Time entries must point at an existing user. Tag doc ID must equal its slug. Users: an editor may only change their own `photoUrl`.
+- Public read is written as an unconditional `allow read;` (intended: the coach reads without login). There is no `if true` and no unconditional write anywhere.
+- **Rules tests** (21) run on a separate `demo-architect-rules` project so they never wipe dev data; `singleProjectMode` removed from `firebase.json` to allow that. A mutation check (weakening two rules) made 3 tests fail, so the tests are real.
+- **Uploads:** `uploadPolicy()` (pure, unit-tested) decides before Blob is contacted: editors only, `posts/` and `covers/` (flat) or the user's own `avatars/{uid}/`, raster image extensions only. **SVG is excluded** (can carry scripts). The token itself limits content type (JPEG/PNG/WebP/GIF/AVIF) and size (10 MB), so Blob enforces it even if a client lies. `addRandomSuffix` prevents overwrites. Without `BLOB_READ_WRITE_TOKEN` the endpoint answers 503.
+- Composite indexes from `docs/data-model.md` are now in `firestore.indexes.json`.

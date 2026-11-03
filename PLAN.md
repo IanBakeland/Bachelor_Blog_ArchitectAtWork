@@ -77,7 +77,7 @@
   - Do: `scripts/create-user.ts` (args: email, display name, full name, thesis role, role editor; prompts for a password or generates one and prints it **once** to the terminal; sets custom claims; upserts `users/{uid}`). `scripts/seed-team.ts` reads `src/config/team.ts` (Ian/Luna/Indi metadata, photo paths, colours) and upserts profile docs idempotently (no passwords). Document both in README ("Adding a new team member").
   - Done when: against the emulator, the 3 editor accounts are created, and re-running causes no duplicates.
 
-- [ ] **3.3 Firestore rules, upload endpoint + tests**
+- [x] **3.3 Firestore rules, upload endpoint + tests**
   - Do: write the real rules (AGENTS.md §5) and composite indexes. Write `tests/rules/*.test.ts` covering anonymous / editor / other-editor, for every collection and operation, including draft visibility, `authorId` immutability, enum and type validation, Add `/api/upload` (Vercel Blob `handleUpload`) and tests that it rejects anonymous users, non-images, files over ~10 MB and paths outside the allowed prefixes.
   - Done when: `npm run test:rules` is green. There is no `if true` anywhere.
 

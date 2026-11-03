@@ -1,11 +1,161 @@
 rules_version = '2';
 
-// Placeholder: deny everything. Real rules come in PLAN step 3.3.
-// The server uses the Admin SDK, which bypasses these rules.
+// Defence in depth (AGENTS.md §5). The app writes through Astro Actions with the
+// Admin SDK, which bypasses these rules; they must still be correct as if the
+// browser wrote directly. Default deny: any path not matched below is closed.
+// Tested in tests/rules/firestore.test.ts.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    // ---------- helpers ----------
+    function isEditor() {
+      return request.auth != null && request.auth.token.role == 'editor';
+    }
+    function data() {
+      return request.resource.data;
+    }
+    function unchanged(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+    function isCategory(v) {
+      return v in ['ux', 'design', 'development'];
+    }
+    function isDay(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+    function isText(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function optional(d, field, ok) {
+      return !(field in d) || ok;
+    }
+    function isUser(uid) {
+      return uid is string && exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    // ---------- users: public profiles ----------
+    // Written by scripts (Admin SDK). An editor may only change their own photo.
+    match /users/{uid} {
+      allow read;
+      allow update: if isEditor()
+        && request.auth.uid == uid
+        && data().diff(resource.data).affectedKeys().hasOnly(['photoUrl', 'updatedAt'])
+        && (!('photoUrl' in data()) || isText(data().photoUrl, 500))
+        && data().updatedAt == request.time;
+    }
+
+    // ---------- posts ----------
+    function validPost(d) {
+      return d.keys().hasAll(['title', 'slug', 'excerpt', 'content', 'contentMarkdown', 'searchText',
+          'category', 'tagIds', 'authorId', 'contributorIds', 'status', 'aiUsed',
+          'createdAt', 'updatedAt', 'updatedBy'])
+        && d.keys().hasOnly(['title', 'slug', 'excerpt', 'content', 'contentMarkdown', 'searchText',
+          'coverImage', 'category', 'tagIds', 'authorId', 'contributorIds', 'status', 'publishedAt',
+          'aiUsed', 'aiNotes', 'source', 'notionExtra', 'createdAt', 'updatedAt', 'updatedBy'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.slug is string && d.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && isText(d.excerpt, 300)
+        && d.content is map
+        && d.contentMarkdown is string
+        && d.searchText is string
+        && isCategory(d.category)
+        && d.tagIds is list
+        && d.contributorIds is list
+        && d.status in ['draft', 'published']
+        && (d.status != 'published' || d.publishedAt is timestamp)
+        && optional(d, 'publishedAt', d.publishedAt is timestamp)
+        && d.aiUsed is bool
+        && optional(d, 'aiNotes', isText(d.aiNotes, 2000))
+        && optional(d, 'coverImage', d.coverImage is map)
+        && d.updatedBy == request.auth.uid
+        && d.updatedAt == request.time;
+    }
+
+    match /posts/{postId} {
+      // Drafts are editor-only; list queries from visitors must filter status == 'published'.
+      allow read: if resource.data.status == 'published' || isEditor();
+      allow create: if isEditor() && validPost(data())
+        && data().authorId == request.auth.uid
+        && data().createdAt == request.time;
+      allow update: if isEditor() && validPost(data())
+        && unchanged('authorId') && unchanged('createdAt');
+      allow delete: if isEditor();
+    }
+
+    // ---------- tasks ----------
+    function validTask(d) {
+      return d.keys().hasAll(['title', 'description', 'status', 'assigneeIds', 'tagIds', 'order',
+          'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['title', 'description', 'status', 'assigneeIds', 'category', 'tagIds',
+          'dueDate', 'startDate', 'relatedPostId', 'estimatedMinutes', 'order', 'source', 'notionExtra',
+          'createdBy', 'createdAt', 'updatedAt'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && isText(d.description, 5000)
+        && d.status in ['not_started', 'in_progress', 'done']
+        && d.assigneeIds is list
+        && d.tagIds is list
+        && d.order is number
+        && optional(d, 'category', isCategory(d.category))
+        && optional(d, 'dueDate', isDay(d.dueDate))
+        && optional(d, 'startDate', isDay(d.startDate))
+        && optional(d, 'relatedPostId', d.relatedPostId is string)
+        && optional(d, 'estimatedMinutes', d.estimatedMinutes is int && d.estimatedMinutes > 0)
+        && d.updatedAt == request.time;
+    }
+
+    match /tasks/{taskId} {
+      allow read;
+      allow create: if isEditor() && validTask(data())
+        && data().createdBy == request.auth.uid
+        && data().createdAt == request.time;
+      allow update: if isEditor() && validTask(data())
+        && unchanged('createdBy') && unchanged('createdAt');
+      allow delete: if isEditor();
+    }
+
+    // ---------- time entries ----------
+    function validEntry(d) {
+      return d.keys().hasAll(['userId', 'date', 'durationMinutes', 'description',
+          'createdBy', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['userId', 'date', 'durationMinutes', 'description', 'postId', 'taskId',
+          'category', 'createdBy', 'createdAt', 'updatedAt'])
+        && isUser(d.userId)
+        && isDay(d.date)
+        && d.durationMinutes is int && d.durationMinutes > 0 && d.durationMinutes <= 1440
+        && isText(d.description, 2000)
+        && optional(d, 'postId', d.postId is string)
+        && optional(d, 'taskId', d.taskId is string)
+        && optional(d, 'category', isCategory(d.category))
+        && d.updatedAt == request.time;
+    }
+
+    match /timeEntries/{entryId} {
+      allow read;
+      allow create: if isEditor() && validEntry(data())
+        && data().createdBy == request.auth.uid
+        && data().createdAt == request.time;
+      allow update: if isEditor() && validEntry(data())
+        && unchanged('createdBy') && unchanged('createdAt');
+      allow delete: if isEditor();
+    }
+
+    // ---------- tags: doc ID = slug, so names are unique ----------
+    function validTag(d, tagId) {
+      return d.keys().hasOnly(['name', 'slug', 'color', 'createdBy', 'createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.slug == tagId
+        && tagId.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && d.color in ['stone', 'sand', 'sage', 'sky', 'lilac', 'rose'];
+    }
+
+    match /tags/{tagId} {
+      allow read;
+      allow create: if isEditor() && validTag(data(), tagId)
+        && data().createdBy == request.auth.uid
+        && data().createdAt == request.time;
+      allow update: if isEditor() && validTag(data(), tagId)
+        && unchanged('slug') && unchanged('createdBy') && unchanged('createdAt');
+      allow delete: if isEditor();
     }
   }
 }
