@@ -48,7 +48,7 @@ Use these unless the user approves a change. If you want to deviate, **explain t
 | Sessions | Firebase ID token → **httpOnly session cookie** (`firebase-admin` `createSessionCookie`), verified in **Astro middleware** → `Astro.locals.user` | SSR pages know the user, sessions persist, and route protection happens on the server |
 | Roles | **Custom claim** `{ role: 'editor' }`, mirrored in `users/{uid}.role` | Security Rules and the server can check editor rights without an extra read. The role type stays extensible in case a role is ever needed later |
 | Database | **Cloud Firestore**: Admin SDK on the server, Security Rules as defence in depth | Requested |
-| Images | **Firebase Storage**: client upload with the Web SDK, guarded by Storage Rules | Requested |
+| Images | **Vercel Blob** (Hobby plan): browser upload with `@vercel/blob/client`, using a token from `/api/upload` that checks the editor session, `image/*` and ~10 MB | Free without a credit card (Firebase Storage requires Blaze). Browser upload avoids Vercel's 4.5 MB function body limit. See `docs/decisions.md` |
 | Editor | **TipTap** (v3 if stable) | Requested. Notion-like and extensible |
 | Content format | **TipTap JSON is the source of truth.** Also store derived `contentMarkdown` and `searchText` | Lossless round-trip in the editor, Markdown import/export, and full-text search without raw HTML |
 | Styling | **Plain CSS only**: custom properties (design tokens) in `src/styles/*.css` + scoped `<style>` blocks in `.astro` components + plain `.css` files (or CSS Modules) for React islands. **No Tailwind, no CSS frameworks, no CSS-in-JS, no Sass** — this is a team decision, do not suggest them | A distinctive, non-template look. Fewer dependencies. Tokens are easy to maintain |
@@ -58,14 +58,14 @@ Use these unless the user approves a change. If you want to deviate, **explain t
 | Drag and drop | `@dnd-kit/core` (Kanban) and the TipTap drag-handle extension (blocks) | Accessible, maintained |
 | Env vars | `astro:env` schema (`envField`), with `access: 'secret'` for server values | Typed and validated. Secrets can never reach the client bundle |
 | Tests | Vitest (unit), `@firebase/rules-unit-testing` + Firebase Emulator (rules), Playwright (e2e) | |
-| Local dev | **Firebase Emulator Suite** (Auth, Firestore, Storage) | Full development and testing without touching production or needing real credentials |
+| Local dev | **Firebase Emulator Suite** (Auth, Firestore). Images use a separate free **dev** Vercel Blob store | Full development and testing without touching production data |
 
 **Do not add** other services or heavy libraries (state managers, UI kits, CSS frameworks, ORMs, date libraries beyond what is needed) without a clear reason that you record in `docs/decisions.md`.
 
 ### Server and client boundary (important)
 
 - `firebase-admin` and the service account are imported **only** in `src/lib/server/**`, in middleware and in actions. Never in components that ship to the browser.
-- The client Firebase Web SDK is used only for: (1) sign-in to get an ID token, (2) Storage uploads, and (3) optional realtime listeners if they are needed later.
+- The client Firebase Web SDK is used only for: (1) sign-in to get an ID token and (2) optional realtime listeners if they are needed later. Image uploads use `@vercel/blob/client` against `/api/upload`.
 - All Firestore **writes** go through Astro Actions. Each action checks `locals.user.role === 'editor'`, validates input with Zod, and sets server-controlled fields (`authorId`, `createdBy`, timestamps) itself. **Never trust client-sent identity fields.**
 - Security Rules must still be correct and restrictive, as if the client wrote directly. This is defence in depth.
 
@@ -77,7 +77,7 @@ Use these unless the user approves a change. If you want to deviate, **explain t
 /
 ├─ AGENTS.md  CLAUDE.md  PLAN.md  README.md
 ├─ astro.config.mjs  tsconfig.json  package.json  .env.example
-├─ firebase.json  .firebaserc  firestore.rules  firestore.indexes.json  storage.rules
+├─ firebase.json  .firebaserc  firestore.rules  firestore.indexes.json
 ├─ docs/
 │  ├─ decisions.md          # architecture decision log (short entries)
 │  ├─ data-model.md         # collections, fields, invariants
@@ -211,7 +211,7 @@ Document every collection, its invariants and its composite indexes in `docs/dat
 - **Drafts** are visible to editors only. They must never appear on public pages, in counts, in search or in exports.
 - **No impersonation:** `authorId` is always taken from the session on create and cannot be changed by the client. Contributors are free to pick from active users.
 - **Firestore Rules** (`firestore.rules`): default deny. **Public read** of `posts` where `status == 'published'`, and of `tasks`, `timeEntries`, `tags` and `users`. Draft posts can be read by editors only. Any collection not listed stays deny-all. Writes are editor only, with field validation (types, enums, `authorId == request.auth.uid` on create, immutable `authorId`/`createdAt`). `users` docs can be written only by the Admin SDK, except that an editor may update their own `photoUrl`. **Never `allow read, write: if true`.**
-- **Storage Rules:** public read (images in published posts and avatars must load for visitors). Write for editors only, only `image/*`, maximum about 10 MB, only under `posts/`, `covers/` and `avatars/{uid}/`.
+- **Image uploads (`/api/upload`, Vercel Blob):** blobs are public-read (images in published posts and avatars must load for visitors). The token endpoint refuses anyone who is not a logged-in editor, allows only `image/*`, a maximum of about 10 MB, and only paths under `posts/`, `covers/` and `avatars/{uid}/` (own uid only). Tested like the rules.
 - Rules are tested with the emulator in `tests/rules/` (editor, anonymous, wrong-author cases; anonymous can read published data but cannot read drafts or write anything).
 
 Because everything published is public, never put private information in posts, tasks or time descriptions, and never expose emails or other personal data in public docs. Add a `SITE_NOINDEX` setting (default `true`) that emits `<meta name="robots" content="noindex">`, so the site is public but not indexed by search engines unless the team wants that.
@@ -233,6 +233,7 @@ Because everything published is public, never put private information in posts, 
 | `/time-tracking` | public (editing: editor) | Overview and charts. Quick-add for editors |
 | `/profile` | editor | Own profile, photo, password reset link |
 | `/api/auth/session` | — | POST to create the session, DELETE to log out |
+| `/api/upload` | editor | Issues Vercel Blob client-upload tokens (image only, ~10 MB) |
 | `/api/export/[id].md` | public (published only) | Markdown export of a post |
 
 View state (filters, view mode, search) lives in **URL query params**, so links can be shared and the back button works.
@@ -280,7 +281,7 @@ Source: https://app.notion.com/p/ianbakeland/Bachelorproef-Blog-Architect-work-1
 - Explore recursively: child pages, linked and inline databases, and nested blocks. Do not assume the link contains everything.
 - **Workflow (mandatory order):** (1) inspect, (2) save a raw snapshot to `migration/notion-snapshot/`, (3) write the migration overview and the proposed property → field mapping in `docs/notion-migration.md`, listing missing and ambiguous data, (4) **stop and ask the user to approve the mapping**, (5) run `scripts/migrate-notion.ts --dry-run`, (6) run it for real, (7) validate and write the report.
 - **Idempotent:** the document ID is derived from the Notion page ID (`notion-<id>`). Re-running updates and never duplicates.
-- Preserve the content (Notion Markdown → TipTap JSON), formatting, images (downloaded and re-uploaded to Storage, not hot-linked, because Notion file URLs expire), authors (Notion user → uid via an explicit mapping table), assignments, dates, statuses and tags. Store `source.url`.
+- Preserve the content (Notion Markdown → TipTap JSON), formatting, images (downloaded and re-uploaded to Vercel Blob, not hot-linked, because Notion file URLs expire), authors (Notion user → uid via an explicit mapping table), assignments, dates, statuses and tags. Store `source.url`.
 - **Never invent data.** If an author or date is unknown, leave it empty or flag it in the report, and do not guess. Every Notion property that has no target field must be listed in the report, not silently dropped. Where useful, preserve it in a `notionExtra` map on the document.
 
 ---

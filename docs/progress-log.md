@@ -5,3 +5,4 @@
 - 0.1 Repository bootstrap: git init, .gitignore, README stub, docs skeleton.
 - 0.2 Prerequisites recorded in decisions.md: name "Bachelorproef Blog: Architect@work"; emulators, Vercel and emails-later taken as defaults (user did not pick an option).
 - Firebase project `architect-at-work` set up via console: Auth (email/password), Firestore europe-west1, web app registered. Storage blocked until Blaze upgrade (user).
+- Images moved from Firebase Storage to Vercel Blob (no card needed). AGENTS.md and PLAN.md updated; see decisions.md.

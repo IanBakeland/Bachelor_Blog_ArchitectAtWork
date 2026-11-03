@@ -42,8 +42,8 @@
   - Done when: `npm run dev` serves a placeholder page, and `npm run check`, `npm run lint`, `npm test` and `npm run build` all pass.
 
 - [ ] **1.5 Firebase project config and emulators**
-  - Do: add `firebase.json` (auth, firestore, storage emulators + rules files), `.firebaserc`, and placeholder `firestore.rules`/`storage.rules` (deny all for now). Define env in `astro.config.mjs` with `envField`: `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_AUTH_DOMAIN`, `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_STORAGE_BUCKET`, `PUBLIC_FIREBASE_APP_ID`, `USE_FIREBASE_EMULATORS` (public, boolean), `FIREBASE_SERVICE_ACCOUNT_BASE64` (server, secret, optional when using emulators), `SESSION_COOKIE_NAME`. Write `.env.example`. Create `src/lib/server/firebase-admin.ts` and `src/lib/client/firebase.ts`, both emulator-aware.
-  - Done when: `npm run emulators` starts Auth, Firestore and Storage. A smoke script writes and reads a doc through the Admin SDK against the emulator. No secret appears in the client bundle (grep `dist/` for `private_key`).
+  - Do: add `firebase.json` (auth and firestore emulators + rules file), `.firebaserc`, and a placeholder `firestore.rules` (deny all for now). Define env in `astro.config.mjs` with `envField`: `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_AUTH_DOMAIN`, `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_APP_ID`, `USE_FIREBASE_EMULATORS` (public, boolean), `FIREBASE_SERVICE_ACCOUNT_BASE64` (server, secret, optional when using emulators), `SESSION_COOKIE_NAME`, `BLOB_READ_WRITE_TOKEN` (server, secret; from a free dev Vercel Blob store locally). Write `.env.example`. Create `src/lib/server/firebase-admin.ts` and `src/lib/client/firebase.ts`, both emulator-aware.
+  - Done when: `npm run emulators` starts Auth and Firestore. A smoke script writes and reads a doc through the Admin SDK against the emulator. No secret appears in the client bundle (grep `dist/` for `private_key`).
 
 ---
 
@@ -77,8 +77,8 @@
   - Do: `scripts/create-user.ts` (args: email, display name, full name, thesis role, role editor; prompts for a password or generates one and prints it **once** to the terminal; sets custom claims; upserts `users/{uid}`). `scripts/seed-team.ts` reads `src/config/team.ts` (Ian/Luna/Indi metadata, photo paths, colours) and upserts profile docs idempotently (no passwords). Document both in README ("Adding a new team member").
   - Done when: against the emulator, the 3 editor accounts are created, and re-running causes no duplicates.
 
-- [ ] **3.3 Firestore and Storage rules + tests**
-  - Do: write the real rules (AGENTS.md §5) and composite indexes. Write `tests/rules/*.test.ts` covering anonymous / editor / other-editor, for every collection and operation, including draft visibility, `authorId` immutability, enum and type validation, and Storage content-type and size.
+- [ ] **3.3 Firestore rules, upload endpoint + tests**
+  - Do: write the real rules (AGENTS.md §5) and composite indexes. Write `tests/rules/*.test.ts` covering anonymous / editor / other-editor, for every collection and operation, including draft visibility, `authorId` immutability, enum and type validation, Add `/api/upload` (Vercel Blob `handleUpload`) and tests that it rejects anonymous users, non-images, files over ~10 MB and paths outside the allowed prefixes.
   - Done when: `npm run test:rules` is green. There is no `if true` anywhere.
 
 - [ ] **3.4 Repositories and Actions skeleton**
@@ -86,7 +86,7 @@
   - Done when: a unit or integration test against the emulator creates a tag through the action as an editor, and the same call is rejected when anonymous.
 
 - [ ] **3.5 Profile page**
-  - Do: `/profile` shows the name, role, email and avatar. Editors can upload a profile photo (Storage `avatars/{uid}/`) and request a password reset.
+  - Do: `/profile` shows the name, role, email and avatar. Editors can upload a profile photo (Vercel Blob `avatars/{uid}/`) and request a password reset.
   - Done when: an uploaded photo appears in the header avatar and on the homepage team section.
 
 ---
@@ -98,7 +98,7 @@
   - Done when: unit tests round-trip a fixture that contains **every** supported block (JSON → MD → JSON keeps the structure, and rendered HTML matches a snapshot). Code blocks are highlighted in the HTML output.
 
 - [ ] **4.2 Rich text editor island**
-  - Do: a React `Editor` component that includes: StarterKit (headings 1–3, lists, quote, code, HR, undo/redo, strike, underline, link), TaskList/TaskItem, Table (+ row/col controls), CodeBlockLowlight + language picker, Image/figure with caption, **resize** handles, **drag-drop and paste upload** to Storage (progress + error), Placeholder ("Type '/' for commands"), a **slash-command menu** (`@tiptap/suggestion`, keyboard navigable, filterable), a **bubble menu** for inline marks and links, and a **block drag handle**. Add Markdown import (paste `.md` or upload a file) and export. Style it with `prose.css`, so the editor looks like the published post.
+  - Do: a React `Editor` component that includes: StarterKit (headings 1–3, lists, quote, code, HR, undo/redo, strike, underline, link), TaskList/TaskItem, Table (+ row/col controls), CodeBlockLowlight + language picker, Image/figure with caption, **resize** handles, **drag-drop and paste upload** to Vercel Blob (progress + error), Placeholder ("Type '/' for commands"), a **slash-command menu** (`@tiptap/suggestion`, keyboard navigable, filterable), a **bubble menu** for inline marks and links, and a **block drag handle**. Add Markdown import (paste `.md` or upload a file) and export. Style it with `prose.css`, so the editor looks like the published post.
   - Done when: every item in the AGENTS.md §7 editor list works manually. An e2e test types a heading, a list, a checklist, code, a table and an image, saves, reloads, and the content is identical.
 
 - [ ] **4.3 Post create and edit**
@@ -158,7 +158,7 @@
   - Done when: the user explicitly approves the mapping (or changes it).
 
 - [ ] **6.3 Migration script (dry run)**
-  - Do: `scripts/migrate-notion.ts` reads the snapshot, converts Notion Markdown → TipTap JSON (via the content pipeline from 4.1), downloads images (`notion-get-file-download-urls`) and uploads them to Storage, creates missing tags, and builds the docs with IDs `notion-<pageId>` and `source.{url,notionId,importedAt}`. Unmapped properties go to `notionExtra`. `--dry-run` writes the planned docs + a diff report to `migration/out/` without touching Firestore.
+  - Do: `scripts/migrate-notion.ts` reads the snapshot, converts Notion Markdown → TipTap JSON (via the content pipeline from 4.1), downloads images (`notion-get-file-download-urls`) and uploads them to Vercel Blob, creates missing tags, and builds the docs with IDs `notion-<pageId>` and `source.{url,notionId,importedAt}`. Unmapped properties go to `notionExtra`. `--dry-run` writes the planned docs + a diff report to `migration/out/` without touching Firestore.
   - Done when: the dry-run report shows the number of posts, tasks, tags and images, and lists every warning.
 
 - [ ] **6.4 Run migration**
@@ -186,7 +186,7 @@
   - Done when: screenshots of each page are in `docs/screenshots/`, and the issues found are fixed.
 
 - [ ] **7.4 Deploy**
-  - Do: configure the hosting env vars (the user pastes the service account into the host's secret settings, never into chat or the repo), deploy the Firestore/Storage rules and indexes (`firebase deploy --only firestore,storage`), create the real accounts with `create-user.ts` (the user runs it or confirms), and deploy the app.
+  - Do: configure the hosting env vars (the user pastes the service account into the host's secret settings, never into chat or the repo), connect a production Vercel Blob store to the project (sets `BLOB_READ_WRITE_TOKEN`), deploy the Firestore rules and indexes (`firebase deploy --only firestore`), create the real accounts with `create-user.ts` (the user runs it or confirms), and deploy the app.
   - Done when: the production URL works for all 3 editors and is readable without login.
 
 - [ ] **7.5 Handover docs**
