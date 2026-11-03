@@ -25,7 +25,7 @@
 
 ## Phase 1 — Research and setup
 
-- [ ] **1.1 Study Astro**
+- [x] **1.1 Study Astro**
   - Do: read the official tutorial (https://docs.astro.build/en/tutorial/0-introduction/) plus the docs on on-demand rendering, adapters, middleware, Actions, `astro:env`, and React islands (`client:*` directives).
   - Done when: `docs/decisions.md` has a short "Astro conventions we follow" note (rendering mode, islands policy, Actions for mutations, env schema).
 
