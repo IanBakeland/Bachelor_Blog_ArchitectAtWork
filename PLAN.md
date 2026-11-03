@@ -121,7 +121,7 @@
 
 ## Phase 5 — Planning and time tracking
 
-- [ ] **5.1 Time logic library**
+- [x] **5.1 Time logic library**
   - Do: pure functions in `src/lib/time/`: `formatDuration(min)` → "2h 30m", `parseDuration("2:30" | "2h30" | "150m")`, the Europe/Brussels `today()`, ISO week helpers, `groupByDay/Week/Month`, `totalsByUser`, `totalsByCategory` (entry.category → linked post/task category → "Uncategorised").
   - Done when: Vitest coverage is ≥ 95% for this folder, including edge cases (week 53, DST change, month boundaries, zero entries).
 

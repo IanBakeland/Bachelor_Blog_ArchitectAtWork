@@ -1,5 +1,8 @@
 // Live progress numbers for the homepage. Pure: computed from the stored docs, never hardcoded.
 import type { TaskStatus } from '../config/statuses';
+import { weekStart } from './time/weeks';
+
+export { weekStart };
 
 export interface ProgressStats {
   totalMinutes: number;
@@ -19,13 +22,6 @@ export function progressStats(input: {
     tasksDone: input.tasks.filter((t) => t.status === 'done').length,
     tasksInProgress: input.tasks.filter((t) => t.status === 'in_progress').length,
   };
-}
-
-/** Monday of the week containing `day` ('YYYY-MM-DD'). */
-export function weekStart(day: string): string {
-  const d = new Date(`${day}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
 }
 
 export interface WeekActivity {
