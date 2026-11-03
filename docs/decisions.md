@@ -96,3 +96,12 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Rules tests** (21) run on a separate `demo-architect-rules` project so they never wipe dev data; `singleProjectMode` removed from `firebase.json` to allow that. A mutation check (weakening two rules) made 3 tests fail, so the tests are real.
 - **Uploads:** `uploadPolicy()` (pure, unit-tested) decides before Blob is contacted: editors only, `posts/` and `covers/` (flat) or the user's own `avatars/{uid}/`, raster image extensions only. **SVG is excluded** (can carry scripts). The token itself limits content type (JPEG/PNG/WebP/GIF/AVIF) and size (10 MB), so Blob enforces it even if a client lies. `addRandomSuffix` prevents overwrites. Without `BLOB_READ_WRITE_TOKEN` the endpoint answers 503.
 - Composite indexes from `docs/data-model.md` are now in `firestore.indexes.json`.
+
+## 2026-11-03 — Repositories and actions (PLAN 3.4)
+
+- `src/lib/models.ts` holds client-safe domain types (Dates, not Timestamps). Repos convert with one `fromDoc()` helper; that cast is the single trusted boundary, since writes are validated by Zod (actions) and rules.
+- Repos are thin, function-based modules (no classes or generic base repo): `users`, `posts` (meta queries use `select()` so lists never load `content`), `tasks`, `timeEntries`, `tags`.
+- **Tag uniqueness** is a transaction on `tags/{slug}`: an existing slug returns the existing tag (`created: false`), so inline-create can't make "Research" and "research".
+- Zod 4 schemas in `src/lib/validation/` accept only user-editable fields. `authorId`, `createdBy`, timestamps and derived text are set on the server.
+- `requireEditor(context)` (`src/actions/guard.ts`) is the first line of every action; unauthenticated calls get 401 (`UNAUTHORIZED`).
+- Note: Astro only registers `src/actions/` at dev-server start; restart `npm run dev` after creating it.

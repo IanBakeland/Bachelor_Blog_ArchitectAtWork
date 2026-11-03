@@ -1,0 +1,90 @@
+import { FieldValue } from 'firebase-admin/firestore';
+import type { Post, PostMeta } from '../../models';
+import { db } from '../firebase-admin';
+import { defined, fromDoc } from './convert';
+
+const posts = () => db.collection('posts');
+
+/** Fields for lists/filters: never the heavy content (AGENTS.md §7). */
+const META_FIELDS = [
+  'title',
+  'slug',
+  'excerpt',
+  'coverImage',
+  'category',
+  'tagIds',
+  'authorId',
+  'contributorIds',
+  'status',
+  'publishedAt',
+  'aiUsed',
+  'aiNotes',
+  'source',
+  'createdAt',
+  'updatedAt',
+  'updatedBy',
+];
+
+export async function getPost(id: string): Promise<Post | null> {
+  const snap = await posts().doc(id).get();
+  return snap.exists ? fromDoc<Post>(snap) : null;
+}
+
+export async function getPostBySlug(slug: string): Promise<Post | null> {
+  const snap = await posts().where('slug', '==', slug).limit(1).get();
+  const doc = snap.docs[0];
+  return doc ? fromDoc<Post>(doc) : null;
+}
+
+export async function listPublishedMeta(limit?: number): Promise<PostMeta[]> {
+  let q = posts()
+    .where('status', '==', 'published')
+    .orderBy('publishedAt', 'desc')
+    .select(...META_FIELDS);
+  if (limit) q = q.limit(limit);
+  return (await q.get()).docs.map((d) => fromDoc<PostMeta>(d));
+}
+
+export async function listDraftsMeta(): Promise<PostMeta[]> {
+  const snap = await posts()
+    .where('status', '==', 'draft')
+    .orderBy('updatedAt', 'desc')
+    .select(...META_FIELDS)
+    .get();
+  return snap.docs.map((d) => fromDoc<PostMeta>(d));
+}
+
+export async function slugExists(slug: string, exceptId?: string): Promise<boolean> {
+  const snap = await posts().where('slug', '==', slug).select().limit(2).get();
+  return snap.docs.some((d) => d.id !== exceptId);
+}
+
+type PostWrite = Omit<Post, 'id' | 'createdAt' | 'updatedAt' | 'publishedAt' | 'source'> & {
+  publishedAt?: Date;
+};
+
+export async function createPost(data: PostWrite, id?: string): Promise<string> {
+  const ref = id ? posts().doc(id) : posts().doc();
+  await ref.create(
+    defined({
+      ...data,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    }),
+  );
+  return ref.id;
+}
+
+/** authorId and createdAt are never updated here (immutable, AGENTS.md §5). */
+export async function updatePost(
+  id: string,
+  data: Partial<Omit<PostWrite, 'authorId'>>,
+): Promise<void> {
+  await posts()
+    .doc(id)
+    .update(defined({ ...data, updatedAt: FieldValue.serverTimestamp() }));
+}
+
+export async function deletePost(id: string): Promise<void> {
+  await posts().doc(id).delete();
+}

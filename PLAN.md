@@ -81,7 +81,7 @@
   - Do: write the real rules (AGENTS.md §5) and composite indexes. Write `tests/rules/*.test.ts` covering anonymous / editor / other-editor, for every collection and operation, including draft visibility, `authorId` immutability, enum and type validation, Add `/api/upload` (Vercel Blob `handleUpload`) and tests that it rejects anonymous users, non-images, files over ~10 MB and paths outside the allowed prefixes.
   - Done when: `npm run test:rules` is green. There is no `if true` anywhere.
 
-- [ ] **3.4 Repositories and Actions skeleton**
+- [x] **3.4 Repositories and Actions skeleton**
   - Do: `src/lib/server/repos/{users,posts,tasks,timeEntries,tags}.ts` (typed converters, CRUD, queries). `src/lib/validation/*.ts` Zod schemas. `src/actions/index.ts` with a shared `requireEditor(context)` guard. Tags actions (list, create with case-insensitive uniqueness) as the first vertical slice.
   - Done when: a unit or integration test against the emulator creates a tag through the action as an editor, and the same call is rejected when anonymous.
 
