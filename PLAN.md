@@ -69,11 +69,11 @@
 
 ## Phase 3 — Authentication and backend
 
-- [ ] **3.1 Session auth**
+- [x] **3.1 Session auth**
   - Do: the `/login` page (email + password, errors in plain language, "forgot password" via Firebase reset email). `POST /api/auth/session` (verify the ID token, create the session cookie). `DELETE` to log out (clear the cookie, revoke tokens). `src/middleware.ts` verifies the cookie, sets `locals.user`, and applies route guards (AGENTS.md §5/§6). Type `App.Locals`.
   - Done when: e2e tests show that login → redirect to `next`, refresh keeps the session, logout works, an editor page while logged out redirects to login, and public pages (`/`, `/blog`, `/planning`, `/time-tracking`) load without login and show no edit controls.
 
-- [ ] **3.2 User management scripts**
+- [x] **3.2 User management scripts**
   - Do: `scripts/create-user.ts` (args: email, display name, full name, thesis role, role editor; prompts for a password or generates one and prints it **once** to the terminal; sets custom claims; upserts `users/{uid}`). `scripts/seed-team.ts` reads `src/config/team.ts` (Ian/Luna/Indi metadata, photo paths, colours) and upserts profile docs idempotently (no passwords). Document both in README ("Adding a new team member").
   - Done when: against the emulator, the 3 editor accounts are created, and re-running causes no duplicates.
 

@@ -125,6 +125,17 @@ const person = user && {
   </div>
 </header>
 
+<script>
+  // Log out: the server revokes the session and clears the cookie.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-logout]')) {
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      await fetch('/api/auth/session', { method: 'DELETE' });
+      window.location.assign('/');
+    });
+  }
+</script>
+
 <style>
   .site-header {
     position: sticky;

@@ -1,0 +1,26 @@
+.login-form {
+  display: grid;
+  gap: var(--space-4);
+}
+.login-form__error,
+.login-form__notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-2);
+  font-size: var(--step--1);
+}
+.login-form__error {
+  background: var(--color-danger-tint);
+  color: var(--color-danger);
+}
+.login-form__notice {
+  background: var(--status-done-tint);
+  color: var(--status-done);
+}
+.login-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}

@@ -15,6 +15,8 @@ export function initAdmin({ projectId, useEmulators, serviceAccountBase64 }: Adm
     // The Admin SDK picks these up automatically.
     process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
     process.env.FIREBASE_AUTH_EMULATOR_HOST ??= '127.0.0.1:9099';
+    // No Google Cloud metadata server locally; skip the lookup (and its warning).
+    process.env.METADATA_SERVER_DETECTION ??= 'none';
   }
   const existing = getApps()[0];
   if (existing) return existing;

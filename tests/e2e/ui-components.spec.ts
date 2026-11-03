@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { EDITOR_STATE } from '../../playwright.config';
+
+// /dev/ui is editor-only.
+test.use({ storageState: EDITOR_STATE });
 
 // Keyboard behaviour of the interactive UI components on /dev/ui (PLAN 2.3).
 test.describe('UI components (keyboard)', () => {

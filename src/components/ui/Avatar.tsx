@@ -20,7 +20,10 @@ export function Avatar({
   size?: Size;
   decorative?: boolean;
 }) {
-  const style = { '--avatar-color': `var(--person-${person.color})` } as CSSProperties;
+  // Fallback keeps unknown colours (future members) visible instead of transparent.
+  const style = {
+    '--avatar-color': `var(--person-${person.color}, var(--color-text-muted))`,
+  } as CSSProperties;
   const label = decorative ? undefined : person.name;
   return (
     <span

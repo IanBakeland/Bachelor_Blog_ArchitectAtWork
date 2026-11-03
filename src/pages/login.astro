@@ -1,0 +1,31 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import LoginForm from '../components/auth/LoginForm';
+import { safeNext } from '../lib/routes';
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+---
+
+<AppLayout title="Team login">
+  <section class="login">
+    <p class="eyebrow">Team only</p>
+    <h1>Log in</h1>
+    <p class="lede">
+      Everything published is public. Log in to write posts, plan tasks and log time.
+    </p>
+    <LoginForm client:load next={next} />
+  </section>
+</AppLayout>
+
+<style>
+  .login {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: 26rem;
+    margin-inline: auto;
+    padding-block: var(--space-6);
+  }
+  .lede {
+    margin-block-end: var(--space-3);
+  }
+</style>

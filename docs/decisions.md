@@ -77,3 +77,14 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - `src/config/team.ts` holds the static team list (footer, future seed script); live profile data will come from Firestore.
 - `Astro.locals.user` is typed (`src/env.d.ts`) and read by AppLayout; it stays undefined until the session middleware lands in Phase 3. The account menu's "Log out" button (`data-logout`) gets its behaviour then.
 - e2e tests wait for `astro-island[ssr]` to disappear before interacting (hydration race found while testing).
+
+## 2026-11-03 — Session auth (PLAN 3.1, 3.2)
+
+- **Client auth keeps nothing:** `initializeAuth(app, { persistence: inMemoryPersistence })`, sign in, send the ID token to `/api/auth/session`, then `signOut()`. The httpOnly cookie is the only session; no tokens in IndexedDB/localStorage.
+- **Session creation requires** a verified, non-revoked ID token, a sign-in in the last 5 minutes, and the `editor` claim. An account created with the public API key (no claim) gets 403, so Firebase "sign up" can't be abused.
+- **Cookie:** httpOnly, SameSite=Lax, Secure in production, 14 days. The POST only accepts JSON (no cross-site form posts).
+- **Middleware** verifies with `checkRevoked: true` (one Auth call per logged-in request; acceptable for 3 editors) and reads `users/{uid}` for the header. Editor pages redirect to `/login?next=…`; `next` is checked by `safeNext()` against open redirects. Logged-in responses get `Cache-Control: private, no-store`.
+- **Logout** revokes refresh tokens, so every session of that user ends (all devices). e2e therefore uses a separate account for the logout test.
+- `/dev/*` is editor-only, as AGENTS.md §8 asks.
+- `create-user.ts` generates the password by default (shown once) or prompts with hidden input. `seed-team.ts` syncs `team.ts` metadata onto existing profiles; it can't create accounts because emails aren't in the repo.
+- Emulator accounts for local work: `ian@ / luna@ / indi@example.test`.
