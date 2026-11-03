@@ -13,7 +13,7 @@
   - Do: `git init` (if needed). Add `.gitignore` (node_modules, dist, .env*, !.env.example, .emulator-data, service-account*.json, migration/out). Create the `docs/` files listed in AGENTS.md §3 with headings only.
   - Done when: the repo has AGENTS.md, CLAUDE.md, PLAN.md, README.md stub, and the docs skeleton committed.
 
-- [ ] **0.2 🛑 Confirm prerequisites with the user**
+- [x] **0.2 🛑 Confirm prerequisites with the user**
   Ask (one round, with recommended defaults):
   1. Is there a Firebase project already? If not, the user creates one (Blaze plan only if needed; Spark is fine for Auth, Firestore and Storage at this scale) and provides the **web config** values. The service account goes into env vars on the deployment host, **never in chat**.
   2. Hosting: Vercel (recommended) or Firebase Hosting + Cloud Functions?
