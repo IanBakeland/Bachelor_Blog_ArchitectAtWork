@@ -42,30 +42,26 @@ test.beforeAll(async () => {
       updatedAt: now,
       updatedBy: uid,
     });
-  await db()
-    .doc('timeEntries/e2e-full-1')
-    .set({
-      userId: uid,
-      date: '2026-10-28',
-      durationMinutes: 90,
-      description: 'Mapping',
-      postId: ID,
-      createdBy: uid,
-      createdAt: now,
-      updatedAt: now,
-    });
-  await db()
-    .doc('timeEntries/e2e-full-2')
-    .set({
-      userId: uid,
-      date: '2026-10-29',
-      durationMinutes: 45,
-      description: 'Writing',
-      postId: ID,
-      createdBy: uid,
-      createdAt: now,
-      updatedAt: now,
-    });
+  await db().doc('timeEntries/e2e-full-1').set({
+    userId: uid,
+    date: '2026-10-28',
+    durationMinutes: 90,
+    description: 'Mapping',
+    postId: ID,
+    createdBy: uid,
+    createdAt: now,
+    updatedAt: now,
+  });
+  await db().doc('timeEntries/e2e-full-2').set({
+    userId: uid,
+    date: '2026-10-29',
+    durationMinutes: 45,
+    description: 'Writing',
+    postId: ID,
+    createdBy: uid,
+    createdAt: now,
+    updatedAt: now,
+  });
   await db()
     .doc('tasks/e2e-full-task')
     .set({
