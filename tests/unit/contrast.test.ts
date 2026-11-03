@@ -68,9 +68,9 @@ const onTint: [string, string][] = [
   ['--tag-sky-ink', '--tag-sky'],
   ['--tag-lilac-ink', '--tag-lilac'],
   ['--tag-rose-ink', '--tag-rose'],
-  ['--p-white', '--person-ian'],
-  ['--p-white', '--person-luna'],
-  ['--p-white', '--person-indi'],
+  ['--avatar-ink', '--person-ian'],
+  ['--avatar-ink', '--person-luna'],
+  ['--avatar-ink', '--person-indi'],
   ['--color-text-inverse', '--color-text'],
 ];
 

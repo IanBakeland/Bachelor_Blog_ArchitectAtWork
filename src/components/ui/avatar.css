@@ -8,7 +8,7 @@
   overflow: hidden;
   border-radius: 50%;
   background: var(--avatar-color, var(--color-text-muted));
-  color: var(--p-white);
+  color: var(--avatar-ink);
   font-family: var(--font-mono);
   font-size: calc(var(--avatar-size) * 0.36);
   font-weight: 500;

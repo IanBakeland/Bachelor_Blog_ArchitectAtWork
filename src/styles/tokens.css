@@ -50,9 +50,15 @@
   --status-done-tint: #ddebdc;
 
   /* ---------- People (avatars, charts) — white text on top ---------- */
-  --person-ian: #8a5626; /* umber */
+  --person-ian: #9a5518; /* umber */
   --person-luna: #7a3d77; /* plum */
-  --person-indi: #4d6a2b; /* moss */
+  --person-indi: #4f7426; /* moss */
+  --avatar-ink: #ffffff;
+
+  /* ---------- Chart marks (validated with the dataviz palette checks; text keeps --cat-*) ---------- */
+  --chart-ux: #00948b;
+  --chart-design: #b23b1c;
+  --chart-development: #3e42a4;
 
   /* ---------- Tag palette (free tags: tint background + dark text) ---------- */
   --tag-stone: #e7e3db;
@@ -167,6 +173,14 @@
   --tag-lilac-ink: #cdbfe3;
   --tag-rose: #3a2326;
   --tag-rose-ink: #e8b5b9;
+
+  --person-ian: #b56e36;
+  --person-luna: #a969a5;
+  --person-indi: #648940;
+  --avatar-ink: #161513;
+  --chart-ux: #2ba79d;
+  --chart-design: #d77252;
+  --chart-development: #8689d7;
 }
 
 @media (prefers-reduced-motion: reduce) {

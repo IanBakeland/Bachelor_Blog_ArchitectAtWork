@@ -157,3 +157,9 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - Progress numbers (hours, published posts, tasks done / in progress) come from `progressStats()` over live Firestore reads on every request; drafts never count. Recent posts: the 6 newest published, via a shared `PostCard` that the blog gallery now also uses. Team: active users with photo or initials avatar (the initials avatar is the placeholder; no stock photos in `public/team/`).
 - The integration test compares the rendered numbers with a fresh Firestore count using `expect.poll`, because other e2e files change data in parallel.
 - Screenshots used temporary emulator-only demo data (`demo: true`), removed right after.
+
+## 2026-11-03 — Chart colours (start of PLAN 5.2/5.3)
+
+- Ran the dataviz palette validator (lightness band, chroma floor, CVD separation, contrast) for the charts. Umber/moss person colours read as grey in charts and the category colours failed the band/chroma checks.
+- **Person colours** adjusted (light: umber #9a5518, plum #7a3d77, moss #4f7426; dark: #b56e36, #a969a5, #648940) and now differ per theme; avatar initials use `--avatar-ink` (white in light, ink in dark), AA-tested.
+- **Category text tokens unchanged** (teal can't be both AA text on sunken paper and above the chroma floor). Charts use new `--chart-ux/-design/-development` tokens with the same hues, validated in both themes.
