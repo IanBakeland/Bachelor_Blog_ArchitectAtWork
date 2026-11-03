@@ -37,7 +37,7 @@
   - Do: compare the AGENTS.md §4 data model with what Notion contains. Adjust fields if needed (for example extra Notion properties worth keeping). Write `docs/data-model.md` (collections, fields, invariants, indexes).
   - Done when: the data model is documented. Any deviation from AGENTS.md is recorded in `docs/decisions.md`, and AGENTS.md §4 is updated to match.
 
-- [ ] **1.4 Scaffold Astro**
+- [x] **1.4 Scaffold Astro**
   - Do: `npm create astro@latest` (minimal, TypeScript strict). Add `@astrojs/react` and `@astrojs/vercel` (or the adapter chosen in 0.2) and set `output: 'server'`. Add ESLint, Prettier, Vitest and Playwright config, plus `tsx` for scripts. Styling is **plain CSS only**: do **not** add Tailwind or any CSS framework (decline it if the scaffolder offers it). Add the npm scripts from AGENTS.md §10.
   - Done when: `npm run dev` serves a placeholder page, and `npm run check`, `npm run lint`, `npm test` and `npm run build` all pass.
 

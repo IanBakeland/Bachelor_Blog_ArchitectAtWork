@@ -1,0 +1,6 @@
+dist/
+.astro/
+.vercel/
+migration/
+package-lock.json
+*.md

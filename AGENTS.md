@@ -308,11 +308,14 @@ Source: https://app.notion.com/p/ianbakeland/Bachelorproef-Blog-Architect-work-1
 
 ### Commands (keep up to date)
 
+Node ≥ 22.23.4 (see `.nvmrc`; `nvm use`). In a non-interactive shell Astro 7 runs the dev server in the background: use `npx astro dev status|logs|stop`.
+
 ```bash
 npm run dev          # astro dev (expects emulators when USE_FIREBASE_EMULATORS=true)
 npm run emulators    # firebase emulators:start --import=.emulator-data --export-on-exit
 npm run check        # astro check && tsc --noEmit
 npm run lint         # eslint + prettier --check
+npm run format       # prettier --write
 npm test             # vitest (unit)
 npm run test:rules   # rules tests against emulator
 npm run test:e2e     # playwright
