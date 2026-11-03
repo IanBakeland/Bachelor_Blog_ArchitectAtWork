@@ -94,3 +94,90 @@
 .prose hr {
   margin-block: var(--space-7);
 }
+
+/* Checklists (editor + published). */
+.prose ul[data-type='taskList'] {
+  padding-inline-start: 0;
+  list-style: none;
+}
+.prose li[data-type='taskItem'] {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.prose li[data-type='taskItem'] > label {
+  flex: none;
+  padding-block-start: 0.2em;
+}
+.prose li[data-type='taskItem'] > label input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--color-text);
+}
+.prose li[data-type='taskItem'] > div {
+  flex: 1;
+}
+.prose li[data-type='taskItem'][data-checked='true'] > div {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+/* Figures: width presets set in the editor. */
+.prose figure img {
+  inline-size: 100%;
+  border: var(--border);
+  border-radius: var(--radius-2);
+}
+.prose figure[data-width='25'] {
+  inline-size: 25%;
+}
+.prose figure[data-width='50'] {
+  inline-size: 50%;
+}
+.prose figure[data-width='75'] {
+  inline-size: 75%;
+}
+@media (max-width: 40rem) {
+  .prose figure[data-width] {
+    inline-size: 100%;
+  }
+}
+
+.prose td > p,
+.prose th > p {
+  margin: 0;
+}
+
+/* Code highlighting (lowlight / highlight.js classes), token colours = AA in both themes. */
+.prose .hljs-keyword,
+.prose .hljs-selector-tag,
+.prose .hljs-built_in {
+  color: var(--cat-development);
+}
+.prose .hljs-string,
+.prose .hljs-regexp,
+.prose .hljs-attr {
+  color: var(--status-done);
+}
+.prose .hljs-number,
+.prose .hljs-literal,
+.prose .hljs-type {
+  color: var(--cat-design);
+}
+.prose .hljs-title,
+.prose .hljs-function,
+.prose .hljs-name,
+.prose .hljs-tag {
+  color: var(--cat-ux);
+}
+.prose .hljs-comment,
+.prose .hljs-quote {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+.prose .hljs-variable,
+.prose .hljs-property,
+.prose .hljs-params {
+  color: var(--status-in-progress);
+}

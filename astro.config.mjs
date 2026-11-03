@@ -19,7 +19,26 @@ export default defineConfig({
   vite: {
     // Pre-bundle browser deps used by islands, so the dev server doesn't
     // force-reload a page the first time one of them is seen (flaky e2e).
-    optimizeDeps: { include: ['firebase/app', 'firebase/auth', '@vercel/blob/client'] },
+    optimizeDeps: {
+      include: [
+        'firebase/app',
+        'firebase/auth',
+        '@vercel/blob/client',
+        '@tiptap/core',
+        '@tiptap/react',
+        '@tiptap/react/menus',
+        '@tiptap/starter-kit',
+        '@tiptap/markdown',
+        '@tiptap/extensions',
+        '@tiptap/extension-list',
+        '@tiptap/extension-table',
+        '@tiptap/extension-code-block-lowlight',
+        '@tiptap/extension-drag-handle-react',
+        '@tiptap/suggestion',
+        '@floating-ui/dom',
+        'lowlight',
+      ],
+    },
   },
   integrations: [react()],
   adapter: vercel(),

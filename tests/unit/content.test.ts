@@ -161,3 +161,15 @@ describe('uniqueSlug', () => {
     expect(await uniqueSlug('!!!', check)).toBe('post');
   });
 });
+
+describe('isValidDoc', () => {
+  it('accepts the full fixture and rejects unknown or broken nodes', async () => {
+    const { isValidDoc } = await import('../../src/lib/content/validate');
+    expect(isValidDoc(fullPost)).toBe(true);
+    expect(isValidDoc({ type: 'doc', content: [{ type: 'script', text: 'x' }] })).toBe(false);
+    expect(
+      isValidDoc({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'heading' }] }] }),
+    ).toBe(false);
+    expect(isValidDoc('nope')).toBe(false);
+  });
+});

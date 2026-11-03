@@ -75,14 +75,23 @@ export async function createPost(data: PostWrite, id?: string): Promise<string> 
   return ref.id;
 }
 
+/** Optional fields that must be removed (not kept) when the editor clears them. */
+const CLEARABLE = ['coverImage', 'publishedAt', 'aiNotes'] as const;
+
 /** authorId and createdAt are never updated here (immutable, AGENTS.md §5). */
 export async function updatePost(
   id: string,
   data: Partial<Omit<PostWrite, 'authorId'>>,
 ): Promise<void> {
+  const cleared = Object.fromEntries(
+    CLEARABLE.filter((k) => k in data && data[k] === undefined).map((k) => [
+      k,
+      FieldValue.delete(),
+    ]),
+  );
   await posts()
     .doc(id)
-    .update(defined({ ...data, updatedAt: FieldValue.serverTimestamp() }));
+    .update({ ...defined(data), ...cleared, updatedAt: FieldValue.serverTimestamp() });
 }
 
 export async function deletePost(id: string): Promise<void> {

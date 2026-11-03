@@ -1,5 +1,5 @@
 import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { expect, test } from '@playwright/test';
 import { EDITOR_STATE } from '../../playwright.config';
 import { initAdmin } from '../../src/lib/server/admin-init';
@@ -44,7 +44,8 @@ test('a saved photo shows in the header avatar and the homepage team section', a
     await page.goto('/');
     await expect(page.locator(`.team img[src="${url}"]`)).toHaveCount(1);
   } finally {
-    await users.update({ active: false });
+    // Leave the e2e account clean: hidden and without the fake photo URL.
+    await users.update({ active: false, photoUrl: FieldValue.delete() });
   }
 });
 

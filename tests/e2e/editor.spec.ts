@@ -1,0 +1,195 @@
+import { getFirestore } from 'firebase-admin/firestore';
+import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
+import { EDITOR_STATE } from '../../playwright.config';
+import { initAdmin } from '../../src/lib/server/admin-init';
+
+const db = () => getFirestore(initAdmin({ projectId: 'architect-at-work', useEmulators: true }));
+const title = `E2E post ${Date.now()}`;
+let postId = '';
+
+/** Editor HTML without selection/focus/placeholder decorations. */
+async function editorHtml(page: Page) {
+  const html = await page.locator('.editor-content').innerHTML();
+  return html
+    .replace(/\s(class|data-placeholder|contenteditable|draggable|style)="[^"]*"/g, '')
+    .replace(/<p><\/p>$/, '');
+}
+
+async function ready(page: Page) {
+  await expect(page.locator('vite-error-overlay')).toHaveCount(0);
+  await expect(page.locator('.editor-content')).toBeVisible({ timeout: 15000 });
+}
+
+test.describe.configure({ mode: 'serial' });
+
+test.describe('editor (as editor)', () => {
+  test.use({ storageState: EDITOR_STATE });
+  test.skip(({ viewport }) => (viewport?.width ?? 0) < 900, 'authoring flow runs on desktop');
+
+  test('every block type survives save + reload unchanged', async ({ page }) => {
+    await page.goto('/blog/new');
+    await ready(page);
+    await page.getByLabel('Title').fill(title);
+    await page.getByRole('button', { name: 'UX', exact: true }).click();
+
+    const editor = page.locator('.editor-content');
+    await editor.click();
+    const k = page.keyboard;
+    await k.type('# Field notes');
+    await k.press('Enter');
+    await k.type('Plain text with ');
+    await k.press('ControlOrMeta+b');
+    await k.type('bold');
+    await k.press('ControlOrMeta+b');
+    await k.press('Enter');
+    await k.type('- first item');
+    await k.press('Enter');
+    await k.type('second item');
+    await k.press('Enter');
+    await k.press('Enter');
+    await k.type('[ ] call the client');
+    await k.press('Enter');
+    await k.press('Enter');
+    await k.type('```ts ');
+    await k.type('const pinch = 0.04;');
+    await k.press('Enter');
+    await k.press('Enter');
+    await k.press('Enter');
+    await k.type('/table');
+    await expect(page.getByRole('option', { name: /Table/ })).toBeVisible();
+    await k.press('Enter');
+    await k.type('Topic');
+    await editor.locator(':scope > p').last().click(); // below the table (trailing paragraph)
+
+    // Real image upload (Vercel Blob) when the server has a token.
+    const png = await sharp({
+      create: { width: 64, height: 40, channels: 3, background: '#0e6660' },
+    })
+      .png()
+      .toBuffer();
+    await page
+      .locator('.editor input[type=file][accept^="image"]')
+      .setInputFiles({ name: 'map.png', mimeType: 'image/png', buffer: png });
+    const uploaded = page.locator('.editor-content figure img');
+    const hasBlob = await uploaded.waitFor({ timeout: 20000 }).then(
+      () => true,
+      () => false,
+    );
+    if (!hasBlob)
+      test.info().annotations.push({
+        type: 'note',
+        description: 'Image upload skipped: no Blob token on the server',
+      });
+
+    await expect(editor.locator('h1')).toHaveText('Field notes');
+    await expect(editor.locator('strong')).toHaveText('bold');
+    await expect(editor.locator('ul:not([data-type]) li')).toHaveCount(2);
+    await expect(editor.locator('ul[data-type="taskList"] > li')).toHaveCount(1);
+    await expect(editor.locator('pre code')).toContainText('const pinch');
+    await expect(editor.locator('table th').first()).toHaveText('Topic');
+
+    await k.press('ControlOrMeta+s');
+    await expect(page.getByText(/^Saved · /)).toBeVisible();
+    await expect(page).toHaveURL(/\/blog\/[^/]+\/edit$/);
+    postId = page.url().split('/').at(-2) ?? '';
+
+    await editor.blur();
+    const before = await editorHtml(page);
+    await page.reload();
+    await ready(page);
+    expect(await editorHtml(page)).toBe(before);
+    await expect(page.getByLabel('Title')).toHaveValue(title);
+
+    const stored = (await db().doc(`posts/${postId}`).get()).data();
+    expect(stored?.status).toBe('draft');
+    expect(stored?.contentMarkdown).toContain('# Field notes');
+    expect(stored?.contentMarkdown).toContain('- [ ] call the client');
+    expect(stored?.contentMarkdown).toContain('```ts');
+    expect(stored?.searchText).toContain('call the client');
+    if (hasBlob)
+      expect(stored?.contentMarkdown).toMatch(
+        /^!\[map\]\(https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/posts\//m, // own block, not in the table
+      );
+  });
+
+  test('bubble menu: links are validated and typing continues after the link', async ({ page }) => {
+    await page.goto('/blog/new');
+    await ready(page);
+    const editor = page.locator('.editor-content');
+    await editor.click();
+    await page.keyboard.type('Read the brief');
+    await page.keyboard.press('Shift+Home');
+    await page.getByRole('button', { name: 'Link' }).click();
+    await page.getByLabel('Link address').fill('javascript:alert(1)');
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Link address')).toHaveAttribute('aria-invalid', 'true');
+    await page.getByLabel('Link address').fill('architectatwork.be');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type(' now');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('next line');
+    await expect(editor.locator('a')).toHaveAttribute('href', 'https://architectatwork.be');
+    await expect(editor.locator('a')).toHaveText('Read the brief');
+    await expect(editor.locator(':scope > p').first()).toHaveText('Read the brief now');
+    await expect(editor.locator(':scope > p').nth(1)).toHaveText('next line');
+  });
+
+  test('a draft is hidden from visitors until it is published', async ({ page, browser }) => {
+    const slug = (await db().doc(`posts/${postId}`).get()).get('slug') as string;
+    const anon = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    expect((await anon.request.get(`/blog/${slug}`)).status()).toBe(404);
+
+    await page.goto(`/blog/${postId}/edit`);
+    await ready(page);
+    await page.getByRole('button', { name: 'Published' }).click();
+    await page.getByRole('button', { name: 'Save & publish' }).click();
+    await expect(page.getByText(/^Saved · /)).toBeVisible();
+
+    const res = await anon.request.get(`/blog/${slug}`);
+    expect(res.status()).toBe(200);
+    const html = await res.text();
+    expect(html).toContain(title);
+    expect(html).toContain('<span class="hljs-keyword">const</span>');
+    await anon.close();
+  });
+
+  test('editing an existing post persists changes', async ({ page }) => {
+    await page.goto(`/blog/${postId}/edit`);
+    await ready(page);
+    await page.getByLabel(/Excerpt/).fill('Updated excerpt from e2e');
+    await page.keyboard.press('ControlOrMeta+s');
+    await expect(page.getByText(/^Saved · /)).toBeVisible();
+    await page.reload();
+    await ready(page);
+    await expect(page.getByLabel(/Excerpt/)).toHaveValue('Updated excerpt from e2e');
+    expect((await db().doc(`posts/${postId}`).get()).get('authorId')).toBeTruthy();
+  });
+});
+
+test.describe('editor (anonymous)', () => {
+  test('cannot reach the editor pages', async ({ page }) => {
+    await page.goto('/blog/new');
+    await expect(page).toHaveURL(/\/login\?next=%2Fblog%2Fnew$/);
+    await page.goto('/blog/some-id/edit');
+    await expect(page).toHaveURL(/\/login\?next=/);
+  });
+
+  test('cannot call the post actions', async ({ request }) => {
+    const post = {
+      title: 'x',
+      excerpt: '',
+      content: { type: 'doc', content: [] },
+      category: 'ux',
+      status: 'draft',
+      aiUsed: false,
+    };
+    expect((await request.post('/_actions/posts.create', { data: post })).status()).toBe(401);
+    expect(
+      (await request.post('/_actions/posts.update', { data: { id: 'x', post } })).status(),
+    ).toBe(401);
+    expect((await request.post('/_actions/posts.delete', { data: { id: 'x' } })).status()).toBe(
+      401,
+    );
+  });
+});

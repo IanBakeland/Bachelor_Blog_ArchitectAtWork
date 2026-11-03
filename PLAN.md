@@ -97,11 +97,11 @@
   - Do: `src/lib/content/extensions.ts` is the single list of TipTap extensions, used by both the editor and the renderer. Add `toHtml(json)` (server-side, TipTap's server HTML generator), `toMarkdown(json)` / `fromMarkdown(md)` (official TipTap Markdown support if available in the installed version, otherwise a documented converter), `toSearchText(json)`, and `slugify` + a unique-slug helper. Include custom nodes: `figure` (image + caption + width), `codeBlock` (with language).
   - Done when: unit tests round-trip a fixture that contains **every** supported block (JSON → MD → JSON keeps the structure, and rendered HTML matches a snapshot). Code blocks are highlighted in the HTML output.
 
-- [ ] **4.2 Rich text editor island**
+- [x] **4.2 Rich text editor island**
   - Do: a React `Editor` component that includes: StarterKit (headings 1–3, lists, quote, code, HR, undo/redo, strike, underline, link), TaskList/TaskItem, Table (+ row/col controls), CodeBlockLowlight + language picker, Image/figure with caption, **resize** handles, **drag-drop and paste upload** to Vercel Blob (progress + error), Placeholder ("Type '/' for commands"), a **slash-command menu** (`@tiptap/suggestion`, keyboard navigable, filterable), a **bubble menu** for inline marks and links, and a **block drag handle**. Add Markdown import (paste `.md` or upload a file) and export. Style it with `prose.css`, so the editor looks like the published post.
   - Done when: every item in the AGENTS.md §7 editor list works manually. An e2e test types a heading, a list, a checklist, code, a table and an image, saves, reloads, and the content is identical.
 
-- [ ] **4.3 Post create and edit**
+- [x] **4.3 Post create and edit**
   - Do: `/blog/new` and `/blog/[id]/edit`. Metadata panel: title, excerpt, cover upload, category (required, segmented UX/Design/Development), tags (combobox with inline create), author (read-only, from the session), contributors (AvatarStack picker), publication date, Draft/Published toggle. Actions `createPost` and `updatePost` set `authorId` and timestamps on the server, derive `contentMarkdown`/`searchText`, and ensure slug uniqueness. Add a **dirty indicator** ("Unsaved changes" / "Saved · 12:04"), the Ctrl/Cmd+S shortcut, a `beforeunload` guard, a localStorage draft backup (recover prompt), a delete with confirmation, and toasts.
   - Done when: e2e tests show that create draft → leave → reopen → content intact → publish → visible in the blog, editing an existing post persists changes, and an anonymous visitor cannot reach these pages or call the actions.
 

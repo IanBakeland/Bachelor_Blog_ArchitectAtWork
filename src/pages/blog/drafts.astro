@@ -1,0 +1,86 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import { CategoryBadge } from '../../components/ui/Badges';
+import { Button } from '../../components/ui/Button';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { Icon } from '../../components/ui/Icon';
+import { listDraftsMeta } from '../../lib/server/repos/posts';
+import { listActiveUsers } from '../../lib/server/repos/users';
+import { formatDay } from '../../lib/time/dates';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login?next=/blog/drafts');
+const [drafts, users] = await Promise.all([listDraftsMeta(), listActiveUsers()]);
+const nameOf = (id: string) => users.find((u) => u.id === id)?.displayName ?? 'Unknown';
+const mine = drafts.filter((d) => d.authorId === user.uid);
+const others = drafts.filter((d) => d.authorId !== user.uid);
+---
+
+<AppLayout title="Drafts">
+  <header class="head">
+    <p class="eyebrow">Editors only</p>
+    <h1>Drafts</h1>
+  </header>
+
+  {drafts.length === 0 ? (
+    <EmptyState title="No drafts">
+      Drafts you start are saved here until you publish them.
+      <Button slot="action" variant="primary" href="/blog/new">
+        <Icon name="plus" /> New post
+      </Button>
+    </EmptyState>
+  ) : (
+    [
+      ['Your drafts', mine],
+      ['Team drafts', others],
+    ].map(([label, list]) =>
+      (list as typeof drafts).length ? (
+        <section class="group">
+          <h2 class="eyebrow">{label as string}</h2>
+          <ul>
+            {(list as typeof drafts).map((d) => (
+              <li>
+                <a href={`/blog/${d.id}/edit`}>{d.title || 'Untitled'}</a>
+                <CategoryBadge category={d.category} />
+                <span class="meta">
+                  {nameOf(d.authorId)} · edited {formatDay(d.updatedAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null,
+    )
+  )}
+</AppLayout>
+
+<style>
+  .head {
+    margin-block-end: var(--space-6);
+  }
+  .group + .group {
+    margin-block-start: var(--space-7);
+  }
+  ul {
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: var(--border);
+  }
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-3);
+    border-block-end: var(--border);
+  }
+  li a {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    text-decoration: none;
+  }
+  li .meta {
+    margin-inline-start: auto;
+  }
+</style>

@@ -1,0 +1,36 @@
+---
+// First version (PLAN 4.3): title + rendered content. Full detail page in 4.4.
+import AppLayout from '../../layouts/AppLayout.astro';
+import { CategoryBadge } from '../../components/ui/Badges';
+import { toHtml } from '../../lib/content/render';
+import { getPostBySlug } from '../../lib/server/repos/posts';
+import { formatDay } from '../../lib/time/dates';
+
+const { slug } = Astro.params;
+const post = slug ? await getPostBySlug(slug) : null;
+// Drafts exist only for editors; visitors get a 404 (not "forbidden", which would leak that it exists).
+if (!post || (post.status !== 'published' && !Astro.locals.user)) return Astro.rewrite('/404');
+const html = toHtml(post.content);
+---
+
+<AppLayout title={post.title} description={post.excerpt}>
+  <article class="post">
+    <header>
+      <CategoryBadge category={post.category} />
+      <h1>{post.title}</h1>
+      {post.excerpt && <p class="lede">{post.excerpt}</p>}
+      {post.publishedAt && <p class="meta">{formatDay(post.publishedAt)}</p>}
+    </header>
+    <div class="prose" set:html={html} />
+  </article>
+</AppLayout>
+
+<style>
+  .post header {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    margin-block-end: var(--space-6);
+    max-inline-size: var(--reading-max);
+  }
+</style>

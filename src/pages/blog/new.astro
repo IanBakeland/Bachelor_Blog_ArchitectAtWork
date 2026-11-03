@@ -1,0 +1,14 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import PostForm from '../../components/blog/PostForm';
+import { postFormProps } from '../../lib/server/post-form-props';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login?next=/blog/new');
+const props = await postFormProps(user.uid);
+---
+
+<AppLayout title="New post">
+  <h1 class="visually-hidden">New post</h1>
+  <PostForm client:only="react" {...props} />
+</AppLayout>

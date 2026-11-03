@@ -1,0 +1,112 @@
+.post-form {
+  display: grid;
+  gap: var(--space-5);
+}
+.post-form__bar {
+  position: sticky;
+  inset-block-start: var(--header-h);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  background: var(--color-bg);
+  border-block-end: var(--border);
+}
+.post-form__state {
+  margin-inline-end: auto;
+}
+.post-form__view {
+  font-size: var(--step--1);
+}
+.post-form__restore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--status-in-progress-tint);
+  color: var(--status-in-progress);
+  border-radius: var(--radius-2);
+  font-size: var(--step--1);
+}
+.post-form__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: var(--space-6);
+  align-items: start;
+}
+.post-form__main {
+  display: grid;
+  gap: var(--space-4);
+}
+.post-form__title {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: var(--leading-tight);
+}
+.post-form__side {
+  position: sticky;
+  inset-block-start: calc(var(--header-h) + 4rem);
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+.post-form__panel {
+  display: grid;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding-block-end: var(--space-4);
+  border-block-end: var(--border);
+}
+.post-form__person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+}
+.post-form__people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.post-form__person-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  background: transparent;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: var(--step--1);
+}
+.post-form__person-toggle[aria-pressed='true'] {
+  background: var(--color-sunken);
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+.post-form__cover {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: var(--border);
+  border-radius: var(--radius-2);
+}
+.post-form__row {
+  display: flex;
+  gap: var(--space-2);
+}
+.post-form__row label.btn {
+  cursor: pointer;
+}
+@media (max-width: 64rem) {
+  .post-form__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .post-form__side {
+    position: static;
+  }
+}

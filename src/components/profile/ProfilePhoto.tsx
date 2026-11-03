@@ -1,14 +1,10 @@
-import { upload } from '@vercel/blob/client';
 import { actions } from 'astro:actions';
 import { useRef, useState } from 'react';
-import { slugify } from '../../lib/slug';
+import { IMAGE_ACCEPT, uploadImage } from '../../lib/client/upload';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { toast } from '../ui/Toast';
 import './profile.css';
-
-const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
-const MAX_BYTES = 10 * 1024 * 1024;
 
 /** Avatar preview + upload/remove. Upload goes browser → Vercel Blob via /api/upload. */
 export default function ProfilePhoto({ uid, person }: { uid: string; person: AvatarPerson }) {
@@ -26,15 +22,9 @@ export default function ProfilePhoto({ uid, person }: { uid: string; person: Ava
 
   async function onFile(file: File | undefined) {
     if (!file) return;
-    if (file.size > MAX_BYTES) return toast('That image is larger than 10 MB.', 'error');
     setBusy(true);
     try {
-      const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
-      const name = `${slugify(file.name.replace(/\.[^.]+$/, '')) || 'photo'}.${ext}`;
-      const blob = await upload(`avatars/${uid}/${name}`, file, {
-        access: 'public',
-        handleUploadUrl: '/api/upload',
-      });
+      const blob = await uploadImage(file, `avatars/${uid}`);
       await save(blob.url);
       toast('Profile photo updated');
     } catch (err) {
@@ -62,7 +52,7 @@ export default function ProfilePhoto({ uid, person }: { uid: string; person: Ava
         <input
           ref={input}
           type="file"
-          accept={ACCEPT}
+          accept={IMAGE_ACCEPT}
           className="visually-hidden"
           id="photo-input"
           onChange={(e) => void onFile(e.currentTarget.files?.[0])}

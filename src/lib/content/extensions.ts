@@ -17,7 +17,7 @@ export const contentExtensions = [
     codeBlock: false, // replaced by CodeBlockLowlight
     link: {
       openOnClick: false,
-      autolink: true,
+      autolink: false, // keeps links non-inclusive: typing after a link stays plain text
       protocols: ['http', 'https', 'mailto'],
       HTMLAttributes: { rel: 'noopener noreferrer nofollow', target: null },
     },

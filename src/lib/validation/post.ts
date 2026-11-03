@@ -1,18 +1,19 @@
 import { z } from 'astro/zod';
-import { categorySchema, docIdSchema, postStatusSchema } from './common';
+import { categorySchema, daySchema, docIdSchema, postStatusSchema } from './common';
 
 /** Editable post fields. Server-controlled fields (authorId, timestamps, derived text) are never accepted. */
 export const postInputSchema = z
   .object({
     title: z.string().trim().min(1, { error: 'Add a title.' }).max(200),
     excerpt: z.string().trim().max(300).default(''),
-    content: z.record(z.string(), z.unknown()),
+    content: z.object({ type: z.literal('doc') }).loose(),
     coverImage: z.object({ url: z.url(), path: z.string(), alt: z.string().max(300) }).optional(),
     category: categorySchema,
     tagIds: z.array(docIdSchema).max(30).default([]),
     contributorIds: z.array(docIdSchema).max(10).default([]),
     status: postStatusSchema,
-    publishedAt: z.coerce.date().optional(),
+    /** Calendar day 'YYYY-MM-DD'; stored as a Timestamp at noon UTC. */
+    publishedAt: daySchema.optional(),
     aiUsed: z.boolean().default(false),
     aiNotes: z.string().trim().max(2000).optional(),
   })

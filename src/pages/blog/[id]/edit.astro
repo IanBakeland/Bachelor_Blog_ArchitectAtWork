@@ -1,0 +1,18 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+import PostForm from '../../../components/blog/PostForm';
+import { getPost } from '../../../lib/server/repos/posts';
+import { postFormProps } from '../../../lib/server/post-form-props';
+
+const user = Astro.locals.user;
+const { id } = Astro.params;
+if (!user) return Astro.redirect(`/login?next=${encodeURIComponent(Astro.url.pathname)}`);
+const post = id ? await getPost(id) : null;
+if (!post) return Astro.rewrite('/404');
+const props = await postFormProps(post.authorId, post);
+---
+
+<AppLayout title={`Edit: ${post.title}`}>
+  <h1 class="visually-hidden">Edit post</h1>
+  <PostForm client:only="react" {...props} />
+</AppLayout>
