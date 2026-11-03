@@ -93,7 +93,7 @@
 
 ## Phase 4 — Core functionality (homepage and blog)
 
-- [ ] **4.1 Content pipeline (shared, before the editor UI)**
+- [x] **4.1 Content pipeline (shared, before the editor UI)**
   - Do: `src/lib/content/extensions.ts` is the single list of TipTap extensions, used by both the editor and the renderer. Add `toHtml(json)` (server-side, TipTap's server HTML generator), `toMarkdown(json)` / `fromMarkdown(md)` (official TipTap Markdown support if available in the installed version, otherwise a documented converter), `toSearchText(json)`, and `slugify` + a unique-slug helper. Include custom nodes: `figure` (image + caption + width), `codeBlock` (with language).
   - Done when: unit tests round-trip a fixture that contains **every** supported block (JSON → MD → JSON keeps the structure, and rendered HTML matches a snapshot). Code blocks are highlighted in the HTML output.
 

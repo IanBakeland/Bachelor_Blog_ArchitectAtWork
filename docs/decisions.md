@@ -114,3 +114,12 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - The placeholder homepage already lists the active team from Firestore (with photos); Phase 5 builds the real homepage around it.
 - `vite.optimizeDeps.include` pre-bundles `firebase/app`, `firebase/auth`, `@vercel/blob/client`: otherwise the dev server force-reloads a page the first time it sees them, which broke e2e on a cold cache.
 - 2026-11-03 update: dev Blob store `architect-at-work-dev` (Public) created by the user on the Vercel Hobby plan. Its `BLOB_READ_WRITE_TOKEN` was copied from the dashboard's Copy button straight into the local `.env` via the clipboard (never displayed or committed). A production store follows at deploy (7.4).
+
+## 2026-11-03 — Content pipeline (PLAN 4.1)
+
+- **TipTap 3.32** (stable v3). One schema list in `src/lib/content/extensions.ts`: StarterKit (H1–H3, lists, quote, HR, bold/italic/underline/strike/code, link limited to http/https/mailto, undo/redo) with its code block replaced by **CodeBlockLowlight** (`lowlight` common languages), TaskList/TaskItem, TableKit, and a custom **Figure** node.
+- **Figure** = block image with editable inline caption and a width (25/50/75/100%). Markdown form: `![alt](src "caption")` on its own line, via a custom block tokenizer. Width isn't expressible in Markdown and resets to 100% on import (JSON is the source of truth).
+- **HTML:** `@tiptap/static-renderer` (no DOM, no editor). Code highlighting is an editor plugin, so the renderer highlights code blocks explicitly with the same lowlight instance (`hast-util-to-html`). Checklists render read-only.
+- **Markdown:** the official `@tiptap/markdown` `MarkdownManager` (`serialize`/`parse`), no hand-written converter. It's marked "early release"; the round-trip tests guard upgrades.
+- **Sanitising before render** (`sanitizeDoc`): drop links that aren't http(s)/mailto/relative and figures whose `src` isn't https. Text is always escaped by the renderer (tested).
+- Tests: a fixture with every block and mark round-trips JSON → MD → JSON (structure, text, marks, levels, language, checked, link href, image src/alt/caption) and MD → JSON → MD is stable; HTML is file-snapshotted (`tests/fixtures/__snapshots__/full-post.html`).
