@@ -141,3 +141,12 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - Headings get stable ids (`headings()` in `src/lib/content/toc.ts`, same algorithm for TOC and renderer); a table of contents appears from 3 H2/H3 headings on (sticky side column on desktop, box above the text on mobile). Without TOC the reading column is centred.
 - Names resolve against **all** users (`listUsers`), not only active ones, so posts and entries by a former member keep their author. Pickers still use active users.
 - `/api/export/[id].md`: YAML front matter (title, date, category, author, contributors, tags, ai_used, excerpt) + `# Title` + body. Published = public; drafts only for editors (404 otherwise).
+
+## 2026-11-03 — Blog overview (PLAN 4.5)
+
+- `/blog` loads published posts' **metadata + `searchText`** with `select()` (never the content JSON; `searchText` capped at 20k chars per post) plus per-post time totals, and hands them to one `BlogExplorer` island (`client:load`, so the list is server-rendered too).
+- Filter logic is a pure function (`src/lib/blog/filter.ts`, 12 unit tests): categories OR, tags OR/AND, person = author **or** contributor, inclusive date range, search = every word must appear in title/excerpt/body, sort newest/oldest/title. Filters combine with AND.
+- All state lives in URL params (`q, cat, tag, mode, by, from, to, sort, view`), defaults omitted, junk ignored; `history.replaceState` keeps links shareable without filling the back stack on every keystroke (search is debounced 200 ms).
+- Only tags and people that occur in published posts are offered as filters. Category toggles always show all three.
+- On small screens the filter panel starts collapsed unless filters are active.
+- Playwright now has `actionTimeout: 10s`, so a stuck action names itself instead of a silent 30 s test timeout. e2e tests clean up the posts they create.

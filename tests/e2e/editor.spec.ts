@@ -23,6 +23,10 @@ async function ready(page: Page) {
 
 test.describe.configure({ mode: 'serial' });
 
+test.afterAll(async () => {
+  if (postId) await db().doc(`posts/${postId}`).delete(); // don't leave test posts behind
+});
+
 test.describe('editor (as editor)', () => {
   test.use({ storageState: EDITOR_STATE });
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 900, 'authoring flow runs on desktop');

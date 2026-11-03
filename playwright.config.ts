@@ -7,7 +7,7 @@ export const EDITOR_STATE = 'test-results/.auth/editor.json';
 export default defineConfig({
   testDir: 'tests/e2e',
   globalSetup: './tests/e2e/global-setup.ts',
-  use: { baseURL: 'http://localhost:4321' },
+  use: { baseURL: 'http://localhost:4321', actionTimeout: 10_000 },
   webServer: { command: 'npm run dev', url: 'http://localhost:4321', reuseExistingServer: true },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },

@@ -45,6 +45,16 @@ export async function listPublishedMeta(limit?: number): Promise<PostMeta[]> {
   return (await q.get()).docs.map((d) => fromDoc<PostMeta>(d));
 }
 
+/** Published posts for the blog overview: metadata + searchText, never the content JSON. */
+export async function listPublishedForOverview(): Promise<(PostMeta & { searchText: string })[]> {
+  const snap = await posts()
+    .where('status', '==', 'published')
+    .orderBy('publishedAt', 'desc')
+    .select(...META_FIELDS, 'searchText')
+    .get();
+  return snap.docs.map((d) => fromDoc<PostMeta & { id: string; searchText: string }>(d));
+}
+
 export async function listDraftsMeta(): Promise<PostMeta[]> {
   const snap = await posts()
     .where('status', '==', 'draft')

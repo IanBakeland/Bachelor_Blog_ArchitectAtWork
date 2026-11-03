@@ -109,7 +109,7 @@
   - Do: `/blog/[slug]` renders the SSR HTML from JSON with a header (category badge, title, excerpt, cover, author + contributors avatars, publication date, last updated, total time spent on the post, tags). An optional table of contents for long posts. Below the content: time entries for this post and linked tasks with status. Editors see Edit, Export .md and Delete buttons. A draft gets a "Draft" banner and editor-only access.
   - Done when: rendering is pixel-checked at 1440px and 390px with the full-feature fixture post, and the Markdown export downloads correctly.
 
-- [ ] **4.5 Blog overview with filters**
+- [x] **4.5 Blog overview with filters**
   - Do: `/blog`. The server loads published posts' **metadata only** (no `content`), plus per-post time totals. A React island provides a list/gallery toggle; filters for category (3 always visible), tags (multi, AND/OR toggle optional), author/contributor, and date range (from–to, plus quick presets); and search (debounced, over title + excerpt + `searchText`). Show a result count, removable filter chips with "Clear all", sort (newest, oldest, title), state synced to URL params, and empty states ("No posts match" with a clear-filters button; "No posts yet" with a CTA for editors). Add `/blog/drafts` for editors.
   - Done when: unit tests cover the filter logic (combinations). e2e: apply category + tag + author + search → the correct count, removing a chip updates the results, and the URL can be shared.
 

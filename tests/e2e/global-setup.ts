@@ -27,13 +27,16 @@ export default async function globalSetup() {
   });
   const password = randomBytes(12).toString('base64url');
 
-  for (const email of [E2E_EDITOR_EMAIL, E2E_LOGOUT_EMAIL]) {
+  for (const [email, fullName] of [
+    [E2E_EDITOR_EMAIL, 'E2E Editor'],
+    [E2E_LOGOUT_EMAIL, 'E2E Logout'],
+  ] as const) {
     const uid = await upsert(email, password, 'E2E');
     await getAuth().setCustomUserClaims(uid, { role: 'editor' });
     await getFirestore().doc(`users/${uid}`).set(
       {
         displayName: 'E2E',
-        fullName: 'E2E Editor',
+        fullName,
         thesisRole: 'Development',
         role: 'editor',
         initials: 'E2',

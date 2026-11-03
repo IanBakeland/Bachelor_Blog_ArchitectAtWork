@@ -1,0 +1,78 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import BlogExplorer from '../../components/blog/BlogExplorer';
+import { CATEGORIES } from '../../config/categories';
+import { filtersFromParams, type OverviewPost } from '../../lib/blog/filter';
+import { personOf } from '../../lib/people';
+import { listPublishedForOverview } from '../../lib/server/repos/posts';
+import { listTags } from '../../lib/server/repos/tags';
+import { listEntries } from '../../lib/server/repos/timeEntries';
+import { listUsers } from '../../lib/server/repos/users';
+import { toDay, today } from '../../lib/time/dates';
+
+// Metadata only (never the content JSON); filtering happens in the island.
+const [metas, tags, users, entries] = await Promise.all([
+  listPublishedForOverview(),
+  listTags(),
+  listUsers(),
+  listEntries(),
+]);
+const minutesByPost = new Map<string, number>();
+for (const e of entries)
+  if (e.postId) minutesByPost.set(e.postId, (minutesByPost.get(e.postId) ?? 0) + e.durationMinutes);
+
+const posts: OverviewPost[] = metas.map((p) => ({
+  id: p.id,
+  slug: p.slug,
+  title: p.title,
+  excerpt: p.excerpt,
+  category: p.category,
+  tagIds: p.tagIds,
+  authorId: p.authorId,
+  contributorIds: p.contributorIds,
+  date: p.publishedAt ? toDay(p.publishedAt) : toDay(p.createdAt),
+  searchText: p.searchText.slice(0, 20000),
+  minutes: minutesByPost.get(p.id) ?? 0,
+  ...(p.coverImage ? { coverUrl: p.coverImage.url, coverAlt: p.coverImage.alt } : {}),
+}));
+
+// Only people who actually wrote or contributed to a published post are filter options.
+const involved = new Set(posts.flatMap((p) => [p.authorId, ...p.contributorIds]));
+const people = users.filter((u) => involved.has(u.id)).map((u) => ({ id: u.id, ...personOf(u) }));
+const usedTags = new Set(posts.flatMap((p) => p.tagIds));
+const tagOptions = tags
+  .filter((t) => usedTags.has(t.id))
+  .map((t) => ({ id: t.id, name: t.name, color: t.color }));
+const initial = filtersFromParams(
+  Astro.url.searchParams,
+  CATEGORIES.map((c) => c.id),
+);
+---
+
+<AppLayout
+  title="Blog"
+  description="Research, design and development notes from the Architect@work thesis team."
+>
+  <header class="head">
+    <p class="eyebrow">Thesis journal</p>
+    <h1>Blog</h1>
+    <p class="lede">Research, design and code, documented as we go.</p>
+  </header>
+  <BlogExplorer
+    client:load
+    posts={posts}
+    tags={tagOptions}
+    people={people}
+    initial={initial}
+    isEditor={Boolean(Astro.locals.user)}
+    today={today()}
+  />
+</AppLayout>
+
+<style>
+  .head {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+  }
+</style>
