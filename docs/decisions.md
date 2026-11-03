@@ -53,3 +53,10 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - Admin init lives in `src/lib/server/admin-init.ts` and takes plain options, so the Astro server (values from `astro:env`) and `scripts/` (values from `process.env`, since `astro:env` doesn't work there) share one implementation. `firebase-admin.ts` is the only place that wires it to `astro:env`.
 - The client SDK only initialises Auth (sign-in → ID token). No client Firestore yet, since all reads are server-side.
 - `SESSION_COOKIE_NAME` is server/public with default `session` (not a secret). `BLOB_READ_WRITE_TOKEN` and `FIREBASE_SERVICE_ACCOUNT_BASE64` are server secrets, optional until they are needed.
+
+## 2026-11-03 — Visual identity proposal (PLAN 2.1, awaiting sign-off in 2.2)
+
+- Fonts: **Newsreader** (display) + **IBM Plex Sans** (UI/body) + **IBM Plex Mono** (metadata). Plex Sans/Mono share a technical "lab" feel; Newsreader adds the editorial voice.
+- Palette and patterns as in `docs/design-system.md`. AA contrast is enforced by a unit test instead of a one-off check.
+- Astro dev toolbar disabled (`devToolbar.enabled: false`) so screenshots show the real page.
+- `scripts/screenshot.ts` takes the 1440/390 screenshots and reports horizontal overflow and console errors.

@@ -1,0 +1,125 @@
+/*
+ * Design tokens — "thesis lab notebook".
+ * Two layers: primitives (--p-*) hold raw values; semantic tokens (--color-*, --font-*, …)
+ * are what components use. A dark theme later only overrides the semantic layer.
+ * Contrast pairs are checked in tests/unit/contrast.test.ts (WCAG AA).
+ */
+:root {
+  /* ---------- Primitives ---------- */
+  --p-paper: #f6f3ec;
+  --p-paper-raised: #fcfaf6;
+  --p-paper-sunken: #efebe2;
+  --p-ink: #1b1a17;
+  --p-ink-muted: #5e594f;
+  --p-ink-faint: #857f73; /* non-text only (≥3:1): icons, large numerals, rules */
+  --p-rule: #ddd7cb;
+  --p-rule-strong: #bdb6a8;
+  --p-white: #ffffff;
+
+  /* ---------- Semantic: surfaces & text ---------- */
+  --color-bg: var(--p-paper);
+  --color-surface: var(--p-paper-raised);
+  --color-sunken: var(--p-paper-sunken);
+  --color-text: var(--p-ink);
+  --color-text-muted: var(--p-ink-muted);
+  --color-text-faint: var(--p-ink-faint);
+  --color-text-inverse: var(--p-paper);
+  --color-rule: var(--p-rule);
+  --color-rule-strong: var(--p-rule-strong);
+  --color-focus: #3a3da0;
+  --color-link: var(--p-ink);
+  --color-danger: #a8261b;
+  --color-danger-tint: #f7e0dc;
+
+  /* ---------- Categories (one accent each, used everywhere) ---------- */
+  --cat-ux: #0e6660; /* deep teal */
+  --cat-ux-tint: #ddedea;
+  --cat-design: #b23a1a; /* vermilion */
+  --cat-design-tint: #f7e2da;
+  --cat-development: #3a3da0; /* indigo */
+  --cat-development-tint: #e3e3f4;
+
+  /* ---------- Task status ---------- */
+  --status-not-started: #57534b;
+  --status-not-started-tint: #e9e6df;
+  --status-in-progress: #7f5300; /* amber, darkened for AA text */
+  --status-in-progress-tint: #f6e8c8;
+  --status-in-progress-mark: #d99a1e; /* dot/bar only, not text */
+  --status-done: #2d6a3a;
+  --status-done-tint: #ddebdc;
+
+  /* ---------- People (avatars, charts) — white text on top ---------- */
+  --person-ian: #8a5626; /* umber */
+  --person-luna: #7a3d77; /* plum */
+  --person-indi: #4d6a2b; /* moss */
+
+  /* ---------- Tag palette (free tags: tint background + dark text) ---------- */
+  --tag-stone: #e7e3db;
+  --tag-stone-ink: #4a463f;
+  --tag-sand: #efe3c9;
+  --tag-sand-ink: #634a17;
+  --tag-sage: #dfe8da;
+  --tag-sage-ink: #3c5434;
+  --tag-sky: #dbe7ee;
+  --tag-sky-ink: #2c4f63;
+  --tag-lilac: #e6e0ee;
+  --tag-lilac-ink: #4f3f66;
+  --tag-rose: #f0dfe0;
+  --tag-rose-ink: #6e3438;
+
+  /* ---------- Typography ---------- */
+  --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'IBM Plex Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Modular scale, ratio 1.25 (major third), fluid between 390px and 1440px viewports. */
+  --step--2: clamp(0.72rem, 0.7rem + 0.08vw, 0.77rem);
+  --step--1: clamp(0.83rem, 0.81rem + 0.1vw, 0.9rem);
+  --step-0: clamp(1rem, 0.97rem + 0.13vw, 1.0625rem);
+  --step-1: clamp(1.2rem, 1.14rem + 0.24vw, 1.33rem);
+  --step-2: clamp(1.44rem, 1.33rem + 0.43vw, 1.66rem);
+  --step-3: clamp(1.73rem, 1.55rem + 0.71vw, 2.08rem);
+  --step-4: clamp(2.07rem, 1.79rem + 1.12vw, 2.6rem);
+  --step-5: clamp(2.49rem, 2.05rem + 1.78vw, 3.25rem);
+  --step-6: clamp(2.99rem, 2.32rem + 2.73vw, 4.06rem);
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-body: 1.65;
+  --tracking-caps: 0.08em;
+
+  /* ---------- Space (4px base) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* ---------- Layout ---------- */
+  --content-max: 75rem; /* ~1200px */
+  --reading-max: 68ch;
+  --gutter: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+
+  /* ---------- Shape ---------- */
+  --radius-1: 2px;
+  --radius-2: 4px;
+  --radius-3: 6px;
+  --border: 1px solid var(--color-rule);
+  --border-strong: 1px solid var(--color-rule-strong);
+
+  /* ---------- Motion ---------- */
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+  }
+}
