@@ -45,17 +45,35 @@ Every text/background pair is checked for WCAG AA (4.5:1) in **both themes** in 
 - Motion: `--dur-fast` 120ms, `--dur` 180ms; both 0 under `prefers-reduced-motion`.
 - Layout: `--content-max` 75rem (~1200px), `--gutter` fluid 16–32px, `.container` helper.
 
-## Components (so far)
+## Components
 
-| Pattern | Rule |
-|---|---|
-| Category badge | Uppercase mono, 1px border in the category colour, square marker, tint fill. Exactly one per post |
-| Tag chip | Sentence case sans, tag-palette tint, no border, 6px radius. Any number |
-| Status badge | Tint fill + coloured dot; Not started uses a hollow dot |
-| Avatar | Circle, personal colour, mono initials in white (photo replaces it when set) |
-| Hero motif | Ruled-paper lines + a week timeline (done = ink dot, now = vermilion, upcoming = hollow) |
+All UI components are **React** (`src/components/ui/*.tsx`) with a plain CSS file each. Used without a `client:*` directive in an `.astro` page they render to static HTML with **zero JS**; inside an island they're interactive. One implementation, no Astro/React duplicates.
 
-Full component set comes in PLAN 2.3.
+| Component | File | Notes |
+|---|---|---|
+| Button, IconButton, `buttonClass()` | `Button.tsx` | primary / secondary / ghost / danger; sm / md / lg; `loading` (spinner + aria-busy); `href` renders a link. IconButton requires `label`. Use `buttonClass()` to style a plain `<a>` in `.astro` |
+| Icon | `Icon.tsx` | Inline stroke SVGs: plus, x, check, chevronDown, menu, clock, pencil, trash, search, info |
+| Field, Input, Textarea, Select, DateInput, Checkbox | `Field.tsx` | `Field` wires label, hint, inline error, `aria-describedby`, `aria-invalid`. Native controls only |
+| DurationInput | `DurationInput.tsx` | h + m inputs, value = total minutes (helpers in `src/lib/time/duration.ts`, unit-tested) |
+| Combobox | `Combobox.tsx` | Multi-select with type-ahead and **inline create** (`onCreate`). ARIA combobox/listbox, ↑↓ Enter Esc, Backspace removes last chip |
+| CategoryBadge, StatusBadge, TagChip | `Badges.tsx` | TagChip gets a remove button with `onRemove` |
+| Avatar, AvatarStack | `Avatar.tsx` | Photo or initials on `--person-<color>`; stack shows `+n` |
+| Dialog, ConfirmDialog | `Dialog.tsx` | Native `<dialog>` (focus trap, Esc, inert background). Confirm focuses **Cancel** first and shows a spinner while confirming |
+| Toaster, `toast()` | `Toast.tsx` | `toast(message, 'success' \| 'error' \| 'info')` from any island (window event). Exactly **one** `<Toaster>`, mounted by AppLayout |
+| SegmentedControl | `SegmentedControl.tsx` | View switchers. Link mode (`href`, `aria-current`) for URL state, button mode (`aria-pressed`) for local state |
+| EmptyState, Skeleton, Tooltip | `EmptyState.tsx`, `Skeleton.tsx`, `Tooltip.tsx` | Tooltip is CSS-driven and linked with `aria-describedby` |
+
+Passing React content from `.astro`: use a **named slot** (`<Button slot="action" …/>` inside `<EmptyState>`), not a JSX prop. Astro templates aren't React elements.
+
+## Layout
+
+| Piece | File | Notes |
+|---|---|---|
+| BaseLayout | `src/layouts/BaseLayout.astro` | Head, fonts, global CSS, theme bootstrap, `noindex` |
+| AppLayout | `src/layouts/AppLayout.astro` | Skip link, Header, `<main>`, Footer, Toaster. Reads `Astro.locals.user` |
+| Header | `src/components/layout/Header.astro` | Sticky. Nav with active state (`aria-current`). Editors: New post, Log time, account menu (Profile, Drafts, Log out). Visitors: Team login. < 900px: menu button. Menus use the native **popover** API, no JS |
+| Footer | `src/components/layout/Footer.astro` | Project title, team, Howest · DEVINE, page links, Team login for visitors |
+| 403 / 404 | `src/pages/403.astro`, `404.astro` | Shared `StatusPage` body |
 
 ## Usage rules
 

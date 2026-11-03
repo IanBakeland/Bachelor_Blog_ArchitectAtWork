@@ -1,0 +1,11 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import StatusPage from '../components/layout/StatusPage.astro';
+Astro.response.status = 403;
+---
+
+<AppLayout title="No access">
+  <StatusPage code="403" title="This part is for the team only">
+    You can read everything that's published without logging in. Editing is for team members.
+  </StatusPage>
+</AppLayout>

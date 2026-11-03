@@ -1,0 +1,46 @@
+.toaster {
+  position: fixed;
+  z-index: 50;
+  inset-block-end: var(--space-5);
+  inset-inline-end: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+  inline-size: min(100% - 2 * var(--space-5), 24rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-2);
+  border-inline-start: 4px solid var(--toast-accent, var(--color-text-inverse));
+  font-size: var(--step--1);
+  pointer-events: auto;
+  animation: toast-in var(--dur) var(--ease);
+}
+.toast--success {
+  --toast-accent: var(--status-done-tint);
+}
+.toast--error {
+  --toast-accent: var(--color-danger-tint);
+}
+.toast__message {
+  flex: 1;
+  padding-block: var(--space-1);
+}
+.toast .btn {
+  --btn-fg: var(--color-text-inverse);
+  --btn-hover: color-mix(in srgb, var(--color-text-inverse) 15%, transparent);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}

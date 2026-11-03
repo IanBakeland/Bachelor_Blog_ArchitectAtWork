@@ -1,0 +1,117 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+fieldset.field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.field__label {
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+.field__optional {
+  margin-inline-start: var(--space-1);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.field__hint {
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+.field__error {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-size: var(--step--1);
+  color: var(--color-danger);
+}
+
+.input {
+  inline-size: 100%;
+  min-block-size: 2.375rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-2);
+  font-size: var(--step-0);
+  line-height: 1.4;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+.input:hover {
+  border-color: var(--color-text-muted);
+}
+.input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+  border-color: var(--color-focus);
+}
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+textarea.input {
+  min-block-size: 6rem;
+  resize: vertical;
+}
+select.input {
+  appearance: none;
+  padding-inline-end: var(--space-7);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.1rem) 52%,
+    calc(100% - 0.8rem) 52%;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+}
+input[type='date'].input {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+.checkbox input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--color-text);
+  cursor: pointer;
+}
+
+.duration {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.duration__part {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.duration__part .input {
+  inline-size: 4.5rem;
+  font-family: var(--font-mono);
+  text-align: end;
+}
+.duration__unit {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,45 @@
+.dialog {
+  inline-size: min(100% - 2 * var(--gutter), 32rem);
+  max-block-size: min(100dvh - 4rem, 48rem);
+  padding: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-3);
+}
+.dialog--wide {
+  inline-size: min(100% - 2 * var(--gutter), 48rem);
+}
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--p-ink) 45%, transparent);
+}
+.dialog[open] {
+  animation: dialog-in var(--dur) var(--ease);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+.dialog__head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-5) 0;
+}
+.dialog__title {
+  font-size: var(--step-2);
+}
+.dialog__body {
+  padding: var(--space-4) var(--space-5);
+}
+.dialog__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-block-start: var(--border);
+}

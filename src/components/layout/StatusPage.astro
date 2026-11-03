@@ -1,0 +1,51 @@
+---
+// Shared body for 403/404: big code, message, way back.
+import { buttonClass } from '../ui/Button';
+
+interface Props {
+  code: string;
+  title: string;
+}
+const { code, title } = Astro.props;
+---
+
+<section class="status">
+  <p class="code" aria-hidden="true">
+    {code}
+  </p>
+  <h1>{title}</h1>
+  <p class="lede">
+    <slot />
+  </p>
+  <p class="links">
+    <a href="/" class={buttonClass('primary')}>
+      Back to home
+    </a>
+    <a href="/blog" class={buttonClass('secondary')}>
+      Read the blog
+    </a>
+  </p>
+</section>
+
+<style>
+  .status {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    max-inline-size: var(--reading-max);
+    padding-block: var(--space-8);
+  }
+  .code {
+    font-family: var(--font-mono);
+    font-size: var(--step-1);
+    color: var(--color-text-muted);
+    padding-block-end: var(--space-2);
+    border-block-end: 1px solid var(--color-text);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-3);
+  }
+</style>

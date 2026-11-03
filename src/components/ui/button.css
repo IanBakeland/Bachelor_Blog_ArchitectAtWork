@@ -1,0 +1,102 @@
+.btn {
+  --btn-bg: transparent;
+  --btn-fg: var(--color-text);
+  --btn-border: var(--color-rule-strong);
+  --btn-hover: var(--color-sunken);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.25rem;
+  padding: 0 var(--space-4);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-2);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+.btn:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--btn-hover);
+  text-decoration: none;
+}
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn[aria-busy='true'] {
+  cursor: progress;
+}
+
+.btn--primary {
+  --btn-bg: var(--color-text);
+  --btn-fg: var(--color-text-inverse);
+  --btn-border: var(--color-text);
+  --btn-hover: var(--color-text-muted);
+}
+.btn--secondary {
+  --btn-bg: var(--color-surface);
+}
+.btn--ghost {
+  --btn-border: transparent;
+}
+.btn--danger {
+  --btn-bg: var(--color-danger);
+  --btn-fg: var(--color-bg);
+  --btn-border: var(--color-danger);
+  --btn-hover: var(--color-text);
+}
+
+.btn--sm {
+  min-block-size: 1.875rem;
+  padding: 0 var(--space-3);
+  font-size: var(--step--2);
+}
+.btn--lg {
+  min-block-size: 2.75rem;
+  padding: 0 var(--space-5);
+  font-size: var(--step-0);
+}
+
+.btn--icon {
+  inline-size: 2.25rem;
+  padding: 0;
+}
+.btn--icon.btn--sm {
+  inline-size: 1.875rem;
+}
+.btn svg {
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  flex: none;
+}
+
+.btn__spinner {
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  border: 1.5px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 700ms linear infinite;
+}
+@keyframes btn-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn__spinner {
+    animation-duration: 2s;
+  }
+}

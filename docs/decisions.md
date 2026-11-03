@@ -67,3 +67,13 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - Implementation: `data-theme` on `<html>` set by an inline script in `BaseLayout` before first paint (saved choice → system). One dark block overriding semantic tokens only, so no `prefers-color-scheme` duplicate. No-JS visitors get light. Toggle is a plain `.astro` component with a small script (no React island needed).
 - Contrast test now checks both themes (90 checks, all AA).
 - Added `SITE_NOINDEX` (server/public, default `true`) to the env schema; `BaseLayout` emits `robots noindex` when set (AGENTS.md §5).
+
+## 2026-11-03 — Components and layout (PLAN 2.3, 2.4)
+
+- **UI components are React-only.** Astro renders React components without a `client:*` directive as static HTML with zero JS, so one implementation serves static pages and islands. Rejected: parallel `.astro` + `.tsx` versions (double maintenance).
+- **Plain CSS per component** (`button.css`, `field.css`, …) with BEM-ish class names, imported by the component. No CSS Modules: `.astro` pages can reuse the classes (e.g. `buttonClass()` on a link).
+- **Native platform first:** `<dialog>` for modals, the **popover API** for the account and mobile menus (no JS, light-dismiss and Esc built in), `<input type="date">`, native `<select>`.
+- **Toasts across islands** go through a `window` CustomEvent to a single `<Toaster client:load>` in AppLayout. `client:load` (not idle) so a toast fired at page load isn't lost.
+- `src/config/team.ts` holds the static team list (footer, future seed script); live profile data will come from Firestore.
+- `Astro.locals.user` is typed (`src/env.d.ts`) and read by AppLayout; it stays undefined until the session middleware lands in Phase 3. The account menu's "Log out" button (`data-logout`) gets its behaviour then.
+- e2e tests wait for `astro-island[ssr]` to disappear before interacting (hydration race found while testing).

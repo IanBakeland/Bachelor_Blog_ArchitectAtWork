@@ -1,0 +1,106 @@
+/* Category: bordered uppercase mono with a square marker — exactly one per post. */
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.15rem var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  white-space: nowrap;
+}
+.category-badge::before {
+  content: '';
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  background: currentColor;
+}
+.category-badge--ux {
+  color: var(--cat-ux);
+  background: var(--cat-ux-tint);
+}
+.category-badge--design {
+  color: var(--cat-design);
+  background: var(--cat-design-tint);
+}
+.category-badge--development {
+  color: var(--cat-development);
+  background: var(--cat-development-tint);
+}
+
+/* Tag: sentence-case sans on a soft tint — any number. */
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-3);
+  background: var(--tag-bg, var(--tag-stone));
+  color: var(--tag-ink, var(--tag-stone-ink));
+  font-size: var(--step--1);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.tag-chip__remove {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin-inline-end: calc(var(--space-1) * -1);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-1);
+  color: inherit;
+}
+.tag-chip__remove:hover {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.tag-chip__remove svg {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+}
+
+/* Status: tint + dot. Not started has a hollow dot. */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-2);
+  font-size: var(--step--1);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.status-badge::before {
+  content: '';
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-badge--not_started {
+  color: var(--status-not-started);
+  background: var(--status-not-started-tint);
+}
+.status-badge--not_started::before {
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
+.status-badge--in_progress {
+  color: var(--status-in-progress);
+  background: var(--status-in-progress-tint);
+}
+.status-badge--in_progress::before {
+  background: var(--status-in-progress-mark);
+}
+.status-badge--done {
+  color: var(--status-done);
+  background: var(--status-done-tint);
+}

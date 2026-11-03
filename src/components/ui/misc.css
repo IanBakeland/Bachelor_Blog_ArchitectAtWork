@@ -1,0 +1,101 @@
+/* Segmented control (view switchers: list/gallery, kanban/list/calendar). */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--color-sunken);
+  border: var(--border);
+  border-radius: var(--radius-2);
+}
+.segmented__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 1.875rem;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-1);
+  color: var(--color-text-muted);
+  font-size: var(--step--1);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+.segmented__item:hover {
+  color: var(--color-text);
+}
+.segmented__item[aria-pressed='true'],
+.segmented__item[aria-current='page'] {
+  background: var(--color-surface);
+  border-color: var(--color-rule-strong);
+  color: var(--color-text);
+}
+
+/* Empty state */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+  border: 1px dashed var(--color-rule-strong);
+  border-radius: var(--radius-3);
+}
+.empty-state__title {
+  font-size: var(--step-2);
+}
+.empty-state__text {
+  max-inline-size: 40ch;
+  color: var(--color-text-muted);
+}
+.empty-state__action {
+  margin-block-start: var(--space-2);
+}
+
+/* Skeleton: a soft pulse; static under reduced motion. */
+.skeleton {
+  display: block;
+  inline-size: var(--sk-w, 100%);
+  block-size: var(--sk-h, 1em);
+  background: var(--color-sunken);
+  border-radius: var(--radius-1);
+  animation: skeleton-pulse 1.4s var(--ease) infinite alternate;
+}
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Tooltip: CSS-driven on hover/focus; text is also wired via aria-describedby. */
+.tooltip {
+  position: relative;
+  display: inline-flex;
+}
+.tooltip__bubble {
+  position: absolute;
+  z-index: 30;
+  inset-block-end: calc(100% + var(--space-2));
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-1);
+  font-size: var(--step--2);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+.tooltip:hover .tooltip__bubble,
+.tooltip:focus-within .tooltip__bubble {
+  opacity: 1;
+}

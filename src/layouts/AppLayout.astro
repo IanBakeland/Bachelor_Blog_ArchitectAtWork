@@ -1,0 +1,49 @@
+---
+// Page chrome for every app page: header, main, footer, and the toast region.
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import { Toaster } from '../components/ui/Toast';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const user = Astro.locals.user ?? null;
+---
+
+<BaseLayout {...Astro.props}>
+  <a href="#main" class="skip-link">
+    Skip to content
+  </a>
+  <Header user={user} />
+  <main id="main" class="container" tabindex="-1">
+    <slot />
+  </main>
+  <Footer loggedIn={user !== null} />
+  <Toaster client:load />
+</BaseLayout>
+
+<style>
+  .skip-link {
+    position: absolute;
+    z-index: 60;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+    border-radius: var(--radius-2);
+    translate: 0 -200%;
+  }
+  .skip-link:focus {
+    translate: 0;
+  }
+  main {
+    padding-block-start: var(--space-7);
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,64 @@
+import { useEffect, useState } from 'react';
+import { IconButton } from './Button';
+import { Icon } from './Icon';
+import './toast.css';
+
+type Tone = 'success' | 'error' | 'info';
+interface ToastItem {
+  id: number;
+  message: string;
+  tone: Tone;
+}
+
+const EVENT = 'app:toast';
+let nextId = 1;
+
+/**
+ * Show a toast from any island. Islands are separate React roots, so this goes
+ * through a window event that the single <Toaster /> listens to.
+ */
+export function toast(message: string, tone: Tone = 'success') {
+  window.dispatchEvent(
+    new CustomEvent<ToastItem>(EVENT, { detail: { id: nextId++, message, tone } }),
+  );
+}
+
+const DURATION_MS = { success: 4000, info: 5000, error: 8000 } as const;
+
+/** Mounted once per page by AppLayout (client:load). Never mount a second one. */
+export function Toaster() {
+  const [items, setItems] = useState<ToastItem[]>([]);
+
+  useEffect(() => {
+    const onToast = (e: Event) => {
+      const item = (e as CustomEvent<ToastItem>).detail;
+      setItems((list) => [...list, item]);
+      window.setTimeout(
+        () => setItems((list) => list.filter((t) => t.id !== item.id)),
+        DURATION_MS[item.tone],
+      );
+    };
+    window.addEventListener(EVENT, onToast);
+    return () => window.removeEventListener(EVENT, onToast);
+  }, []);
+
+  const dismiss = (id: number) => setItems((list) => list.filter((t) => t.id !== id));
+
+  return (
+    // Live region stays mounted so screen readers announce new toasts.
+    <ol className="toaster" aria-live="polite" aria-label="Notifications">
+      {items.map((t) => (
+        <li
+          key={t.id}
+          className={`toast toast--${t.tone}`}
+          role={t.tone === 'error' ? 'alert' : 'status'}
+        >
+          <span className="toast__message">{t.message}</span>
+          <IconButton label="Dismiss" size="sm" onClick={() => dismiss(t.id)}>
+            <Icon name="x" />
+          </IconButton>
+        </li>
+      ))}
+    </ol>
+  );
+}

@@ -57,11 +57,11 @@
   - Do: show the user the style-guide screenshots and ask for approval or adjustments (fonts, accents, overall feel).
   - Done when: the user approves. Changes are applied and the decision is logged.
 
-- [ ] **2.3 Core UI components**
+- [x] **2.3 Core UI components**
   - Do: build `components/ui`: Button (primary/secondary/ghost/danger, sizes, loading), IconButton, Input, Textarea, Select, Checkbox, DateInput, DurationInput (h + m), MultiSelect/Combobox with **create-new option**, CategoryBadge, TagChip (removable), StatusBadge, Avatar (photo or initials + personal colour), AvatarStack, Dialog, ConfirmDialog, Toast system, EmptyState, Tabs/SegmentedControl (view switchers), Skeleton, Tooltip. Use React for interactive pieces and `.astro` for static ones. Put all of them on `/dev/ui`.
   - Done when: every component is on `/dev/ui`, works with the keyboard, has visible focus states, and uses only tokens.
 
-- [ ] **2.4 Layouts and navigation**
+- [x] **2.4 Layouts and navigation**
   - Do: `BaseLayout` (head, fonts, meta), `AppLayout` (header + main + footer), Header with nav (Home · Blog · Planning · Time Tracking, active state), editor actions ("+ New post", "+ Log time"), AccountMenu, responsive collapse (menu button < 900px), and Footer (project title, team, Howest / DEVINE, links). Add 403 and 404 pages.
   - Done when: the layouts render at 1440, 1024, 768 and 390px with no horizontal scroll.
 
