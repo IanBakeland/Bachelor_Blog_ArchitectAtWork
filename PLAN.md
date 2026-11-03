@@ -85,7 +85,7 @@
   - Do: `src/lib/server/repos/{users,posts,tasks,timeEntries,tags}.ts` (typed converters, CRUD, queries). `src/lib/validation/*.ts` Zod schemas. `src/actions/index.ts` with a shared `requireEditor(context)` guard. Tags actions (list, create with case-insensitive uniqueness) as the first vertical slice.
   - Done when: a unit or integration test against the emulator creates a tag through the action as an editor, and the same call is rejected when anonymous.
 
-- [ ] **3.5 Profile page**
+- [x] **3.5 Profile page**
   - Do: `/profile` shows the name, role, email and avatar. Editors can upload a profile photo (Vercel Blob `avatars/{uid}/`) and request a password reset.
   - Done when: an uploaded photo appears in the header avatar and on the homepage team section.
 

@@ -55,8 +55,9 @@ test('someone else’s avatar URL is refused', async ({ request }) => {
   expect(res.status()).toBe(400);
 });
 
-test('upload endpoint explains when Blob is not configured', async ({ request }) => {
-  test.skip(Boolean(process.env.BLOB_READ_WRITE_TOKEN), 'a Blob token is configured');
+test('a valid avatar path gets an upload token (or a clear 503 without Blob)', async ({
+  request,
+}) => {
   const uid = (await getAuth(app()).getUserByEmail(E2E_EDITOR_EMAIL)).uid;
   const res = await request.post('/api/upload', {
     data: {
@@ -64,5 +65,10 @@ test('upload endpoint explains when Blob is not configured', async ({ request })
       payload: { pathname: `avatars/${uid}/me.png`, clientPayload: null, multipart: false },
     },
   });
-  expect(res.status()).toBe(503);
+  if (res.status() === 503) {
+    expect((await res.json()).error).toContain('BLOB_READ_WRITE_TOKEN');
+  } else {
+    expect(res.status()).toBe(200);
+    expect(typeof (await res.json()).clientToken).toBe('string');
+  }
 });

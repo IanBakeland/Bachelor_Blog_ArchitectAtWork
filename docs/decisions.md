@@ -113,3 +113,4 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - Password reset uses Firebase's reset email (client SDK).
 - The placeholder homepage already lists the active team from Firestore (with photos); Phase 5 builds the real homepage around it.
 - `vite.optimizeDeps.include` pre-bundles `firebase/app`, `firebase/auth`, `@vercel/blob/client`: otherwise the dev server force-reloads a page the first time it sees them, which broke e2e on a cold cache.
+- 2026-11-03 update: dev Blob store `architect-at-work-dev` (Public) created by the user on the Vercel Hobby plan. Its `BLOB_READ_WRITE_TOKEN` was copied from the dashboard's Copy button straight into the local `.env` via the clipboard (never displayed or committed). A production store follows at deploy (7.4).
