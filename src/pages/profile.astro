@@ -1,0 +1,91 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import ProfilePhoto from '../components/profile/ProfilePhoto';
+import PasswordReset from '../components/profile/PasswordReset';
+import { adminAuth } from '../lib/server/firebase-admin';
+import { getUser } from '../lib/server/repos/users';
+
+// Middleware guarantees an editor here (editor-only route).
+const sessionUser = Astro.locals.user;
+if (!sessionUser) return Astro.redirect('/login?next=/profile');
+
+const [profile, authUser] = await Promise.all([
+  getUser(sessionUser.uid),
+  adminAuth.getUser(sessionUser.uid),
+]);
+const name = profile?.fullName ?? sessionUser.displayName;
+const person = {
+  name,
+  initials: sessionUser.initials,
+  color: sessionUser.color,
+  ...(sessionUser.photoUrl ? { photoUrl: sessionUser.photoUrl } : {}),
+};
+---
+
+<AppLayout title="Profile">
+  <section class="profile">
+    <p class="eyebrow">Your profile</p>
+    <h1>{name}</h1>
+
+    <ProfilePhoto client:load uid={sessionUser.uid} person={person} />
+
+    <dl class="facts">
+      <div>
+        <dt class="eyebrow">Display name</dt>
+        <dd>{sessionUser.displayName}</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Thesis role</dt>
+        <dd>{profile?.thesisRole ?? '—'}</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Platform role</dt>
+        <dd>Editor</dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Email</dt>
+        <dd>
+          {authUser.email} <span class="meta">(only visible to you)</span>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="password">
+      <h2>Password</h2>
+      <p class="meta">We email you a link to choose a new password.</p>
+      {authUser.email && <PasswordReset client:visible email={authUser.email} />}
+    </div>
+  </section>
+</AppLayout>
+
+<style>
+  .profile {
+    display: grid;
+    gap: var(--space-6);
+    max-inline-size: 40rem;
+  }
+  h1 {
+    font-size: var(--step-4);
+    margin-block-start: calc(var(--space-4) * -1);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: var(--space-4) var(--space-6);
+    margin: 0;
+    padding-block: var(--space-5);
+    border-block: var(--border);
+  }
+  dd {
+    margin: var(--space-1) 0 0;
+    overflow-wrap: anywhere;
+  }
+  .password {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+  .password h2 {
+    font-size: var(--step-2);
+  }
+</style>

@@ -1,8 +1,62 @@
 ---
 import AppLayout from '../layouts/AppLayout.astro';
+import { Avatar } from '../components/ui/Avatar';
+import { listActiveUsers } from '../lib/server/repos/users';
+
+// Placeholder homepage: the real one comes in Phase 5. The team section is real data already.
+const team = await listActiveUsers();
 ---
 
 <AppLayout>
   <h1>Bachelorproef Blog: Architect@work</h1>
-  <p class="lede">Placeholder. The real homepage comes in Phase 5.</p>
+  <p class="lede">The full homepage comes in Phase 5.</p>
+
+  <section class="team" aria-labelledby="team-title">
+    <h2 id="team-title" class="eyebrow">
+      Team
+    </h2>
+    <ul>
+      {team.map((m) => (
+        <li>
+          <Avatar
+            person={{
+              name: m.fullName,
+              initials: m.initials,
+              color: m.color,
+              ...(m.photoUrl ? { photoUrl: m.photoUrl } : {}),
+            }}
+            size="lg"
+            decorative
+          />
+          <span>
+            <span class="name">{m.fullName}</span>
+            <span class="meta">{m.thesisRole}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
 </AppLayout>
+
+<style>
+  .team {
+    margin-block-start: var(--space-7);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-7);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .name {
+    display: block;
+    font-weight: 500;
+  }
+</style>

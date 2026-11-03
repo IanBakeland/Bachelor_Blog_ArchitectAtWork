@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_UPLOAD_BYTES, uploadPolicy } from '../../src/lib/server/upload-policy';
+import { isOwnAvatarUrl, MAX_UPLOAD_BYTES, uploadPolicy } from '../../src/lib/server/upload-policy';
 import type { SessionUser } from '../../src/lib/types';
 
 const editor: SessionUser = {
@@ -50,5 +50,23 @@ describe('uploadPolicy', () => {
       addRandomSuffix: true,
     });
     expect(MAX_UPLOAD_BYTES).toBe(10 * 1024 * 1024);
+  });
+});
+
+describe('isOwnAvatarUrl', () => {
+  const base = 'https://abc123.public.blob.vercel-storage.com';
+  it('accepts a blob file in the own avatar folder', () => {
+    expect(isOwnAvatarUrl(`${base}/avatars/u1/me-x7Yz.png`, 'u1')).toBe(true);
+  });
+  it.each([
+    `${base}/avatars/u2/me.png`,
+    `${base}/posts/me.png`,
+    `http://abc123.public.blob.vercel-storage.com/avatars/u1/me.png`,
+    `https://evil.example/avatars/u1/me.png`,
+    `https://abc123.public.blob.vercel-storage.com.evil.example/avatars/u1/me.png`,
+    `${base}/avatars/u1/../u2/me.png`,
+    'not a url',
+  ])('rejects %s', (url) => {
+    expect(isOwnAvatarUrl(url, 'u1')).toBe(false);
   });
 });

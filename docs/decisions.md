@@ -105,3 +105,11 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - Zod 4 schemas in `src/lib/validation/` accept only user-editable fields. `authorId`, `createdBy`, timestamps and derived text are set on the server.
 - `requireEditor(context)` (`src/actions/guard.ts`) is the first line of every action; unauthenticated calls get 401 (`UNAUTHORIZED`).
 - Note: Astro only registers `src/actions/` at dev-server start; restart `npm run dev` after creating it.
+
+## 2026-11-03 — Profile page (PLAN 3.5, in progress)
+
+- `/profile` (editor-only) shows name, thesis role, platform role and the email from Firebase Auth (rendered only for that user; never stored in Firestore).
+- Photo: browser uploads straight to Vercel Blob (`avatars/{uid}/<slug>.<ext>` via `/api/upload`), then `users.updatePhoto` saves the URL. The action only accepts `https://<store>.public.blob.vercel-storage.com/avatars/{own uid}/…` (`isOwnAvatarUrl`, unit-tested), so nobody can point their avatar at someone else's file or another site. The page reloads after saving so the server-rendered header shows the new photo.
+- Password reset uses Firebase's reset email (client SDK).
+- The placeholder homepage already lists the active team from Firestore (with photos); Phase 5 builds the real homepage around it.
+- `vite.optimizeDeps.include` pre-bundles `firebase/app`, `firebase/auth`, `@vercel/blob/client`: otherwise the dev server force-reloads a page the first time it sees them, which broke e2e on a cold cache.

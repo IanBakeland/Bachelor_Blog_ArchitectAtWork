@@ -50,3 +50,19 @@ export function uploadPolicy(
     },
   };
 }
+
+/** True when `url` is a public Vercel Blob file inside this user's own avatars/ folder. */
+export function isOwnAvatarUrl(url: string, uid: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  return (
+    parsed.protocol === 'https:' &&
+    /^[a-z0-9]+\.public\.blob\.vercel-storage\.com$/.test(parsed.hostname) &&
+    parsed.pathname.startsWith(`/avatars/${uid}/`) &&
+    !parsed.pathname.includes('..')
+  );
+}

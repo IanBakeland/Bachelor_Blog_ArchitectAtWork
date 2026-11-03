@@ -16,6 +16,11 @@ const serverSecret = {
 export default defineConfig({
   output: 'server',
   devToolbar: { enabled: false },
+  vite: {
+    // Pre-bundle browser deps used by islands, so the dev server doesn't
+    // force-reload a page the first time one of them is seen (flaky e2e).
+    optimizeDeps: { include: ['firebase/app', 'firebase/auth', '@vercel/blob/client'] },
+  },
   integrations: [react()],
   adapter: vercel(),
   env: {
