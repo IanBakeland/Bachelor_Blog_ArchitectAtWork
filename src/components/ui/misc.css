@@ -1,6 +1,8 @@
 /* Segmented control (view switchers: list/gallery, kanban/list/calendar). */
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
   padding: 2px;
   background: var(--color-sunken);
   border: var(--border);

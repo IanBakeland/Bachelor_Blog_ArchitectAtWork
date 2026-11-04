@@ -52,7 +52,11 @@ const person = user && {
           <a href="/blog/new" class={buttonClass('secondary', 'sm', 'wide-only')}>
             <Icon name="plus" /> New post
           </a>
-          <a href="/time-tracking?log=1" class={buttonClass('primary', 'sm', 'wide-only')}>
+          <a
+            href="/time-tracking?log=1"
+            data-log-time
+            class={buttonClass('primary', 'sm', 'wide-only')}
+          >
             <Icon name="clock" /> Log time
           </a>
         </>
@@ -112,7 +116,7 @@ const person = user && {
           <a href="/blog/new" class={buttonClass('secondary')}>
             <Icon name="plus" /> New post
           </a>
-          <a href="/time-tracking?log=1" class={buttonClass('primary')}>
+          <a href="/time-tracking?log=1" data-log-time class={buttonClass('primary')}>
             <Icon name="clock" /> Log time
           </a>
         </>

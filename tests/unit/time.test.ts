@@ -177,3 +177,42 @@ describe('aggregation', () => {
     expect(dailyMatrix([]).size).toBe(0);
   });
 });
+
+describe('ranges and CSV', async () => {
+  const { resolveRange, parseRangeKind } = await import('../../src/lib/time/range');
+  const { toCsv } = await import('../../src/lib/time/csv');
+
+  it('resolves week (Mon–Sun), month, all and custom', () => {
+    expect(resolveRange('week', '2026-11-04')).toEqual({ from: '2026-11-02', to: '2026-11-08' });
+    expect(resolveRange('week', '2027-01-01')).toEqual({ from: '2026-12-28', to: '2027-01-03' });
+    expect(resolveRange('month', '2026-11-04')).toEqual({ from: '2026-11-01', to: '2026-11-30' });
+    expect(resolveRange('all', '2026-11-04')).toEqual({ from: '', to: '' });
+    expect(resolveRange('custom', '2026-11-04', '2026-10-01', '2026-10-15')).toEqual({
+      from: '2026-10-01',
+      to: '2026-10-15',
+    });
+    expect(resolveRange('custom', '2026-11-04')).toEqual({ from: '', to: '' });
+  });
+
+  it('parses range kinds from the URL', () => {
+    expect(parseRangeKind('week')).toBe('week');
+    expect(parseRangeKind('month')).toBe('month');
+    expect(parseRangeKind('custom')).toBe('custom');
+    expect(parseRangeKind('all')).toBe('all');
+    expect(parseRangeKind(null)).toBe('all');
+    expect(parseRangeKind('junk')).toBe('all');
+  });
+
+  it('writes RFC 4180 CSV', () => {
+    expect(
+      toCsv([
+        ['date', 'minutes', 'description'],
+        ['2026-11-04', 90, 'Interviews, round 1'],
+        ['2026-11-05', 30, 'He said "wow"\nnext line'],
+      ]),
+    ).toBe(
+      'date,minutes,description\r\n2026-11-04,90,"Interviews, round 1"\r\n2026-11-05,30,"He said ""wow""\nnext line"\r\n',
+    );
+    expect(toCsv([])).toBe('\r\n');
+  });
+});

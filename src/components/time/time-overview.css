@@ -1,0 +1,223 @@
+.time {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the screen */
+  gap: var(--space-7);
+}
+.time__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.time__filters select.input {
+  inline-size: auto;
+}
+.time__dates {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.time__actions {
+  display: inline-flex;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.time__totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  border-block: 1px solid var(--color-text);
+}
+.total {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding: var(--space-5) var(--space-4);
+}
+.total + .total {
+  border-inline-start: var(--border);
+}
+.total__who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+}
+.total__value {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.total--team .total__value {
+  font-size: var(--step-5);
+}
+.total__share {
+  display: block;
+  block-size: 4px;
+  background: var(--color-sunken);
+  border-radius: 2px;
+}
+.total__share > span {
+  display: block;
+  block-size: 100%;
+  border-radius: 2px;
+}
+
+.time__block h2 {
+  margin-block-end: var(--space-4);
+  font-size: var(--step-2);
+}
+.time__two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: var(--space-7);
+}
+
+/* Chart */
+.chart {
+  margin: 0;
+}
+.chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-3);
+  font-size: var(--step--1);
+}
+.chart__key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.chart__swatch {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 2px;
+}
+.chart__plot {
+  position: relative;
+}
+.chart__plot svg {
+  inline-size: 100%;
+}
+.chart__grid {
+  stroke: var(--color-rule);
+}
+.chart__tick,
+.chart__value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--color-text-muted);
+}
+.chart__value {
+  fill: var(--color-text);
+}
+.chart__tooltip {
+  position: absolute;
+  z-index: 5;
+  translate: 8px -50%;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-1);
+  font-size: var(--step--2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.chart__table {
+  margin-block-start: var(--space-3);
+  font-size: var(--step--1);
+}
+.chart__table summary {
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.bar-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bar-list__row {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) 7rem;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: var(--step--1);
+}
+.bar-list__track {
+  display: block;
+  block-size: 0.75rem;
+}
+.bar-list__bar {
+  display: block;
+  block-size: 100%;
+  min-inline-size: 2px;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+.bar-list__value {
+  font-family: var(--font-mono);
+  text-align: end;
+}
+.bar-list__pct {
+  color: var(--color-text-muted);
+}
+
+/* Tables */
+.table-scroll {
+  overflow-x: auto;
+}
+.time table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+.time :is(th, td) {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-block-end: var(--border);
+  text-align: start;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.time thead th {
+  font-weight: 600;
+  border-block-end: 1px solid var(--color-text);
+}
+.daily td,
+.daily__sum {
+  font-family: var(--font-mono);
+}
+.daily tfoot :is(th, td) {
+  font-weight: 600;
+  border-block-start: 1px solid var(--color-text);
+}
+.entries td:nth-child(4) {
+  white-space: normal;
+  min-inline-size: 14rem;
+}
+.entries th button {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-weight: 600;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+.entries__links {
+  display: grid;
+  gap: 2px;
+  white-space: normal !important;
+}
+.entries__actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.time__more {
+  margin-block-start: var(--space-4);
+}

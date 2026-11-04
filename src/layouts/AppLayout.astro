@@ -4,6 +4,7 @@ import BaseLayout from './BaseLayout.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import { Toaster } from '../components/ui/Toast';
+import QuickLogTime from '../components/time/QuickLogTime';
 
 interface Props {
   title?: string;
@@ -23,6 +24,7 @@ const user = Astro.locals.user ?? null;
   </main>
   <Footer loggedIn={user !== null} />
   <Toaster client:load />
+  {user && <QuickLogTime client:idle me={user.uid} />}
 </BaseLayout>
 
 <style>

@@ -1,0 +1,466 @@
+import { actions } from 'astro:actions';
+import { useEffect, useMemo, useState } from 'react';
+import { CATEGORIES, type Category } from '../../config/categories';
+import { emit, on, type TimeEntryDTO } from '../../lib/client/events';
+import {
+  dailyMatrix,
+  entryCategory,
+  groupByMonth,
+  inRange,
+  totalMinutes,
+  totalsByCategory,
+  totalsByUser,
+  weeklyByUser,
+} from '../../lib/time/aggregate';
+import { toCsv } from '../../lib/time/csv';
+import { formatDay } from '../../lib/time/dates';
+import { formatDuration } from '../../lib/time/duration';
+import { resolveRange, type RangeKind } from '../../lib/time/range';
+import { addDays, weekStart } from '../../lib/time/weeks';
+import { Avatar, type AvatarPerson } from '../ui/Avatar';
+import { Button, IconButton } from '../ui/Button';
+import { ConfirmDialog } from '../ui/Dialog';
+import { EmptyState } from '../ui/EmptyState';
+import { DateInput, Select } from '../ui/Field';
+import { Icon } from '../ui/Icon';
+import { SegmentedControl } from '../ui/SegmentedControl';
+import { toast } from '../ui/Toast';
+import { BarList } from './BarList';
+import { WeeklyChart } from './WeeklyChart';
+import './time-overview.css';
+
+interface Props {
+  entries: TimeEntryDTO[];
+  people: (AvatarPerson & { id: string; active: boolean })[];
+  posts: { id: string; title: string; slug?: string; category: Category }[];
+  tasks: { id: string; title: string; category?: Category }[];
+  isEditor: boolean;
+  today: string;
+  initial: { range: RangeKind; from: string; to: string; member: string };
+}
+
+type SortKey = 'date' | 'member' | 'duration';
+const MONTH = new Intl.DateTimeFormat('en-GB', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+export default function TimeOverview({
+  entries: initialEntries,
+  people,
+  posts,
+  tasks,
+  isEditor,
+  today,
+  initial,
+}: Props) {
+  const [entries, setEntries] = useState(initialEntries);
+  const [range, setRange] = useState<RangeKind>(initial.range);
+  const [custom, setCustom] = useState({ from: initial.from, to: initial.to });
+  const [member, setMember] = useState(initial.member);
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'date', dir: -1 });
+  const [deleting, setDeleting] = useState<TimeEntryDTO | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const PAGE = 50;
+
+  // Live updates from the Log time dialog: no reload needed.
+  useEffect(() => {
+    const offSaved = on('app:time-saved', ({ entry }) =>
+      setEntries((list) => [entry, ...list.filter((e) => e.id !== entry.id)]),
+    );
+    const offDeleted = on('app:time-deleted', ({ id }) =>
+      setEntries((list) => list.filter((e) => e.id !== id)),
+    );
+    return () => {
+      offSaved();
+      offDeleted();
+    };
+  }, []);
+
+  // Shareable URL.
+  useEffect(() => {
+    const p = new URLSearchParams();
+    if (range !== 'all') p.set('range', range);
+    if (range === 'custom' && custom.from) p.set('from', custom.from);
+    if (range === 'custom' && custom.to) p.set('to', custom.to);
+    if (member) p.set('member', member);
+    const qs = p.toString();
+    window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
+  }, [range, custom, member]);
+
+  const { from, to } = resolveRange(range, today, custom.from, custom.to);
+  const visible = useMemo(
+    () => inRange(entries, from, to).filter((e) => !member || e.userId === member),
+    [entries, from, to, member],
+  );
+
+  const personById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
+  const postById = useMemo(() => new Map(posts.map((p) => [p.id, p])), [posts]);
+  const taskById = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
+  const series = useMemo(
+    () =>
+      people
+        .filter((p) => visible.some((e) => e.userId === p.id))
+        .map((p) => ({ id: p.id, name: p.name, color: p.color })),
+    [people, visible],
+  );
+
+  const total = totalMinutes(visible);
+  const byUser = totalsByUser(visible);
+  const byCategory = totalsByCategory(visible, posts, tasks);
+  const byMonth = [...groupByMonth(visible)].sort(([a], [b]) => a.localeCompare(b));
+  const matrix = [...dailyMatrix(visible)].sort(([a], [b]) => b.localeCompare(a));
+
+  // Weeks: every week in the range (or since the first entry), at most the last 16.
+  const weekly = weeklyByUser(visible);
+  const firstDay = from || visible.reduce((m, e) => (e.date < m ? e.date : m), today);
+  const lastDay = to && to < today ? to : today;
+  const weekStarts: string[] = [];
+  for (let w = weekStart(firstDay); w <= weekStart(lastDay); w = addDays(w, 7)) weekStarts.push(w);
+  const weeks = weekStarts
+    .slice(-16)
+    .map((start) => ({ start, values: weekly.get(start) ?? new Map<string, number>() }));
+
+  const sorted = [...visible].sort((a, b) => {
+    const cmp =
+      sort.key === 'date'
+        ? a.date.localeCompare(b.date)
+        : sort.key === 'duration'
+          ? a.durationMinutes - b.durationMinutes
+          : (personById.get(a.userId)?.name ?? '').localeCompare(
+              personById.get(b.userId)?.name ?? '',
+            );
+    return cmp * sort.dir || b.date.localeCompare(a.date);
+  });
+  const sortBy = (key: SortKey) =>
+    setSort((s) => ({
+      key,
+      dir: s.key === key ? (s.dir === 1 ? -1 : 1) : key === 'member' ? 1 : -1,
+    }));
+  const ariaSort = (key: SortKey) =>
+    sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none';
+
+  function exportCsv() {
+    const rows = sorted.map((e) => [
+      e.date,
+      personById.get(e.userId)?.name ?? e.userId,
+      e.durationMinutes,
+      (e.durationMinutes / 60).toFixed(2),
+      // Same category resolution as the totals: entry → post → task.
+      ((c) => (c === 'uncategorised' ? '' : c))(
+        entryCategory(
+          e,
+          (id) => postById.get(id)?.category,
+          (id) => taskById.get(id)?.category,
+        ),
+      ),
+      e.postId ? (postById.get(e.postId)?.title ?? '') : '',
+      e.taskId ? (taskById.get(e.taskId)?.title ?? '') : '',
+      e.description,
+    ]);
+    const csv = toCsv([
+      ['date', 'member', 'minutes', 'hours', 'category', 'post', 'task', 'description'],
+      ...rows,
+    ]);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `time-entries${from ? `-${from}` : ''}${to ? `-to-${to}` : ''}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  const categoryItems = [
+    ...CATEGORIES.map((c) => ({
+      key: c.id,
+      label: c.label,
+      minutes: byCategory.get(c.id) ?? 0,
+      color: `var(--chart-${c.id})`,
+    })),
+    {
+      key: 'uncategorised',
+      label: 'Uncategorised',
+      minutes: byCategory.get('uncategorised') ?? 0,
+      color: 'var(--color-text-faint)',
+    },
+  ].filter((i) => i.minutes > 0);
+
+  return (
+    <div className="time">
+      <div className="time__filters" role="group" aria-label="Filters">
+        <SegmentedControl
+          label="Period"
+          value={range}
+          onChange={(r) => setRange(r as RangeKind)}
+          items={[
+            { value: 'week', label: 'This week' },
+            { value: 'month', label: 'This month' },
+            { value: 'all', label: 'All time' },
+            { value: 'custom', label: 'Custom' },
+          ]}
+        />
+        {range === 'custom' && (
+          <span className="time__dates">
+            <DateInput
+              aria-label="From"
+              value={custom.from}
+              onChange={(e) => setCustom((c) => ({ ...c, from: e.currentTarget.value }))}
+            />
+            <span className="meta">–</span>
+            <DateInput
+              aria-label="Until"
+              value={custom.to}
+              onChange={(e) => setCustom((c) => ({ ...c, to: e.currentTarget.value }))}
+            />
+          </span>
+        )}
+        <Select
+          aria-label="Team member"
+          value={member}
+          onChange={(e) => setMember(e.currentTarget.value)}
+        >
+          <option value="">Everyone</option>
+          {people
+            .filter((p) => p.active || entries.some((e) => e.userId === p.id))
+            .map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+        </Select>
+        <span className="time__actions">
+          {isEditor && (
+            <Button variant="primary" onClick={() => emit('app:log-time', {})}>
+              <Icon name="clock" /> Log time
+            </Button>
+          )}
+          <Button onClick={exportCsv} disabled={visible.length === 0}>
+            Export CSV
+          </Button>
+        </span>
+      </div>
+
+      <section className="time__totals" aria-label="Totals">
+        <div className="total total--team">
+          <span className="eyebrow">Team total</span>
+          <span className="total__value" data-total="team">
+            {formatDuration(total)}
+          </span>
+          <span className="meta">
+            {visible.length} {visible.length === 1 ? 'entry' : 'entries'}
+            {from || to ? ` · ${from ? formatDay(from) : '…'} – ${to ? formatDay(to) : '…'}` : ''}
+          </span>
+        </div>
+        {people
+          .filter((p) => byUser.has(p.id) || (p.active && !member))
+          .map((p) => {
+            const minutes = byUser.get(p.id) ?? 0;
+            return (
+              <div key={p.id} className="total">
+                <span className="total__who">
+                  <Avatar person={p} size="sm" decorative />
+                  {p.name}
+                </span>
+                <span className="total__value" data-total={p.id}>
+                  {formatDuration(minutes)}
+                </span>
+                <span className="total__share" aria-hidden="true">
+                  <span
+                    style={{
+                      inlineSize: `${total ? (minutes / total) * 100 : 0}%`,
+                      background: `var(--person-${p.color}, var(--color-text-muted))`,
+                    }}
+                  />
+                </span>
+              </div>
+            );
+          })}
+      </section>
+
+      {visible.length === 0 ? (
+        <EmptyState
+          title="No time logged in this period"
+          action={
+            isEditor ? (
+              <Button variant="primary" onClick={() => emit('app:log-time', {})}>
+                Log time
+              </Button>
+            ) : undefined
+          }
+        >
+          Try another period or team member.
+        </EmptyState>
+      ) : (
+        <>
+          <section className="time__block" aria-labelledby="weekly-title">
+            <h2 id="weekly-title">Hours per week</h2>
+            <WeeklyChart weeks={weeks} series={series} />
+          </section>
+
+          <div className="time__two">
+            <section className="time__block" aria-labelledby="category-title">
+              <h2 id="category-title">Per category</h2>
+              <BarList label="Hours per category" items={categoryItems} />
+            </section>
+            <section className="time__block" aria-labelledby="month-title">
+              <h2 id="month-title">Per month</h2>
+              <BarList
+                label="Hours per month"
+                items={byMonth.map(([m, minutes]) => ({
+                  key: m,
+                  label: MONTH.format(new Date(`${m}-01T00:00:00Z`)),
+                  minutes,
+                  color: 'var(--color-text)',
+                }))}
+              />
+            </section>
+          </div>
+
+          <section className="time__block" aria-labelledby="daily-title">
+            <h2 id="daily-title">Daily activity</h2>
+            <div className="table-scroll">
+              <table className="daily">
+                <thead>
+                  <tr>
+                    <th scope="col">Day</th>
+                    {series.map((s) => (
+                      <th key={s.id} scope="col">
+                        {s.name}
+                      </th>
+                    ))}
+                    <th scope="col">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {matrix.map(([day, row]) => (
+                    <tr key={day}>
+                      <th scope="row">{formatDay(day)}</th>
+                      {series.map((s) => (
+                        <td key={s.id}>
+                          {row.get(s.id) ? formatDuration(row.get(s.id) ?? 0) : ''}
+                        </td>
+                      ))}
+                      <td className="daily__sum">
+                        {formatDuration([...row.values()].reduce((a, b) => a + b, 0))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    {series.map((s) => (
+                      <td key={s.id}>{formatDuration(byUser.get(s.id) ?? 0)}</td>
+                    ))}
+                    <td className="daily__sum">{formatDuration(total)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
+
+          <section className="time__block" aria-labelledby="entries-title">
+            <h2 id="entries-title">Entries</h2>
+            <div className="table-scroll">
+              <table className="entries">
+                <thead>
+                  <tr>
+                    <th scope="col" aria-sort={ariaSort('date')}>
+                      <button type="button" onClick={() => sortBy('date')}>
+                        Date
+                      </button>
+                    </th>
+                    <th scope="col" aria-sort={ariaSort('member')}>
+                      <button type="button" onClick={() => sortBy('member')}>
+                        Who
+                      </button>
+                    </th>
+                    <th scope="col" aria-sort={ariaSort('duration')}>
+                      <button type="button" onClick={() => sortBy('duration')}>
+                        Time
+                      </button>
+                    </th>
+                    <th scope="col">What</th>
+                    <th scope="col">Linked to</th>
+                    {isEditor && (
+                      <th scope="col">
+                        <span className="visually-hidden">Actions</span>
+                      </th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(showAll ? sorted : sorted.slice(0, PAGE)).map((e) => {
+                    const post = e.postId ? postById.get(e.postId) : undefined;
+                    const task = e.taskId ? taskById.get(e.taskId) : undefined;
+                    return (
+                      <tr key={e.id} data-entry={e.id}>
+                        <td className="meta">{formatDay(e.date)}</td>
+                        <td>{personById.get(e.userId)?.name ?? '—'}</td>
+                        <td className="meta">{formatDuration(e.durationMinutes)}</td>
+                        <td>{e.description}</td>
+                        <td className="entries__links">
+                          {post &&
+                            (post.slug ? (
+                              <a href={`/blog/${post.slug}`}>{post.title}</a>
+                            ) : (
+                              <span>{post.title}</span>
+                            ))}
+                          {task && <span className="meta">Task: {task.title}</span>}
+                        </td>
+                        {isEditor && (
+                          <td className="entries__actions">
+                            <IconButton
+                              label="Edit entry"
+                              size="sm"
+                              onClick={() => emit('app:log-time', { entry: e })}
+                            >
+                              <Icon name="pencil" />
+                            </IconButton>
+                            <IconButton
+                              label="Delete entry"
+                              size="sm"
+                              onClick={() => setDeleting(e)}
+                            >
+                              <Icon name="trash" />
+                            </IconButton>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {!showAll && sorted.length > PAGE && (
+              <Button className="time__more" onClick={() => setShowAll(true)}>
+                Show all {sorted.length} entries
+              </Button>
+            )}
+          </section>
+        </>
+      )}
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this time entry?"
+        message={
+          deleting
+            ? `${formatDuration(deleting.durationMinutes)} on ${formatDay(deleting.date)} will be removed from all totals.`
+            : ''
+        }
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setDeleting(null)}
+        onConfirm={async () => {
+          if (!deleting) return;
+          const { error } = await actions.timeEntries.delete({ id: deleting.id });
+          if (error) return toast(error.message, 'error');
+          emit('app:time-deleted', { id: deleting.id });
+          toast('Entry deleted');
+          setDeleting(null);
+        }}
+      />
+    </div>
+  );
+}

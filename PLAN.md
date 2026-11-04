@@ -125,11 +125,11 @@
   - Do: pure functions in `src/lib/time/`: `formatDuration(min)` → "2h 30m", `parseDuration("2:30" | "2h30" | "150m")`, the Europe/Brussels `today()`, ISO week helpers, `groupByDay/Week/Month`, `totalsByUser`, `totalsByCategory` (entry.category → linked post/task category → "Uncategorised").
   - Done when: Vitest coverage is ≥ 95% for this folder, including edge cases (week 53, DST change, month boundaries, zero entries).
 
-- [ ] **5.2 Time entry CRUD + quick-add**
+- [x] **5.2 Time entry CRUD + quick-add**
   - Do: actions `createTimeEntry`, `updateTimeEntry` and `deleteTimeEntry` (editor only; `createdBy` comes from the session; minutes must be an integer from 1 to 1440; date must not be in the future without a confirmation). A **QuickLogTime dialog** opens from the header "+ Log time" and with a keyboard shortcut (for example `T`). Fields: member (default = self), date (default = today), hours + minutes, description, optional post and task (searchable selects; picking one pre-fills the category). The dialog is also embedded in the post editor's Time panel (pre-linked to the post) and in the task dialog.
   - Done when: logging time takes ≤ 4 interactions from any page. e2e: add, edit and delete an entry, and the totals update without a page reload.
 
-- [ ] **5.3 Time tracking overview**
+- [x] **5.3 Time tracking overview**
   - Do: `/time-tracking`. Filters: date range (this week / this month / all / custom) and member. Blocks: team total + per-member totals (with personal colours); a **weekly bar chart** stacked per member (SVG); hours per month; hours per category (UX/Design/Development); a **daily activity table** (rows = days, columns = members, cells = hours, totals row/column); and the entries list (sortable, linked post/task, edit/delete for editors). Add a CSV export of the filtered entries (useful for the thesis appendix).
   - Done when: an integration test seeds known entries and asserts every displayed total. Charts have accessible text alternatives.
 

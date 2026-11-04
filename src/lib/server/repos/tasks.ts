@@ -16,6 +16,11 @@ export async function listTasksForPost(postId: string): Promise<Task[]> {
   );
 }
 
+export async function getTask(id: string): Promise<Task | null> {
+  const snap = await tasks().doc(id).get();
+  return snap.exists ? fromDoc<Task>(snap) : null;
+}
+
 type TaskWrite = Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'source'>;
 
 export async function createTask(data: TaskWrite): Promise<string> {

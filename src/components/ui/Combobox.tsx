@@ -21,6 +21,8 @@ interface ComboboxProps {
   onCreate?: (label: string) => Promise<ComboOption>;
   placeholder?: string;
   hint?: string;
+  /** Pick at most one option (e.g. a related post). */
+  single?: boolean;
 }
 
 type Row = { kind: 'option'; option: ComboOption } | { kind: 'create'; label: string };
@@ -34,6 +36,7 @@ export function Combobox({
   onCreate,
   placeholder,
   hint,
+  single,
 }: ComboboxProps) {
   const id = useId();
   const listId = `${id}-list`;
@@ -58,8 +61,14 @@ export function Combobox({
       : matches;
   }, [options, query, onCreate]);
 
-  const toggle = (optionId: string) =>
+  const toggle = (optionId: string) => {
+    if (single) {
+      onChange(value.includes(optionId) ? [] : [optionId]);
+      setOpen(false);
+      return;
+    }
     onChange(value.includes(optionId) ? value.filter((v) => v !== optionId) : [...value, optionId]);
+  };
 
   async function choose(row: Row | undefined) {
     if (!row) return;
@@ -123,6 +132,7 @@ export function Combobox({
             aria-busy={creating || undefined}
             autoComplete="off"
             placeholder={selected.length === 0 ? placeholder : undefined}
+            hidden={single && selected.length > 0 && !open}
             value={query}
             onChange={(e) => {
               setQuery(e.currentTarget.value);
@@ -139,7 +149,7 @@ export function Combobox({
             className="combobox__list"
             id={listId}
             role="listbox"
-            aria-multiselectable="true"
+            aria-multiselectable={!single}
             aria-label={label}
           >
             {rows.length === 0 && <li className="combobox__empty">No matches</li>}

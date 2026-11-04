@@ -18,6 +18,14 @@ export async function listEntries(
   return (await q.orderBy('date', 'desc').get()).docs.map((d) => fromDoc<TimeEntry>(d));
 }
 
+export async function getEntry(id: string): Promise<TimeEntry | null> {
+  const snap = await entries().doc(id).get();
+  return snap.exists ? fromDoc<TimeEntry>(snap) : null;
+}
+
+/** Optional links that must be removed (not kept) when cleared on edit. */
+const CLEARABLE = ['postId', 'taskId', 'category'] as const;
+
 type EntryWrite = Omit<TimeEntry, 'id' | 'createdAt' | 'updatedAt'>;
 
 export async function createEntry(data: EntryWrite): Promise<string> {
@@ -36,9 +44,15 @@ export async function updateEntry(
   id: string,
   data: Partial<Omit<EntryWrite, 'createdBy'>>,
 ): Promise<void> {
+  const cleared = Object.fromEntries(
+    CLEARABLE.filter((k) => k in data && data[k] === undefined).map((k) => [
+      k,
+      FieldValue.delete(),
+    ]),
+  );
   await entries()
     .doc(id)
-    .update(defined({ ...data, updatedAt: FieldValue.serverTimestamp() }));
+    .update({ ...defined(data), ...cleared, updatedAt: FieldValue.serverTimestamp() });
 }
 
 export async function deleteEntry(id: string): Promise<void> {

@@ -6,7 +6,7 @@ import { E2E_EDITOR_EMAIL } from './global-setup';
 
 const app = () => initAdmin({ projectId: 'architect-at-work', useEmulators: true });
 const db = () => getFirestore(app());
-const RUN = `h${Date.now().toString(36)}`;
+const RUN = `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`; // unique per worker
 const doc = { type: 'doc', content: [{ type: 'paragraph' }] };
 const paths: string[] = [];
 

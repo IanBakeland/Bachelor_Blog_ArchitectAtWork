@@ -6,7 +6,7 @@ import { E2E_EDITOR_EMAIL, E2E_LOGOUT_EMAIL } from './global-setup';
 
 const app = () => initAdmin({ projectId: 'architect-at-work', useEmulators: true });
 const db = () => getFirestore(app());
-const RUN = `f${Date.now().toString(36)}`; // unique word so other data never matches
+const RUN = `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`; // unique per worker // unique word so other data never matches
 const doc = {
   type: 'doc',
   content: [{ type: 'paragraph', content: [{ type: 'text', text: 'body' }] }],

@@ -1,0 +1,76 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import TimeOverview from '../components/time/TimeOverview';
+import { personOf } from '../lib/people';
+import { db } from '../lib/server/firebase-admin';
+import { listTasks } from '../lib/server/repos/tasks';
+import { listEntries } from '../lib/server/repos/timeEntries';
+import { listUsers } from '../lib/server/repos/users';
+import { today } from '../lib/time/dates';
+import { parseRangeKind } from '../lib/time/range';
+import type { Category } from '../config/categories';
+
+const isEditor = Boolean(Astro.locals.user);
+const [entries, users, postsSnap, tasks] = await Promise.all([
+  listEntries(),
+  listUsers(),
+  db.collection('posts').select('title', 'slug', 'category', 'status').get(),
+  listTasks(),
+]);
+// Visitors never see draft titles (drafts are editor-only, AGENTS.md §5).
+const posts = postsSnap.docs
+  .filter((d) => isEditor || d.get('status') === 'published')
+  .map((d) => ({
+    id: d.id,
+    title:
+      String(d.get('title') || 'Untitled') + (d.get('status') === 'published' ? '' : ' (draft)'),
+    ...(d.get('status') === 'published' ? { slug: String(d.get('slug')) } : {}),
+    category: d.get('category') as Category,
+  }));
+const params = Astro.url.searchParams;
+const initial = {
+  range: parseRangeKind(params.get('range')),
+  from: params.get('from') ?? '',
+  to: params.get('to') ?? '',
+  member: params.get('member') ?? '',
+};
+---
+
+<AppLayout title="Time tracking" description="Hours logged by the Architect@work thesis team.">
+  <header class="head">
+    <p class="eyebrow">Mandatory thesis log</p>
+    <h1>Time tracking</h1>
+    <p class="lede">Every hour the team logged, per person, week, month and category.</p>
+  </header>
+  <TimeOverview
+    client:load
+    entries={entries.map((e) => ({
+      id: e.id,
+      userId: e.userId,
+      date: e.date,
+      durationMinutes: e.durationMinutes,
+      description: e.description,
+      ...(e.postId ? { postId: e.postId } : {}),
+      ...(e.taskId ? { taskId: e.taskId } : {}),
+      ...(e.category ? { category: e.category } : {}),
+    }))}
+    people={users.map((u) => ({ id: u.id, active: u.active, ...personOf(u) }))}
+    posts={posts}
+    tasks={tasks.map((t) => ({
+      id: t.id,
+      title: t.title,
+      ...(t.category ? { category: t.category } : {}),
+    }))}
+    isEditor={isEditor}
+    today={today()}
+    initial={initial}
+  />
+</AppLayout>
+
+<style>
+  .head {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+  }
+</style>
