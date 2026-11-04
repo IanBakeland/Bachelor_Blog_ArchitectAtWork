@@ -28,16 +28,23 @@ const CLEARABLE = ['postId', 'taskId', 'category'] as const;
 
 type EntryWrite = Omit<TimeEntry, 'id' | 'createdAt' | 'updatedAt'>;
 
-export async function createEntry(data: EntryWrite): Promise<string> {
-  const ref = entries().doc();
-  await ref.create(
-    defined({
-      ...data,
-      createdAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
-    }),
-  );
-  return ref.id;
+/** All or nothing: one entry per person when time is logged for several people. */
+export async function createEntries(list: EntryWrite[]): Promise<string[]> {
+  const batch = db.batch();
+  const refs = list.map((data) => {
+    const ref = entries().doc();
+    batch.create(
+      ref,
+      defined({
+        ...data,
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      }),
+    );
+    return ref;
+  });
+  await batch.commit();
+  return refs.map((r) => r.id);
 }
 
 export async function updateEntry(

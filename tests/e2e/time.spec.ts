@@ -189,6 +189,49 @@ test.describe('as editor', () => {
     ).toBe(true);
   });
 
+  test('log the same time for several people at once', async ({ page }) => {
+    // E2E accounts are inactive (hidden from pickers), so add a short-lived active teammate.
+    const mate = `${RUN}-mate`;
+    await db()
+      .doc(`users/${mate}`)
+      .set({
+        displayName: 'Mate',
+        fullName: `${RUN} Mate`,
+        thesisRole: 'UX',
+        role: 'editor',
+        initials: 'MA',
+        color: 'luna',
+        active: true,
+        order: 999,
+      });
+    seeded.push(`users/${mate}`);
+    await page.goto('/time-tracking');
+    await islands(page);
+    await page.locator('.time__actions').getByRole('button', { name: 'Log time' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Log time' });
+    await expect(dialog.getByLabel('Hours')).toBeFocused();
+    await page.keyboard.type('1');
+    await dialog.getByLabel('What did you do?').fill(`${RUN} together`);
+    await dialog.getByText('Person, post, task and category').click();
+    const people = dialog.getByRole('combobox', { name: 'Team members' });
+    await people.fill(`${RUN} Mate`);
+    await people.press('Enter');
+    await expect(dialog.getByRole('button', { name: `Remove ${RUN} Mate` })).toBeVisible();
+    await people.press('Escape');
+    await dialog.getByRole('button', { name: 'Log time' }).click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Logged 1h for 2 people' }),
+    ).toBeVisible();
+    const snap = await db()
+      .collection('timeEntries')
+      .where('description', '==', `${RUN} together`)
+      .get();
+    const me = (await getAuth(app()).getUserByEmail(E2E_EDITOR_EMAIL)).uid;
+    const expected = [me, mate].sort();
+    expect(snap.docs.map((d) => d.get('userId')).sort()).toEqual(expected);
+    expect(snap.docs.every((d) => d.get('durationMinutes') === 60)).toBe(true);
+  });
+
   test('a future date needs confirmation', async ({ page }) => {
     await page.goto('/time-tracking');
     await islands(page);
@@ -210,7 +253,11 @@ test.describe('as editor', () => {
 
 test('anonymous visitors cannot call the time actions', async ({ request }) => {
   const entry = { userId: 'x', date: '2020-01-01', durationMinutes: 10, description: '' };
-  expect((await request.post('/_actions/timeEntries.create', { data: entry })).status()).toBe(401);
+  expect(
+    (
+      await request.post('/_actions/timeEntries.create', { data: { ...entry, userIds: ['x'] } })
+    ).status(),
+  ).toBe(401);
   expect(
     (await request.post('/_actions/timeEntries.update', { data: { id: 'x', entry } })).status(),
   ).toBe(401);

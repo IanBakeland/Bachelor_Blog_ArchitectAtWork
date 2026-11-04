@@ -16,7 +16,8 @@ import './quick-log.css';
 type Options = Awaited<ReturnType<typeof actions.timeEntries.options.orThrow>>;
 
 interface Form {
-  userId: string;
+  /** One id when editing; several when logging for more people at once. */
+  userIds: string[];
   date: string;
   minutes: number;
   description: string;
@@ -41,7 +42,7 @@ export default function QuickLogTime({ me }: { me: string }) {
 
   function blank(userId: string): Form {
     return {
-      userId,
+      userIds: [userId],
       date: today(),
       minutes: 0,
       description: '',
@@ -66,7 +67,7 @@ export default function QuickLogTime({ me }: { me: string }) {
         setForm(
           entry
             ? {
-                userId: entry.userId,
+                userIds: [entry.userId],
                 date: entry.date,
                 minutes: entry.durationMinutes,
                 description: entry.description,
@@ -143,10 +144,13 @@ export default function QuickLogTime({ me }: { me: string }) {
       );
       return;
     }
+    if (!form.userIds.length) {
+      setError('Pick at least one team member.');
+      return;
+    }
     setBusy(true);
     setError(null);
     const entry = {
-      userId: form.userId,
       date: form.date,
       durationMinutes: form.minutes,
       description: form.description,
@@ -155,16 +159,22 @@ export default function QuickLogTime({ me }: { me: string }) {
       category: form.category || undefined,
     };
     const result = editing
-      ? await actions.timeEntries.update({ id: editing.id, entry, allowFuture })
-      : await actions.timeEntries.create({ ...entry, allowFuture });
+      ? await actions.timeEntries.update({
+          id: editing.id,
+          entry: { ...entry, userId: form.userIds[0] ?? me },
+          allowFuture,
+        })
+      : await actions.timeEntries.create({ ...entry, userIds: form.userIds, allowFuture });
     setBusy(false);
     if (result.error) {
       if (result.error.message === FUTURE_DATE) setConfirmFuture(true);
       else setError(result.error.message);
       return;
     }
-    emit('app:time-saved', { entry: result.data, created: !editing });
-    toast(editing ? 'Entry updated' : `Logged ${formatDuration(form.minutes)}`);
+    const saved = Array.isArray(result.data) ? result.data : [result.data];
+    saved.forEach((entry) => emit('app:time-saved', { entry, created: !editing }));
+    const people = saved.length > 1 ? ` for ${saved.length} people` : '';
+    toast(editing ? 'Entry updated' : `Logged ${formatDuration(form.minutes)}${people}`);
     setOpen(false);
   }
 
@@ -173,6 +183,9 @@ export default function QuickLogTime({ me }: { me: string }) {
     label: p.draft ? `${p.title} (draft)` : p.title,
   }));
   const taskOptions = (options?.tasks ?? []).map((t) => ({ id: t.id, label: t.title }));
+  const people = options?.people ?? [{ id: me, name: 'Me' }];
+  const personLabel = (p: { id: string; name: string }) =>
+    p.id === me ? `${p.name} (me)` : p.name;
 
   return (
     <Dialog
@@ -216,19 +229,33 @@ export default function QuickLogTime({ me }: { me: string }) {
         </Field>
         <details
           className="quick-log__more"
-          open={Boolean(editing || form.postId || form.taskId || form.userId !== me)}
+          open={Boolean(editing || form.postId || form.taskId || form.userIds.join() !== me)}
         >
           <summary>Person, post, task and category</summary>
           <div className="quick-log__grid">
-            <Field label="Team member">
-              <Select value={form.userId} onChange={(e) => set('userId', e.currentTarget.value)}>
-                {(options?.people ?? [{ id: me, name: 'Me' }]).map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.id === me ? `${p.name} (me)` : p.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            {editing ? (
+              <Field label="Team member">
+                <Select
+                  value={form.userIds[0] ?? me}
+                  onChange={(e) => set('userIds', [e.currentTarget.value])}
+                >
+                  {people.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {personLabel(p)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : (
+              <Combobox
+                label="Team members"
+                options={people.map((p) => ({ id: p.id, label: personLabel(p) }))}
+                value={form.userIds}
+                onChange={(ids) => set('userIds', ids)}
+                placeholder="Add a team member…"
+                hint="Each person gets their own entry with this time."
+              />
+            )}
             <Combobox
               single
               label="Post"

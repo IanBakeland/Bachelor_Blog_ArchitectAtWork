@@ -5,7 +5,7 @@ import type { TimeEntry } from '../lib/models';
 import { db } from '../lib/server/firebase-admin';
 import { getPost } from '../lib/server/repos/posts';
 import { getTask, listTasks } from '../lib/server/repos/tasks';
-import { createEntry, deleteEntry, getEntry, updateEntry } from '../lib/server/repos/timeEntries';
+import { createEntries, deleteEntry, getEntry, updateEntry } from '../lib/server/repos/timeEntries';
 import { getUser, listActiveUsers } from '../lib/server/repos/users';
 import { today } from '../lib/time/dates';
 import { docIdSchema } from '../lib/validation/common';
@@ -91,13 +91,23 @@ export const timeEntries = {
     },
   }),
 
+  /** One entry per person, so per-member totals stay true. */
   create: defineAction({
-    input: timeEntryInputSchema.extend({ allowFuture: z.boolean().default(false) }),
-    handler: async ({ allowFuture, ...input }, context) => {
+    input: timeEntryInputSchema.omit({ userId: true }).extend({
+      userIds: z
+        .array(docIdSchema)
+        .min(1, 'Pick at least one team member.')
+        .max(20)
+        .transform((ids) => [...new Set(ids)]),
+      allowFuture: z.boolean().default(false),
+    }),
+    handler: async ({ allowFuture, userIds, ...input }, context) => {
       const user = requireEditor(context);
-      const data = await check(input, allowFuture);
-      const id = await createEntry({ ...data, createdBy: user.uid });
-      return dto(data, id);
+      const rows = await Promise.all(
+        userIds.map((userId) => check({ ...input, userId }, allowFuture)),
+      );
+      const ids = await createEntries(rows.map((r) => ({ ...r, createdBy: user.uid })));
+      return rows.map((r, i) => dto(r, ids[i] ?? ''));
     },
   }),
 

@@ -1,6 +1,7 @@
 .dialog {
   inline-size: min(100% - 2 * var(--gutter), 32rem);
   max-block-size: min(100dvh - 4rem, 48rem);
+  margin: auto; /* the base reset (* { margin: 0 }) would pin modals to the top-left */
   padding: 0;
   background: var(--color-surface);
   color: var(--color-text);
