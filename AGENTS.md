@@ -266,7 +266,7 @@ View state (filters, view mode, search) lives in **URL query params**, so links 
 
 **Concept: "Thesis Blog".** Modern, calm, architectural and refined, a little playful in the hero, never busy. Redesigned on 2026-11-04 at the team's request (replaces the earlier "lab notebook" direction; see `docs/decisions.md`). Full reference: `docs/design-system.md`.
 
-- **Branding:** the site is called **Thesis Blog**, always with a clear link to the partner: wordmark `TB` monogram + "Thesis Blog" + a `× Architect@Work` pill; the hero says "in collaboration with Architect at Work". Academic year 2026–2027 (`SITE.academicYear`).
+- **Branding:** the site is called **Thesis Blog**, always with a clear link to the partner: wordmark `TB` monogram + "Thesis Blog" + an `Architect@Work` pill; the hero says "in collaboration with Architect at Work". Academic year 2026–2027 (`SITE.academicYear`).
 - **Desktop-first, tuned for 1440px**, usable at 375/768. Content max-width about 1200px, reading column about 68ch.
 - **Typography:** Geist for headings (600, tight tracking) and body, Geist Mono for metadata (uppercase + tracking for labels), Instrument Serif italic for one accent word in the hero only. Article body 17–18px, line-height 1.7.
 - **Colour:** neutral cool base (`#fafafa` / `#0b0b0e`) and **one** vermilion accent, used sparingly (links, active nav, focus, small details, hero). Category and status colours stay because they carry meaning; the primary category and free tags must always look different. All colours are tokens; contrast is tested.
