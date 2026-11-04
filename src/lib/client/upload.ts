@@ -16,11 +16,37 @@ export const IMAGE_HINT = `JPG, PNG, WebP, GIF or AVIF · max ${MAX_IMAGE_MB} MB
 
 export type UploadFolder = 'posts' | 'covers' | `avatars/${string}`;
 
-export function imageProblem(file: File): string | null {
-  if (!TYPES[file.type]) return `${file.name}: only JPG, PNG, WebP, GIF or AVIF images.`;
+/** Where we send people whose image is too large. */
+export const COMPRESS_LINK = {
+  href: 'https://www.iloveimg.com/compress-image',
+  label: 'Compress image ↗',
+};
+
+/** A file the upload refuses; `link` points to a fix (too large → online compressor). */
+export class ImageProblem extends Error {
+  constructor(
+    message: string,
+    readonly link?: typeof COMPRESS_LINK,
+  ) {
+    super(message);
+  }
+}
+
+export function imageProblem(file: File): ImageProblem | null {
+  if (!TYPES[file.type])
+    return new ImageProblem(`${file.name}: only JPG, PNG, WebP, GIF or AVIF images.`);
   if (file.size > MAX_IMAGE_BYTES)
-    return `${file.name} is ${(file.size / 1024 / 1024).toFixed(1)} MB. Images can be at most ${MAX_IMAGE_MB} MB.`;
+    return new ImageProblem(
+      `${file.name} is ${(file.size / 1024 / 1024).toFixed(1)} MB. Images can be at most ${MAX_IMAGE_MB} MB: compress it first, e.g. with iLoveIMG.`,
+      COMPRESS_LINK,
+    );
   return null;
+}
+
+/** Message + optional fix link for any upload error, ready for `toast`. */
+export function uploadError(err: unknown): [string, typeof COMPRESS_LINK | undefined] {
+  if (err instanceof ImageProblem) return [err.message, err.link];
+  return [err instanceof Error ? `Upload failed: ${err.message}` : 'Upload failed.', undefined];
 }
 
 export async function uploadImage(
@@ -29,7 +55,7 @@ export async function uploadImage(
   onProgress?: (percent: number) => void,
 ): Promise<{ url: string; pathname: string }> {
   const problem = imageProblem(file);
-  if (problem) throw new Error(problem);
+  if (problem) throw problem;
   const name = `${slugify(file.name.replace(/\.[^.]+$/, '')) || 'image'}.${TYPES[file.type]}`;
   const blob = await upload(`${folder}/${name}`, file, {
     access: 'public',

@@ -2,7 +2,13 @@ import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core';
 import DragHandle from '@tiptap/extension-drag-handle-react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useRef, useState } from 'react';
-import { IMAGE_ACCEPT, IMAGE_HINT, imageProblem, uploadImage } from '../../lib/client/upload';
+import {
+  IMAGE_ACCEPT,
+  IMAGE_HINT,
+  imageProblem,
+  uploadError,
+  uploadImage,
+} from '../../lib/client/upload';
 import { slugify } from '../../lib/slug';
 import { IconButton } from '../ui/Button';
 import { toast } from '../ui/Toast';
@@ -38,7 +44,7 @@ export default function Editor({ content, onChange, title }: EditorProps) {
     for (const file of files) {
       const problem = imageProblem(file);
       if (problem) {
-        toast(problem, 'error');
+        toast(problem.message, 'error', problem.link);
         continue;
       }
       setUploading({ name: file.name, percent: 0 });
@@ -53,7 +59,8 @@ export default function Editor({ content, onChange, title }: EditorProps) {
         if (pos === undefined) editor.chain().focus().insertContent(figure).run();
         else editor.chain().focus().insertContentAt(pos, figure).run();
       } catch (err) {
-        toast(err instanceof Error ? `Upload failed: ${err.message}` : 'Upload failed.', 'error');
+        const [message, link] = uploadError(err);
+        toast(message, 'error', link);
       } finally {
         setUploading(null);
       }

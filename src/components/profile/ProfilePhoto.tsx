@@ -1,6 +1,6 @@
 import { actions } from 'astro:actions';
 import { useRef, useState } from 'react';
-import { IMAGE_ACCEPT, IMAGE_HINT, uploadImage } from '../../lib/client/upload';
+import { IMAGE_ACCEPT, IMAGE_HINT, uploadError, uploadImage } from '../../lib/client/upload';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { toast } from '../ui/Toast';
@@ -28,7 +28,8 @@ export default function ProfilePhoto({ uid, person }: { uid: string; person: Ava
       await save(blob.url);
       toast('Profile photo updated');
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Upload failed.', 'error');
+      const [message, link] = uploadError(err);
+      toast(message, 'error', link);
       setBusy(false);
     } finally {
       if (input.current) input.current.value = '';

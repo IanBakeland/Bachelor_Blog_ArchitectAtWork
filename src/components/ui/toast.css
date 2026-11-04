@@ -34,6 +34,12 @@
   flex: 1;
   padding-block: var(--space-1);
 }
+.toast__link {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: inherit;
+  font-weight: 600;
+}
 .toast .btn {
   --btn-fg: var(--color-text-inverse);
   --btn-hover: color-mix(in srgb, var(--color-text-inverse) 15%, transparent);

@@ -4,10 +4,15 @@ import { Icon } from './Icon';
 import './toast.css';
 
 type Tone = 'success' | 'error' | 'info';
+interface ToastLink {
+  href: string;
+  label: string;
+}
 interface ToastItem {
   id: number;
   message: string;
   tone: Tone;
+  link?: ToastLink;
 }
 
 const EVENT = 'app:toast';
@@ -17,9 +22,11 @@ let nextId = 1;
  * Show a toast from any island. Islands are separate React roots, so this goes
  * through a window event that the single <Toaster /> listens to.
  */
-export function toast(message: string, tone: Tone = 'success') {
+export function toast(message: string, tone: Tone = 'success', link?: ToastLink) {
   window.dispatchEvent(
-    new CustomEvent<ToastItem>(EVENT, { detail: { id: nextId++, message, tone } }),
+    new CustomEvent<ToastItem>(EVENT, {
+      detail: { id: nextId++, message, tone, ...(link ? { link } : {}) },
+    }),
   );
 }
 
@@ -35,7 +42,7 @@ export function Toaster() {
       setItems((list) => [...list, item]);
       window.setTimeout(
         () => setItems((list) => list.filter((t) => t.id !== item.id)),
-        DURATION_MS[item.tone],
+        DURATION_MS[item.tone] * (item.link ? 2 : 1), // time to read and click the link
       );
     };
     window.addEventListener(EVENT, onToast);
@@ -53,7 +60,19 @@ export function Toaster() {
           className={`toast toast--${t.tone}`}
           role={t.tone === 'error' ? 'alert' : 'status'}
         >
-          <span className="toast__message">{t.message}</span>
+          <span className="toast__message">
+            {t.message}
+            {t.link && (
+              <a
+                className="toast__link"
+                href={t.link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.link.label}
+              </a>
+            )}
+          </span>
           <IconButton label="Dismiss" size="sm" onClick={() => dismiss(t.id)}>
             <Icon name="x" />
           </IconButton>

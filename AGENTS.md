@@ -48,7 +48,7 @@ Use these unless the user approves a change. If you want to deviate, **explain t
 | Sessions | Firebase ID token → **httpOnly session cookie** (`firebase-admin` `createSessionCookie`), verified in **Astro middleware** → `Astro.locals.user` | SSR pages know the user, sessions persist, and route protection happens on the server |
 | Roles | **Custom claim** `{ role: 'editor' }`, mirrored in `users/{uid}.role` | Security Rules and the server can check editor rights without an extra read. The role type stays extensible in case a role is ever needed later |
 | Database | **Cloud Firestore**: Admin SDK on the server, Security Rules as defence in depth | Requested |
-| Images | **Vercel Blob** (Hobby plan): browser upload with `@vercel/blob/client`, using a token from `/api/upload` that checks the editor session, `image/*` and ~50 MB | Free without a credit card (Firebase Storage requires Blaze). Browser upload avoids Vercel's 4.5 MB function body limit. See `docs/decisions.md` |
+| Images | **Vercel Blob** (Hobby plan): browser upload with `@vercel/blob/client`, using a token from `/api/upload` that checks the editor session, `image/*` and ≤ 25 MB | Free without a credit card (Firebase Storage requires Blaze). Browser upload avoids Vercel's 4.5 MB function body limit. See `docs/decisions.md` |
 | Editor | **TipTap** (v3 if stable) | Requested. Notion-like and extensible |
 | Content format | **TipTap JSON is the source of truth.** Also store derived `contentMarkdown` and `searchText` | Lossless round-trip in the editor, Markdown import/export, and full-text search without raw HTML |
 | Styling | **Plain CSS only**: custom properties (design tokens) in `src/styles/*.css` + scoped `<style>` blocks in `.astro` components + plain `.css` files (or CSS Modules) for React islands. **No Tailwind, no CSS frameworks, no CSS-in-JS, no Sass** — this is a team decision, do not suggest them | A distinctive, non-template look. Fewer dependencies. Tokens are easy to maintain |
@@ -215,7 +215,7 @@ Document every collection, its invariants and its composite indexes in `docs/dat
 - **Drafts** are visible to editors only. They must never appear on public pages, in counts, in search or in exports.
 - **No impersonation:** `authorId` is always taken from the session on create and cannot be changed by the client. Contributors are free to pick from active users.
 - **Firestore Rules** (`firestore.rules`): default deny. **Public read** of `posts` where `status == 'published'`, and of `tasks`, `timeEntries`, `tags` and `users`. Draft posts can be read by editors only. Any collection not listed stays deny-all. Writes are editor only, with field validation (types, enums, `authorId == request.auth.uid` on create, immutable `authorId`/`createdAt`). `users` docs can be written only by the Admin SDK, except that an editor may update their own `photoUrl`. **Never `allow read, write: if true`.**
-- **Image uploads (`/api/upload`, Vercel Blob):** blobs are public-read (images in published posts and avatars must load for visitors). The token endpoint refuses anyone who is not a logged-in editor, allows only `image/*`, a maximum of 50 MB (`src/config/uploads.ts`), and only paths under `posts/`, `covers/` and `avatars/{uid}/` (own uid only). Tested like the rules.
+- **Image uploads (`/api/upload`, Vercel Blob):** blobs are public-read (images in published posts and avatars must load for visitors). The token endpoint refuses anyone who is not a logged-in editor, allows only `image/*`, a maximum of 25 MB (`src/config/uploads.ts`), and only paths under `posts/`, `covers/` and `avatars/{uid}/` (own uid only). Tested like the rules.
 - Rules are tested with the emulator in `tests/rules/` (editor, anonymous, wrong-author cases; anonymous can read published data but cannot read drafts or write anything).
 
 Because everything published is public, never put private information in posts, tasks or time descriptions, and never expose emails or other personal data in public docs. Add a `SITE_NOINDEX` setting (default `true`) that emits `<meta name="robots" content="noindex">`, so the site is public but not indexed by search engines unless the team wants that.
@@ -237,7 +237,7 @@ Because everything published is public, never put private information in posts, 
 | `/time-tracking` | public (editing: editor) | Overview and charts. Quick-add for editors |
 | `/profile` | editor | Own profile, photo, password reset link |
 | `/api/auth/session` | — | POST to create the session, DELETE to log out |
-| `/api/upload` | editor | Issues Vercel Blob client-upload tokens (image only, ≤ 50 MB) |
+| `/api/upload` | editor | Issues Vercel Blob client-upload tokens (image only, ≤ 25 MB) |
 | `/api/export/[id].md` | public (published only) | Markdown export of a post |
 
 View state (filters, view mode, search) lives in **URL query params**, so links can be shared and the back button works.

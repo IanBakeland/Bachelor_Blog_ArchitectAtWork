@@ -2,7 +2,7 @@ import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core';
 import { actions, isInputError } from 'astro:actions';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { CATEGORIES, type Category } from '../../config/categories';
-import { IMAGE_ACCEPT, IMAGE_HINT, uploadImage } from '../../lib/client/upload';
+import { IMAGE_ACCEPT, IMAGE_HINT, uploadError, uploadImage } from '../../lib/client/upload';
 import { formatTime, today } from '../../lib/time/dates';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { Button } from '../ui/Button';
@@ -229,7 +229,8 @@ export default function PostForm({
       const { url, pathname } = await uploadImage(file, 'covers');
       set('coverImage', { url, path: pathname, alt: values.coverImage?.alt || values.title });
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Upload failed.', 'error');
+      const [message, link] = uploadError(err);
+      toast(message, 'error', link);
     } finally {
       setCoverBusy(false);
     }
