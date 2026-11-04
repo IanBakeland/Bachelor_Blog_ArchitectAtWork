@@ -2,7 +2,7 @@ import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core';
 import DragHandle from '@tiptap/extension-drag-handle-react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useRef, useState } from 'react';
-import { IMAGE_ACCEPT, imageProblem, uploadImage } from '../../lib/client/upload';
+import { IMAGE_ACCEPT, IMAGE_HINT, imageProblem, uploadImage } from '../../lib/client/upload';
 import { slugify } from '../../lib/slug';
 import { IconButton } from '../ui/Button';
 import { toast } from '../ui/Toast';
@@ -143,7 +143,12 @@ export default function Editor({ content, onChange, title }: EditorProps) {
           ↷
         </IconButton>
         <span className="editor__sep" />
-        <button type="button" className="menu-btn" onClick={() => fileInput.current?.click()}>
+        <button
+          type="button"
+          className="menu-btn"
+          title={IMAGE_HINT}
+          onClick={() => fileInput.current?.click()}
+        >
           Image
         </button>
         <button type="button" className="menu-btn" onClick={() => mdInput.current?.click()}>

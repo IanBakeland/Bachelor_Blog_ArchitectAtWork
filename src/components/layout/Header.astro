@@ -261,7 +261,9 @@ const person = user && {
   }
   .account-menu {
     position: fixed;
-    inset: calc(var(--header-h) + var(--space-1)) var(--gutter) auto auto;
+    /* Right edge of the floating bar (content width), not of the window. */
+    inset: calc(var(--header-h) + var(--space-1))
+      max(var(--gutter), (100vw - var(--content-max)) / 2 + var(--space-2)) auto auto;
     min-inline-size: 12rem;
   }
   .account-menu a,

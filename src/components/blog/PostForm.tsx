@@ -2,7 +2,7 @@ import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core';
 import { actions, isInputError } from 'astro:actions';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { CATEGORIES, type Category } from '../../config/categories';
-import { IMAGE_ACCEPT, uploadImage } from '../../lib/client/upload';
+import { IMAGE_ACCEPT, IMAGE_HINT, uploadImage } from '../../lib/client/upload';
 import { formatTime, today } from '../../lib/time/dates';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { Button } from '../ui/Button';
@@ -443,6 +443,7 @@ export default function PostForm({
                 </Button>
               )}
             </div>
+            <p className="meta">{IMAGE_HINT}</p>
             {values.coverImage && (
               <Field label="Cover alt text">
                 <Input

@@ -75,7 +75,7 @@ export function slashItems(onImage: () => void): SlashItem[] {
     },
     {
       title: 'Image',
-      hint: 'Upload a picture',
+      hint: 'Upload a picture (max 10 MB)',
       keywords: 'photo picture figure img',
       run: (e, r) => (block(e, r).run(), onImage()),
     },

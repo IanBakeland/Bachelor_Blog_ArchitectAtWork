@@ -61,3 +61,4 @@
 - Planning (2026-11-04): scripts/clear-overdue-dates.ts removes the due date from overdue tasks (dry run by default, --apply writes, bumps updatedAt so the Notion re-run keeps them cleared). Emulator: 18 of 19 cleared, 0 'Overdue' on /planning. Production run by Ian.
 - Post page (2026-11-04): '← All posts' pill top left; coming from /blog it goes back in history (filters, search, scroll kept), otherwise links to /blog.
 - Time (2026-11-04): chart is now 'Hours per day' (stacked per member, one bar per day in the period incl. empty days, at most the last 62 days; Mondays labelled when many days). Table view lists only days with time. Removed unused weeklyByUser. e2e asserts day totals.
+- UI (2026-11-04): image limit (10 MB, already enforced in browser + /api/upload) is now shown next to the cover upload, on the editor's Image button and in the / menu; the error states the file size. Account menu aligns with the floating bar's right edge (was the window edge).
