@@ -84,6 +84,21 @@ export const tasks = {
     },
   }),
 
+  /** Link a task to a post, or unlink it (postId null). Used by the post editor's Tasks panel. */
+  link: defineAction({
+    input: z.object({ id: docIdSchema, postId: docIdSchema.nullable() }),
+    handler: async ({ id, postId }, context) => {
+      requireEditor(context);
+      const task = await getTask(id);
+      if (!task)
+        throw new ActionError({ code: 'NOT_FOUND', message: 'This task no longer exists.' });
+      if (postId && !(await getPost(postId)))
+        throw new ActionError({ code: 'BAD_REQUEST', message: 'The post no longer exists.' });
+      await updateTask(id, { relatedPostId: postId ?? undefined });
+      return toTaskDTO({ ...task, relatedPostId: postId ?? undefined });
+    },
+  }),
+
   /** Drag and drop: only status and position change. */
   move: defineAction({
     input: z.object({ id: docIdSchema, status: taskStatusSchema, order: z.number().finite() }),

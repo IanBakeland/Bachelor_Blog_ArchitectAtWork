@@ -10,5 +10,5 @@ const props = await postFormProps(user.uid);
 
 <AppLayout title="New post">
   <h1 class="visually-hidden">New post</h1>
-  <PostForm client:only="react" {...props} />
+  <PostForm client:only="react" {...props} me={user.uid} />
 </AppLayout>

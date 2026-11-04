@@ -110,3 +110,29 @@
     position: static;
   }
 }
+.post-links__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+.post-links__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.post-links__list li > :nth-child(2) {
+  flex: 1;
+  min-inline-size: 0;
+}
+.post-links__new {
+  display: flex;
+  gap: var(--space-2);
+}
+.post-links__new .input {
+  min-block-size: 1.875rem;
+  padding-block: var(--space-1);
+  font-size: var(--step--1);
+}

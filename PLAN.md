@@ -141,7 +141,7 @@
   - Do: `/planning?view=board|list|calendar`. **Board:** 3 columns with counts, task cards (title, category colour, tags, assignee avatars, due date with overdue styling, time logged / estimate), `@dnd-kit` drag between and within columns with optimistic update + rollback + toast on failure, keyboard drag support, and inline "+ Add task" per column. **List:** a sortable table (task, status, assignees, tags, due date) with an inline status change. **Calendar/timeline:** a month grid by due date plus an "upcoming 14 days" list (keep it simple). Shared filters: category, tag, assignee (including "My tasks"), status, and search, all synced to the URL.
   - Done when: e2e drags a task from Not started → In progress → Done and the status persists after reload. Filters work in all views.
 
-- [ ] **5.6 Connect posts ↔ tasks ↔ time**
+- [x] **5.6 Connect posts ↔ tasks ↔ time**
   - Do: the post editor's Tasks panel (link existing tasks, create new ones linked to the post), a related-post link on task cards, and time entries linked to both. The post detail shows linked tasks and time, and the task dialog shows linked time entries. Deleting a post or task asks whether to unlink or keep the linked entries; **never delete time entries silently**.
   - Done when: the cross-links work in both directions and the integrity behaviour is tested.
 

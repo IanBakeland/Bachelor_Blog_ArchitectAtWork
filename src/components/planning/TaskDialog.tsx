@@ -14,7 +14,8 @@ import { DateInput, Field, Input, Textarea } from '../ui/Field';
 import { Icon } from '../ui/Icon';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { toast } from '../ui/Toast';
-import type { Person, PostOption, TagOption } from './types';
+import type { Person, PostOption, TagOption, TaskEntry } from './types';
+import { formatDay } from '../../lib/time/dates';
 
 interface Props {
   open: boolean;
@@ -26,6 +27,7 @@ interface Props {
   tags: TagOption[];
   posts: PostOption[];
   minutesLogged: number;
+  entries: TaskEntry[];
   onClose: () => void;
   onSaved: (task: TaskDTO, created: boolean) => void;
   onDeleted: (id: string) => void;
@@ -67,6 +69,7 @@ export function TaskDialog({
   tags,
   posts,
   minutesLogged,
+  entries,
   onClose,
   onSaved,
   onDeleted,
@@ -298,6 +301,23 @@ export function TaskDialog({
               </div>
             )}
           </div>
+          {task && entries.length > 0 && (
+            <div className="field">
+              <span className="field__label">Time entries on this task</span>
+              <ul className="task-dialog__entries">
+                {[...entries]
+                  .sort((a, b) => b.date.localeCompare(a.date))
+                  .map((e) => (
+                    <li key={e.id}>
+                      <span className="meta">{formatDay(e.date)}</span>
+                      <span>{people.find((p) => p.id === e.userId)?.name ?? '—'}</span>
+                      <span className="meta">{formatDuration(e.durationMinutes)}</span>
+                      <span className="task-dialog__entry-desc">{e.description}</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
           <button type="submit" hidden />
         </form>
       </Dialog>

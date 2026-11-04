@@ -22,7 +22,7 @@ export default function PostActions({ id, title }: { id: string; title: string }
       <ConfirmDialog
         open={confirm}
         title="Delete this post?"
-        message={`“${title}” will be removed for everyone. This can't be undone.`}
+        message={`“${title}” will be removed for everyone. This can't be undone. Time logged on it and linked tasks are kept and unlinked, never deleted.`}
         confirmLabel="Delete"
         danger
         onCancel={() => setConfirm(false)}

@@ -22,8 +22,21 @@ const [tasks, users, tags, entries, postsSnap] = await Promise.all([
   db.collection('posts').select('title', 'slug', 'status').get(),
 ]);
 const minutesByTask: Record<string, number> = {};
-for (const e of entries)
-  if (e.taskId) minutesByTask[e.taskId] = (minutesByTask[e.taskId] ?? 0) + e.durationMinutes;
+const entriesByTask: Record<
+  string,
+  { id: string; userId: string; date: string; durationMinutes: number; description: string }[]
+> = {};
+for (const e of entries) {
+  if (!e.taskId) continue;
+  minutesByTask[e.taskId] = (minutesByTask[e.taskId] ?? 0) + e.durationMinutes;
+  (entriesByTask[e.taskId] ??= []).push({
+    id: e.id,
+    userId: e.userId,
+    date: e.date,
+    durationMinutes: e.durationMinutes,
+    description: e.description,
+  });
+}
 // Visitors never see draft titles.
 const posts = postsSnap.docs
   .filter((d) => user || d.get('status') === 'published')
@@ -53,6 +66,7 @@ const initial = planningFromParams(
     tags={tags.map((t) => ({ id: t.id, name: t.name, color: t.color }))}
     posts={posts}
     minutesByTask={minutesByTask}
+    entriesByTask={entriesByTask}
     me={user?.uid ?? null}
     today={today()}
     initial={initial}

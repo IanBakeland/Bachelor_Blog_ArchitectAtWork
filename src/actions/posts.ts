@@ -1,4 +1,6 @@
 import { ActionError, defineAction } from 'astro:actions';
+import { FieldValue } from 'firebase-admin/firestore';
+import { db } from '../lib/server/firebase-admin';
 import { z } from 'astro/zod';
 import { toMarkdown } from '../lib/content/markdown';
 import { toSearchText } from '../lib/content/search-text';
@@ -69,12 +71,24 @@ export const posts = {
     },
   }),
 
+  /** Deletes the post. Logged time and tasks are never deleted: they are kept and unlinked. */
   delete: defineAction({
     input: z.object({ id: docIdSchema }),
     handler: async ({ id }, context) => {
       requireEditor(context);
+      const [entries, tasks] = await Promise.all([
+        db.collection('timeEntries').where('postId', '==', id).get(),
+        db.collection('tasks').where('relatedPostId', '==', id).get(),
+      ]);
+      const batch = db.batch();
+      const touched = { updatedAt: FieldValue.serverTimestamp() };
+      entries.docs.forEach((d) => batch.update(d.ref, { postId: FieldValue.delete(), ...touched }));
+      tasks.docs.forEach((d) =>
+        batch.update(d.ref, { relatedPostId: FieldValue.delete(), ...touched }),
+      );
+      await batch.commit();
       await deletePost(id);
-      return { id };
+      return { id, unlinkedEntries: entries.size, unlinkedTasks: tasks.size };
     },
   }),
 };

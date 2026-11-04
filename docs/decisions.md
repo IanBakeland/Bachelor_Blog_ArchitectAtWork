@@ -180,3 +180,10 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Board:** `@dnd-kit/core` + `sortable` 6.x/10.x. Pointer drag (6px activation, so the title stays clickable) and keyboard drag (Space pick up, arrows, Space/Enter drop, Esc cancel); screen-reader announcements use task titles and column names. Optimistic update, rollback + toast if the server refuses. Inline "+ Add task" per column (assigned to me). Visitors get the same board without DndContext, buttons or drag attributes. `DndContext id` fixed to avoid an SSR hydration mismatch.
 - **List:** sortable table with inline status select (editors). **Calendar:** month grid by due date + "Next 14 days"; undated tasks are counted, not hidden silently.
 - Bugs found by tests and fixed: Escape in a combobox inside a dialog closed the whole dialog; opening the delete confirmation cleared the task so delete did nothing; editors who aren't "active" couldn't assign themselves.
+
+## 2026-11-04 — Posts ↔ tasks ↔ time (PLAN 5.6)
+
+- **Integrity rule: time entries are never deleted as a side effect.** Deleting a post unlinks its time entries (`postId`) and tasks (`relatedPostId`); deleting a task unlinks its entries (`taskId`). Both in one batch before the delete; the confirmation says so and the toast reports the counts. Rationale: logged hours are mandatory thesis evidence; a dangling reference is worse than an unlinked entry, so "keep" always means "keep and unlink".
+- Post editor side panels (`PostLinks`): **Time** (entries on this post, edit, "Log time on this post" pre-linked via `app:log-time`) and **Tasks** (link existing with `tasks.link`, unlink, create a new task already linked and assigned to me). Only for saved posts.
+- The task dialog lists its time entries and updates live when time is logged from it; task cards link to their related post; the post page shows linked tasks and time (4.4).
+- Fixed: the "new task" input was a nested `<form>` inside the post form, so "Add" submitted the post form. Now a plain input (Enter) + button.

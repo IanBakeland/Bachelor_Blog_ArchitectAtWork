@@ -21,7 +21,7 @@ import { Board } from './Board';
 import { TaskCalendar } from './TaskCalendar';
 import { TaskDialog } from './TaskDialog';
 import { TaskList } from './TaskList';
-import type { Person, PostOption, TagOption } from './types';
+import type { Person, PostOption, TagOption, TaskEntry } from './types';
 import './planning.css';
 
 interface Props {
@@ -30,6 +30,7 @@ interface Props {
   tags: TagOption[];
   posts: PostOption[];
   minutesByTask: Record<string, number>;
+  entriesByTask: Record<string, TaskEntry[]>;
   me: string | null;
   today: string;
   initial: { view: PlanningView; filters: TaskFilters };
@@ -41,6 +42,7 @@ export default function PlanningApp({
   tags: initialTags,
   posts,
   minutesByTask: initialMinutes,
+  entriesByTask: initialEntries,
   me,
   today,
   initial,
@@ -49,6 +51,7 @@ export default function PlanningApp({
   const [tasks, setTasks] = useState(initialTasks);
   const [tags, setTags] = useState(initialTags);
   const [minutes, setMinutes] = useState(new Map(Object.entries(initialMinutes)));
+  const [taskEntries, setTaskEntries] = useState(initialEntries);
   const [view, setView] = useState<PlanningView>(initial.view);
   const [filters, setFilters] = useState<TaskFilters>(initial.filters);
   const [dialog, setDialog] = useState<{ task: TaskDTO | null; status: TaskStatus } | null>(null);
@@ -59,17 +62,14 @@ export default function PlanningApp({
     window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
   }, [view, filters]);
 
-  // Time logged on a task from the dialog updates its "actual" without reload.
+  // Time logged on a task (from the dialog) updates its total and entry list without reload.
   useEffect(
     () =>
       on('app:time-saved', ({ entry, created }) => {
-        if (created && entry.taskId)
-          setMinutes((m) =>
-            new Map(m).set(
-              entry.taskId as string,
-              (m.get(entry.taskId as string) ?? 0) + entry.durationMinutes,
-            ),
-          );
+        if (!created || !entry.taskId) return;
+        const taskId = entry.taskId;
+        setMinutes((m) => new Map(m).set(taskId, (m.get(taskId) ?? 0) + entry.durationMinutes));
+        setTaskEntries((all) => ({ ...all, [taskId]: [entry, ...(all[taskId] ?? [])] }));
       }),
     [],
   );
@@ -298,6 +298,7 @@ export default function PlanningApp({
           tags={tags}
           posts={posts}
           minutesLogged={dialog?.task ? (minutes.get(dialog.task.id) ?? 0) : 0}
+          entries={dialog?.task ? (taskEntries[dialog.task.id] ?? []) : []}
           onClose={() => setDialog(null)}
           onSaved={saved}
           onDeleted={(id) => {

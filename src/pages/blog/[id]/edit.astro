@@ -14,5 +14,5 @@ const props = await postFormProps(post.authorId, post);
 
 <AppLayout title={`Edit: ${post.title}`}>
   <h1 class="visually-hidden">Edit post</h1>
-  <PostForm client:only="react" {...props} />
+  <PostForm client:only="react" {...props} me={user.uid} />
 </AppLayout>

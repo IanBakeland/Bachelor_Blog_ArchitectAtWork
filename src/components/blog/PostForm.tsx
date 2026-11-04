@@ -12,6 +12,8 @@ import { Checkbox, DateInput, Field, Input, Textarea } from '../ui/Field';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { Skeleton } from '../ui/Skeleton';
 import { toast } from '../ui/Toast';
+import type { TimeEntryDTO } from '../../lib/client/events';
+import { PostLinks, type LinkTask } from './PostLinks';
 import './post-form.css';
 
 const Editor = lazy(() => import('../editor/Editor'));
@@ -34,6 +36,10 @@ interface PostFormProps {
   author: AvatarPerson;
   people: (AvatarPerson & { id: string })[];
   tags: ComboOption[];
+  me: string;
+  names: Record<string, string>;
+  linkTasks: LinkTask[];
+  entries: TimeEntryDTO[];
 }
 
 const EMPTY_DOC: JSONContent = { type: 'doc', content: [{ type: 'paragraph' }] };
@@ -55,7 +61,16 @@ interface Backup {
   content: JSONContent;
 }
 
-export default function PostForm({ post, author, people, tags: initialTags }: PostFormProps) {
+export default function PostForm({
+  post,
+  author,
+  people,
+  tags: initialTags,
+  me,
+  names,
+  linkTasks,
+  entries,
+}: PostFormProps) {
   const [postId, setPostId] = useState(post?.id);
   const [slug, setSlug] = useState(post?.slug);
   const [values, setValues] = useState<PostFormValues>(post ? { ...EMPTY, ...post } : EMPTY);
@@ -458,6 +473,8 @@ export default function PostForm({ post, author, people, tags: initialTags }: Po
             )}
           </section>
 
+          <PostLinks postId={postId} me={me} names={names} entries={entries} tasks={linkTasks} />
+
           {postId && (
             <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)}>
               Delete post
@@ -469,16 +486,21 @@ export default function PostForm({ post, author, people, tags: initialTags }: Po
       <ConfirmDialog
         open={confirmDelete}
         title="Delete this post?"
-        message={`“${values.title || 'Untitled'}” will be removed for everyone. This can't be undone.`}
+        message={`“${values.title || 'Untitled'}” will be removed for everyone. This can't be undone. Time logged on it and linked tasks are kept and unlinked, never deleted.`}
         confirmLabel="Delete"
         danger
         onCancel={() => setConfirmDelete(false)}
         onConfirm={async () => {
           if (!postId) return;
-          const { error } = await actions.posts.delete({ id: postId });
+          const { data, error } = await actions.posts.delete({ id: postId });
           if (error) {
             toast(error.message, 'error');
             return;
+          }
+          if (data.unlinkedEntries || data.unlinkedTasks) {
+            toast(
+              `Post deleted · ${data.unlinkedEntries} time entries and ${data.unlinkedTasks} tasks kept (unlinked)`,
+            );
           }
           setDirty(false);
           try {
