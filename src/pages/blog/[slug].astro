@@ -230,6 +230,7 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
   .read-progress {
     display: none;
   }
+  /* Desktop only (≥ 768px): on phones it read as a stray red line at the top. */
   @supports (animation-timeline: scroll()) {
     .read-progress {
       display: block;
@@ -241,6 +242,11 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
       transform-origin: 0 50%;
       animation: read-progress linear both;
       animation-timeline: scroll(root);
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .read-progress {
+      display: none;
     }
   }
   @keyframes read-progress {

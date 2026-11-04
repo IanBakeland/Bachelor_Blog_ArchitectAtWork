@@ -67,3 +67,4 @@
 - Editor (2026-11-04): fixed the first '/' in an empty new post not opening the menu. Cause: the first edit re-rendered the form; DragHandle got a new inline computePositionConfig object, re-registered its plugin, and ProseMirror recreated all plugin views (closing the suggestion menu). Config is now a module constant. Regression e2e (fails without the fix).
 - Uploads (2026-11-04): limit 50 → 25 MB. Too-large images (post images, cover, profile photo) get an error toast with a 'Compress image ↗' link to iLoveIMG; toasts now support an optional link (shown twice as long). e2e: 26 MB file refused with the link, nothing uploaded.
 - Uploads (2026-11-04): limit back to 10 MB (one constant); compressor link kept.
+- Post page (2026-11-04): reading progress bar hidden below 768px (read as a stray red line on phones).
