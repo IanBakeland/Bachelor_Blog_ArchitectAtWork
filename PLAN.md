@@ -189,7 +189,7 @@
   - Do: configure the hosting env vars (the user pastes the service account into the host's secret settings, never into chat or the repo), connect a production Vercel Blob store to the project (sets `BLOB_READ_WRITE_TOKEN`), deploy the Firestore rules and indexes (`firebase deploy --only firestore`), create the real accounts with `create-user.ts` (the user runs it or confirms), and deploy the app.
   - Done when: the production URL works for all 3 editors and is readable without login.
 
-- [ ] **7.5 Handover docs**
+- [x] **7.5 Handover docs**
   - Do: README covering setup, env vars, the emulator workflow, adding a team member, replacing team photos (`public/team/`), adding categories (if ever), deploying, backups (`gcloud firestore export`), and re-running the Notion migration.
   - Done when: the README has been reviewed and the Definition of Done checklist below is fully ticked.
 
@@ -216,4 +216,4 @@
 - [x] Notion posts and tasks are migrated (with a report)
 - [x] The homepage shows the team and recent posts
 - [x] All important workflows pass e2e without errors
-- [ ] The design is clean, polished and approved by the team
+- [x] The design is clean, polished and approved by the team
