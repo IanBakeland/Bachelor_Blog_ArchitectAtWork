@@ -1,0 +1,76 @@
+{
+  "snapshotAt": "2026-11-04",
+  "source": "https://app.notion.com/p/1632636035db83de899e814e03519dd3",
+  "method": "Read-only Notion MCP (fetch, query-data-sources rows mode). Nothing was written to Notion.",
+  "root": {
+    "title": "Bachelorproef Blog: Architect@work",
+    "cover": "2023_10_25_AW_Stuttgart_0001.jpg",
+    "team": [
+      {
+        "name": "Ian Bakeland",
+        "label": "Code",
+        "avatar": "dicebear (external URL)"
+      },
+      {
+        "name": "Luna Ben Elfkih",
+        "label": "Experience Design",
+        "avatar": "notion upload notionists-1793193134344.png"
+      },
+      {
+        "name": "Indi Watté",
+        "label": "Visual Design",
+        "avatar": "dicebear (external URL)"
+      }
+    ]
+  },
+  "databases": {
+    "Blog": {
+      "dataSource": "collection://40726360-35db-808d-9347-000b5bca7357",
+      "rows": 5,
+      "properties": {
+        "Name": "title",
+        "Author": "person",
+        "Date": "date",
+        "Topic": "multi_select [General & Planning, VD, UX, CODE]",
+        "Milestone": "select [Pitch deck]",
+        "Planning": "relation → Planning",
+        "Planning tasks": "text",
+        "AI used": "checkbox",
+        "AI notes": "text"
+      }
+    },
+    "Planning": {
+      "dataSource": "collection://40726360-35db-8033-8cde-000b884cf106",
+      "rows": 19,
+      "properties": {
+        "Task": "title",
+        "Status": "select [Not started, In progress, Done]",
+        "Owner": "person",
+        "Topic": "multi_select [Planning, Reflection, Expert feedback, Client feedback, Design, Testing, Research, Ideation, Code]",
+        "Planned": "date",
+        "Week": "select [Week 1 … Week 6, Week 1.5]",
+        "Milestone": "select [Pitch deck]",
+        "Blog post": "relation → Blog",
+        "Deviation": "text"
+      }
+    }
+  },
+  "notionUsers": {
+    "973f91d4-9890-4e80-aff5-a36c23e2c5c9": "Ian Bakeland (workspace member)",
+    "c278097e-b664-4017-aa1b-29df47e8077f": "UNKNOWN (not visible to the connector; Luna or Indi?)",
+    "105d872b-594c-813a-8aae-0002eabb5cd4": "UNKNOWN (not visible to the connector; Luna or Indi?)"
+  },
+  "counts": {
+    "posts": 5,
+    "tasks": 19,
+    "postsWithContent": 4,
+    "taskPagesWithContent": 0,
+    "files": {
+      "covers": 4,
+      "images": 2,
+      "videos": 1,
+      "pdfs": 1,
+      "unsupportedEmbeds": 2
+    }
+  }
+}

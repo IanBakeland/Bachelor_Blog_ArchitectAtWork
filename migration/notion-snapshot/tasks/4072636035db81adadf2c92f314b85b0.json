@@ -1,0 +1,27 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db81adadf2c92f314b85b0",
+  "url": "https://app.notion.com/p/4072636035db81adadf2c92f314b85b0",
+  "lastEditedAt": "2026-10-28T13:14:40.102Z",
+  "properties": {
+    "Task": "Email client: send questions (coach in cc)",
+    "Status": "In progress",
+    "Owner": [
+      "105d872b-594c-813a-8aae-0002eabb5cd4"
+    ],
+    "Topic": [
+      "Client feedback"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-10-28",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

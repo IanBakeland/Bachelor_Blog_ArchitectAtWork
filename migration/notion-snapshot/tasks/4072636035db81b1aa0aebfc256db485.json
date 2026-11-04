@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db81b1aa0aebfc256db485",
+  "url": "https://app.notion.com/p/4072636035db81b1aa0aebfc256db485",
+  "lastEditedAt": "2026-10-28T10:43:03.355Z",
+  "properties": {
+    "Task": "Submit zip on Leho before 22:00",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Planning"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-11-01",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

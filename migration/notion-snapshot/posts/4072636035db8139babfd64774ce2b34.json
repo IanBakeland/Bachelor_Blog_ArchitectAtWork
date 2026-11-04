@@ -1,0 +1,32 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Blog",
+  "notionId": "4072636035db8139babfd64774ce2b34",
+  "url": "https://app.notion.com/p/4072636035db8139babfd64774ce2b34",
+  "lastEditedAt": "2026-10-28T11:12:18.436Z",
+  "properties": {
+    "Name": "Kick-off: briefing ARCHITECT@WORK",
+    "Author": [],
+    "Date": "2026-10-28",
+    "Topic": [
+      "General & Planning"
+    ],
+    "Milestone": "Pitch deck",
+    "AI used": true,
+    "AI notes": "Used Claude to analyse the brief and set up the blog structure",
+    "Planning tasks": "Set up blog and planning in Notion",
+    "Planning": []
+  },
+  "cover": {
+    "name": "Screenshot_2026-10-28_at_11.36.54.png",
+    "source": "page-cover"
+  },
+  "files": [
+    {
+      "kind": "pdf",
+      "ref": "notion-file-block://40726360-35db-80d1-84e6-eff55195493f/bd20ec7a-83b5-4a94-87f2-dd4473707ee6?space_id=ec94d0b6-2ad7-42e7-a8ca-296045cdf444&name=architectwork.pdf"
+    }
+  ],
+  "unknownBlocks": [],
+  "content": "<pdf source=\"notion-file-block://40726360-35db-80d1-84e6-eff55195493f/bd20ec7a-83b5-4a94-87f2-dd4473707ee6?space_id=ec94d0b6-2ad7-42e7-a8ca-296045cdf444&name=architectwork.pdf\" />\n\n<p />\n"
+}

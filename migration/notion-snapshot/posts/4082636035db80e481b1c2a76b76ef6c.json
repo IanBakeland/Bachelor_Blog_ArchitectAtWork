@@ -1,0 +1,40 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Blog",
+  "notionId": "4082636035db80e481b1c2a76b76ef6c",
+  "url": "https://app.notion.com/p/4082636035db80e481b1c2a76b76ef6c",
+  "lastEditedAt": "2026-10-30T08:24:13.530Z",
+  "properties": {
+    "Name": "Archibald's morning at ARCHITECT@WORK",
+    "Author": [
+      "c278097e-b664-4017-aa1b-29df47e8077f"
+    ],
+    "Date": "2026-10-28",
+    "Topic": [
+      "UX"
+    ],
+    "Milestone": null,
+    "AI used": false,
+    "AI notes": "",
+    "Planning tasks": "",
+    "Planning": []
+  },
+  "cover": {
+    "name": "Screenshot_2026-10-29_at_22.03.06.png",
+    "source": "page-cover"
+  },
+  "files": [
+    {
+      "kind": "image",
+      "ref": "notion-file-block://40826360-35db-80b3-825d-dca406a884b6/94e335c8-adaf-45eb-9c50-f280293c54f0?space_id=ec94d0b6-2ad7-42e7-a8ca-296045cdf444&name=image.png"
+    }
+  ],
+  "unknownBlocks": [
+    {
+      "id": "40826360-35db-801f-99f2-c2ba01bccf40",
+      "alt": "figma",
+      "url": "https://app.notion.com/p/4082636035db80e481b1c2a76b76ef6c#4082636035db801f99f2c2ba01bccf40"
+    }
+  ],
+  "content": "# Why a user journey\n\nIn our previous post we mapped who is involved in the project. The most important group is the visitors, so the next step was to understand the arrival from their side: what does it actually feel like to arrive at a trade fair as an architect?\n\nTo find out, we created a proto-persona and followed him through a morning at ARCHITECT@WORK Kortrijk. We called him Archibald Stone, because it almost sounds like <i>architect</i>.\n\n# Meet Archibald\n\nArchibald is a proto-persona: he's based on our assumptions and on how trade fairs work in general, not yet on interviews. We'll validate and adjust him with real architects later on. As we now have little time for our concept, we want enough space to be creative and build our concept first.\n\n- <b>38</b>, interior architect at a small studio of four people, based in Ghent\n- <b>Background:</b> 12 years of experience, mostly residential and small retail projects. He visits A@W Kortrijk every year, usually alone, because his colleagues can't leave the studio at the same time.\n- <b>Scenario:</b> On a Thursday morning in April he drives to Kortrijk Xpo for half a day. He's looking for an alternative to terrazzo for a client's kitchen, and also wants to see what's new.\n- <b>Motivations:</b> finding materials for current projects, staying up to date, being surprised\n- <b>Concerns:</b> wasting time, too much to see, standing around alone, sales talk\n- <b>Goal:</b> leave with relevant materials and a few useful contacts\n\n# <b>His journey</b>\n\n<image source=\"notion-file-block://40826360-35db-80b3-825d-dca406a884b6/94e335c8-adaf-45eb-9c50-f280293c54f0?space_id=ec94d0b6-2ad7-42e7-a8ca-296045cdf444&name=image.png\" />\n\n# Highs, lows and where we come in\n\nThe highs are all about <b>materials and people</b>: touching something new, and talking to someone who understands your work. The lows are about <b>logistics and overload</b>: queues, too much choice and an abrupt ending.\n\nTwo moments stand out for our project:\n\n- <b>Right after the lowest point.</b> Archibald enters the transit zone straight after the badge queue, and today nothing happens there. This is where our installation can switch him from logistics to inspiration, in a few seconds and without asking for his time.\n- <b>The way out.</b> Leaving feels abrupt and forgettable. If visitors pass the installation again, it can become a moment of reflection: what did I see, what did others explore?\n\nWe also noticed a hidden pain point: <b>orientation.</b> Archibald doesn't know where to start. If the installation helps visitors discover what's at the fair, it becomes useful, not only spectacular, which matters for a critical professional audience.\n\n<p />\n\n<unknown url=\"https://app.notion.com/p/4082636035db80e481b1c2a76b76ef6c#4082636035db801f99f2c2ba01bccf40\" alt=\"figma\" />\n"
+}

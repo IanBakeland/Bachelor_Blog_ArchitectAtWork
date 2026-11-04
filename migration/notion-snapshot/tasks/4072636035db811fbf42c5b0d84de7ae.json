@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db811fbf42c5b0d84de7ae",
+  "url": "https://app.notion.com/p/4072636035db811fbf42c5b0d84de7ae",
+  "lastEditedAt": "2026-10-28T11:05:34.388Z",
+  "properties": {
+    "Task": "Peer pitch session (in English)",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Testing"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-10-30",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

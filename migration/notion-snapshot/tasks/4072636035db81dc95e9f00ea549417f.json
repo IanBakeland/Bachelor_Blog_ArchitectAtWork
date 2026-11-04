@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db81dc95e9f00ea549417f",
+  "url": "https://app.notion.com/p/4072636035db81dc95e9f00ea549417f",
+  "lastEditedAt": "2026-10-28T10:43:03.337Z",
+  "properties": {
+    "Task": "Desk research: A@W, Kortrijk Xpo, reference installations",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Research"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-10-29",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

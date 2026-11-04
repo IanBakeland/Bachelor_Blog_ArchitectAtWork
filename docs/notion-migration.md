@@ -87,6 +87,75 @@ Sample row: `{ Task: "Email coach: Setting up weekly meetings", Status: In progr
 
 ## Mapping
 
-_To be proposed in step 6.2._
+> Proposal for PLAN 6.2, **waiting for approval**. Snapshot: `migration/notion-snapshot/` (2026-11-04: 5 blog rows, 19 tasks, all task pages blank; matches the inventory).
+
+### Summary
+
+| Type | In Notion | Migrated (proposed) |
+|---|---|---|
+| Posts | 5 rows | 3 published + 1 draft (Kick-off) · 1 skipped (blank "New page") |
+| Tasks | 19 | 19 |
+| Tags | — | 9 new: Pitch deck, Week 1, Research, Planning, Ideation, Reflection, Testing, Client feedback, Expert feedback |
+| Images | 4 covers + 2 inline | 6, downloaded and re-uploaded to Vercel Blob (`covers/`, `posts/`) |
+| Other files | 1 video (.mov), 1 PDF | not uploaded (see open points) |
+| Time entries | none in Notion | 0 (Notion has no time tracking) |
+
+All docs get ID `notion-<pageId>` and `source = { type: 'notion', url, notionId, importedAt }`, so re-running updates instead of duplicating.
+
+### Posts (Blog database → `posts`)
+
+| Notion | Platform field | Rule |
+|---|---|---|
+| Name | `title` | Notion inline HTML removed (`<b>…</b>`) |
+| — | `slug` | `slugify(title)`, unique |
+| — | `excerpt` | First sentence of the first paragraph (≤ 300 chars), taken from the post's own text. Empty if none |
+| page body | `content` | Notion Markdown → Markdown → TipTap JSON via the 4.1 pipeline (`<b>`→bold, `<i>`→italic, headings, lists, `<p />` dropped). Images → `figure` with the Blob URL |
+| page cover | `coverImage` | Uploaded to Blob `covers/`; alt = title |
+| Author | `authorId` | Through the people mapping below |
+| Date | `publishedAt` | Calendar day → Timestamp 12:00 UTC |
+| Topic | `category` + tags | `UX`→ux, `VD`→design, `CODE`→development (exactly one, see open point 3); `General & Planning` → no category |
+| Milestone | tag | `Pitch deck` |
+| AI used / AI notes | `aiUsed` / `aiNotes` | Notes stripped of `<p>` |
+| Planning tasks (text) | task link | Exact title match → that task's `relatedPostId` (Kick-off ↔ "Set up blog and planning in Notion"); text also kept in `notionExtra.planningTasks` |
+| Planning (relation) | — | Empty everywhere; nothing to map |
+| — | `status` | `published` (Notion had no draft concept), except open point 2 |
+| — | `contributorIds` | `[]` (not in Notion) |
+| Original Topic values | `notionExtra.topics` | Kept so nothing is lost |
+
+### Tasks (Planning database → `tasks`)
+
+| Notion | Platform field | Rule |
+|---|---|---|
+| Task | `title` | Markdown escapes removed (`\_` → `_`) |
+| Status | `status` | Not started→`not_started`, In progress→`in_progress`, Done→`done` (1:1) |
+| Owner | `assigneeIds` | Through the people mapping |
+| Topic | `category` or tag | `Design`→design, `Code`→development; all others → tag with the same name |
+| Planned | `dueDate` | Single dates only (no ranges in the data) |
+| Week | tag | `Week 1` |
+| Milestone | tag | `Pitch deck` |
+| page body | `description` | `''` (all 19 pages are blank) |
+| Blog post (relation) | `relatedPostId` | Empty everywhere (plus the Kick-off title match above) |
+| Deviation | — | Empty in all 19 rows → dropped, listed in the report |
+| — | `order` | Planned date, then title, per column |
+| — | `createdBy` | The editor who runs the migration (audit: who registered it) |
+
+### People
+
+| Notion user | Platform user |
+|---|---|
+| `973f91d4…` Ian Bakeland (workspace member) | Ian |
+| `c278097e…` (author of 3 posts, owner of 1 task) | **?** (open point 1) |
+| `105d872b…` (owner of 2 tasks) | **?** (open point 1) |
+
+### Ambiguous or missing data → proposed treatment
+
+1. **Unknown users** `c278097e…` and `105d872b…` are not visible to the connector (page guests). → Team decides who is who; nothing is guessed.
+2. **Kick-off post** has no author and its only content is the client brief PDF. → Import as **draft** (editors only), author Ian (who set up the Notion blog per its AI note), category UX, with a line "The briefing PDF is kept in Notion" + link. The PDF is **not** uploaded: it is a client document and the site is public.
+3. **"Something between concepting and prototyping"** has Topic UX + CODE, but a post has exactly one category. → **Development** (the post is about the hand-tracking prototype); both topics stay in `notionExtra.topics`.
+4. **Video** (`IMG_0537_2.mov`) in that post: the platform stores images only. → A paragraph "Video: see the original Notion page" with a link; manual follow-up (e.g. a GIF/poster image or an unlisted video link).
+5. **Figma embeds** in 2 posts: the connector can't read them ("unknown block"). → A paragraph "Figma embed: see the original Notion page" with the block link; manual follow-up to paste the Figma link.
+6. **Blank "New page"** row (no title, no content). → Skipped, listed in the report.
+7. **Team avatars** on the Notion root (2 DiceBear URLs, 1 upload for Luna). → Not migrated; members upload photos on `/profile`.
+8. **Production run** needs the production Firebase service account and the real accounts (PLAN 7.4). → Run against the emulator now; production run at deploy time, after a second confirmation.
 
 ## Report

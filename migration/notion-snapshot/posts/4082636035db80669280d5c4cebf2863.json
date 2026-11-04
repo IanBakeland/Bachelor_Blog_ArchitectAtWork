@@ -1,0 +1,40 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Blog",
+  "notionId": "4082636035db80669280d5c4cebf2863",
+  "url": "https://app.notion.com/p/4082636035db80669280d5c4cebf2863",
+  "lastEditedAt": "2026-10-29T21:03:57.709Z",
+  "properties": {
+    "Name": "<b>Who is involved? Our stakeholder analysis</b>",
+    "Author": [
+      "c278097e-b664-4017-aa1b-29df47e8077f"
+    ],
+    "Date": "2026-10-28",
+    "Topic": [
+      "UX"
+    ],
+    "Milestone": null,
+    "AI used": false,
+    "AI notes": "",
+    "Planning tasks": "",
+    "Planning": []
+  },
+  "cover": {
+    "name": "Screenshot_2026-10-29_at_22.03.39.png",
+    "source": "page-cover"
+  },
+  "files": [
+    {
+      "kind": "image",
+      "ref": "notion-file-block://40826360-35db-80d9-84d0-f2d101c81789/3c200d3e-debb-48a6-b166-23e58b9b6704?space_id=ec94d0b6-2ad7-42e7-a8ca-296045cdf444&name=image.png"
+    }
+  ],
+  "unknownBlocks": [
+    {
+      "id": "40826360-35db-800a-9f2c-ebb8880e60d9",
+      "alt": "figma",
+      "url": "https://app.notion.com/p/4082636035db80669280d5c4cebf2863#4082636035db800a9f2cebb8880e60d9"
+    }
+  ],
+  "content": "# Where we started\n\nBefore designing anything for the arrival zone of ARCHITECT@WORK Kortrijk, we wanted to know who has a say in this project, and whose needs we're balancing.\n\nOur research question guides everything we do: <i>How can the arrival zone of ARCHITECT@WORK Kortrijk change from a passive passage into an experience that expresses the event's curated identity and connects visitors from their first steps inside?</i>\n\nThe brief is open. The client told us the solution doesn't have to be a wall if we come up with something better. That freedom is great, but it means we need to understand everyone involved before we start sketching. So we began with a stakeholder analysis.\n\n## Stakeholder analysis\n\nWe mapped everyone involved in three rings: partners in the centre, primary stakeholders around them, and secondary stakeholders on the outside. The closer to the centre, the more directly someone shapes or experiences the installation.\n\n<image source=\"notion-file-block://40826360-35db-80d9-84d0-f2d101c81789/3c200d3e-debb-48a6-b166-23e58b9b6704?space_id=ec94d0b6-2ad7-42e7-a8ca-296045cdf444&name=image.png\" />\n\n### The tensions\n\nThe map became most useful when we looked at where stakeholders want different things:\n\n1. <b>Visibility vs not promotional.</b> Exhibitors want to be seen, but A@W explicitly doesn't want advertising. How do we show partner materials without making an ad wall?\n2. <b>Speed vs depth.</b> Visitors want to get to the halls; the brief asks for deeper engagement. The installation has to work in passing <i>and</i> reward those who stop.\n3. <b>Spectacle vs a critical audience.</b> Large generative visuals are impressive, but architects see through decoration quickly. The content has to be meaningful.\n4. <b>Ambition vs reality.</b> Extending the experience beyond the two walls needs early buy-in from the venue and the client, and a realistic budget.\n\n## What's next\n\nThe stakeholder map showed us that the visitors are the group we know least about, while they matter most. So in our next post we zoom in on them: we follow Archibald, a proto-persona, through a morning at the fair, to find the highs and lows of arriving at ARCHITECT@WORK.\n\nWe also wrote down the questions only the client can answer, like the exact wall dimensions, which data they have about the materials, and the venue's rules for rigging and circulation. We're sending those to A@W this week.\n\n<p />\n\n<unknown url=\"https://app.notion.com/p/4082636035db80669280d5c4cebf2863#4082636035db800a9f2cebb8880e60d9\" alt=\"figma\" />\n"
+}

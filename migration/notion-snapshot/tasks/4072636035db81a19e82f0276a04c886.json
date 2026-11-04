@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db81a19e82f0276a04c886",
+  "url": "https://app.notion.com/p/4072636035db81a19e82f0276a04c886",
+  "lastEditedAt": "2026-10-28T11:05:48.114Z",
+  "properties": {
+    "Task": "Record and edit pitch video (max 2 min)",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Design"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-11-01",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

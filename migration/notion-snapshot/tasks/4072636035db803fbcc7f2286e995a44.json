@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db803fbcc7f2286e995a44",
+  "url": "https://app.notion.com/p/4072636035db803fbcc7f2286e995a44",
+  "lastEditedAt": "2026-10-28T13:19:13.968Z",
+  "properties": {
+    "Task": "Storyboard",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Ideation"
+    ],
+    "Milestone": null,
+    "Planned": {
+      "start": "2026-10-31",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

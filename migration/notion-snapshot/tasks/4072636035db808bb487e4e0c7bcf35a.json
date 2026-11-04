@@ -1,0 +1,27 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db808bb487e4e0c7bcf35a",
+  "url": "https://app.notion.com/p/4072636035db808bb487e4e0c7bcf35a",
+  "lastEditedAt": "2026-10-28T12:41:23.298Z",
+  "properties": {
+    "Task": "Email coach: Setting up weekly meetings",
+    "Status": "In progress",
+    "Owner": [
+      "973f91d4-9890-4e80-aff5-a36c23e2c5c9"
+    ],
+    "Topic": [
+      "Expert feedback"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-10-28",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

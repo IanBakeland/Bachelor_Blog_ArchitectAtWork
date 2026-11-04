@@ -1,0 +1,29 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db808b9f33faf74b1163cc",
+  "url": "https://app.notion.com/p/4072636035db808b9f33faf74b1163cc",
+  "lastEditedAt": "2026-10-28T13:08:47.986Z",
+  "properties": {
+    "Task": "Research",
+    "Status": "In progress",
+    "Owner": [
+      "c278097e-b664-4017-aa1b-29df47e8077f",
+      "973f91d4-9890-4e80-aff5-a36c23e2c5c9",
+      "105d872b-594c-813a-8aae-0002eabb5cd4"
+    ],
+    "Topic": [
+      "Research"
+    ],
+    "Milestone": null,
+    "Planned": {
+      "start": "2026-10-28",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

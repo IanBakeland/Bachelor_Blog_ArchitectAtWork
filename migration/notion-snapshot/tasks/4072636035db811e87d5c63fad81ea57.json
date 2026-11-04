@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db811e87d5c63fad81ea57",
+  "url": "https://app.notion.com/p/4072636035db811e87d5c63fad81ea57",
+  "lastEditedAt": "2026-10-28T10:43:03.346Z",
+  "properties": {
+    "Task": "Process peer feedback into deck",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Reflection"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-10-31",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

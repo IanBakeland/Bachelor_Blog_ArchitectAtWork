@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db8134b565e2c28a783d28",
+  "url": "https://app.notion.com/p/4072636035db8134b565e2c28a783d28",
+  "lastEditedAt": "2026-10-28T10:55:28.850Z",
+  "properties": {
+    "Task": "Talk to architects / interior architects for quick interviews",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Research"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-10-28",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

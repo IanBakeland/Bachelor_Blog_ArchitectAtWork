@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db812d8369ceee4fb01a95",
+  "url": "https://app.notion.com/p/4072636035db812d8369ceee4fb01a95",
+  "lastEditedAt": "2026-10-28T10:43:03.349Z",
+  "properties": {
+    "Task": "Export concept.pdf and zip (BAP\\_TeamNR\\_ArchitectAtWork\\_Pitchdeck.zip)",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Planning"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-11-01",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

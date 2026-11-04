@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db8198a7b7e9af0d6b80a8",
+  "url": "https://app.notion.com/p/4072636035db8198a7b7e9af0d6b80a8",
+  "lastEditedAt": "2026-10-28T10:43:03.323Z",
+  "properties": {
+    "Task": "Set up blog and planning in Notion",
+    "Status": "In progress",
+    "Owner": [],
+    "Topic": [
+      "Planning"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-10-28",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

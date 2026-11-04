@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db81b3b15ecea74990661d",
+  "url": "https://app.notion.com/p/4072636035db81b3b15ecea74990661d",
+  "lastEditedAt": "2026-10-28T10:43:03.356Z",
+  "properties": {
+    "Task": "Send slides, video and score form to client (coach in cc)",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Client feedback"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-11-01",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

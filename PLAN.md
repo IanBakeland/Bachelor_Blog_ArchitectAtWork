@@ -149,7 +149,7 @@
 
 ## Phase 6 — Notion migration
 
-- [ ] **6.1 Snapshot**
+- [x] **6.1 Snapshot**
   - Do: using the read-only Notion MCP tools, save the raw data of every relevant page and database row (properties + content as Notion Markdown + file references) to `migration/notion-snapshot/` as JSON. Commit the snapshot only if it contains no sensitive data; otherwise gitignore it and tell the user.
   - Done when: the snapshot item count matches the inventory from 1.2.
 

@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db81a0add9f57ed7a425c7",
+  "url": "https://app.notion.com/p/4072636035db81a0add9f57ed7a425c7",
+  "lastEditedAt": "2026-10-28T12:54:39.068Z",
+  "properties": {
+    "Task": "Go through all research",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Ideation"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-10-29",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

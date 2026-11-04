@@ -1,0 +1,25 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Planning",
+  "notionId": "4072636035db81088cdfc003420fa731",
+  "url": "https://app.notion.com/p/4072636035db81088cdfc003420fa731",
+  "lastEditedAt": "2026-10-28T11:05:48.114Z",
+  "properties": {
+    "Task": "Concept ideation and choose lead direction",
+    "Status": "Not started",
+    "Owner": [],
+    "Topic": [
+      "Design"
+    ],
+    "Milestone": "Pitch deck",
+    "Planned": {
+      "start": "2026-10-29",
+      "end": null
+    },
+    "Week": "Week 1",
+    "Deviation": "",
+    "Blog post": []
+  },
+  "content": "",
+  "note": "Page body is blank (checked 2026-11-04)."
+}

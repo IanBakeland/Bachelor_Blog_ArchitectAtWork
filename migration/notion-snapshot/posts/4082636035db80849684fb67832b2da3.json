@@ -1,0 +1,35 @@
+{
+  "snapshotAt": "2026-11-04",
+  "database": "Blog",
+  "notionId": "4082636035db80849684fb67832b2da3",
+  "url": "https://app.notion.com/p/4082636035db80849684fb67832b2da3",
+  "lastEditedAt": "2026-10-29T20:50:00.061Z",
+  "properties": {
+    "Name": "Something between concepting and prototyping",
+    "Author": [
+      "c278097e-b664-4017-aa1b-29df47e8077f"
+    ],
+    "Date": "2026-10-28",
+    "Topic": [
+      "UX",
+      "CODE"
+    ],
+    "Milestone": "Pitch deck",
+    "AI used": true,
+    "AI notes": "<p>\nI had an idea in my head which i wanted to translate quickly. Claude helped me to create an interactive prototype. \n</p>",
+    "Planning tasks": "",
+    "Planning": []
+  },
+  "cover": {
+    "name": "Screenshot_2026-10-29_at_21.45.29.png",
+    "source": "page-cover"
+  },
+  "files": [
+    {
+      "kind": "video",
+      "ref": "notion-file-block://40826360-35db-80ac-b46a-e39e543b47c0/e73d95a5-c026-4e52-ae2e-133aad02917e?space_id=ec94d0b6-2ad7-42e7-a8ca-296045cdf444&name=IMG_0537_2.mov"
+    }
+  ],
+  "unknownBlocks": [],
+  "content": "I had an idea in my head that I wanted to translate quickly, so I built the base of an interactive prototype with the help of Claude. After 2-3 prompts i already had something that looked crazy good like what i had in my mind. Then I tried it out myself and it was actually quiet fun.\n\n<video source=\"notion-file-block://40826360-35db-80ac-b46a-e39e543b47c0/e73d95a5-c026-4e52-ae2e-133aad02917e?space_id=ec94d0b6-2ad7-42e7-a8ca-296045cdf444&name=IMG_0537_2.mov\" />\n\n# How it works\n\nThe first version tracked whole bodies. The webcam image was compared to an empty background, every person became a blob, and a small swarm of particles detached from the web and followed each blob around. It proved that one person can \"carry\" a piece of the web, and that a crowd simply becomes many swarms. This because in the briefing was mentioned that it should work for individuals as well as bigger groups.\n\nThe second version, the one in the video, switched to hand tracking:\n\n- <b>A pinch in the air</b> pulls the particles together and opens a material card: category, name, a short description and the partner behind it.\n- <b>A second hand opens a second card</b>, next to the first. That's the multi-user idea working, even at laptop scale.\n- <b>When the hands leave</b>, the cloud settles back into one slow, drifting mass. A connected web of all the innovative materials.\n\n## What I learned\n\n<b>The pinch works.</b> It feels physical, almost like picking up a sample, which is exactly what architects do at a materials fair. That convinced me the interaction can carry the concept instead of decorating it like they said in the briefing.\n\n<b>But nobody will know to pinch.</b> I knew the gesture because I built it. A first-time visitor won't, and the client explicitly doesn't want interactions that need instructions. The installation has to invite the gesture itself, for example with particles that drift towards an open hand.\n\n<b>The look doesn't match the fair yet.</b> ARCHITECT@WORK's identity is black-box minimalism, and my prototype is light. The next version has to work on black.\n\n<b>Hand tracking has a sweet spot.</b> It works at roughly arm's length to a few metres, which is perfect for someone standing at a wall, but not for tracking people walking through a hall. That turned out to be important for the concept. But this is something we will have to test.\n\n## How it changed our concept\n\nThe prototype, together with rereading the client's brief, split our idea into two clear roles:\n\n- <b>The transition hall becomes a calm, ambient portal.</b> Fairs are exhausting: noise, lights, thousands of people. The hall does the opposite. The web reacts as you walk through, and a small hand gesture lets one material surface briefly, then dissolve. A first taste, one material at a time.\n- <b>The two divider walls become interactive panels.</b> This is the core of the brief. Here your swarm comes back together and the visitor can dive deeper: texture, story, origin, the partner behind it… This is where the detailed data belongs.\n- Creating a tranquil ambience. A painpoint at fairs is that the can quickly feel overwhelming. Therefor there can be some lowlights in the user journey. That's why we want to turn this experience into an ambient transition moment into the fair and back to home. This is why i've added the ambient music which also reacts on the movement.\n\nIt also fits what the client asked for: \"short interactions as well as deeper engagement\". The hall is the short one, the panels are the deep one.\n"
+}
