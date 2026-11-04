@@ -10,17 +10,30 @@ import { E2E_EDITOR_EMAIL } from './global-setup';
 
 const app = () => initAdmin({ projectId: 'architect-at-work', useEmulators: true });
 const db = () => getFirestore(app());
-const ID = 'e2e-full-post';
-const SLUG = 'e2e-full-feature-post';
+// One fixture per project (desktop / mobile run in parallel and must not share documents).
+let ID = '';
+let SLUG = '';
+let TAG = '';
+const docs = () => [
+  `posts/${ID}`,
+  `timeEntries/${ID}-1`,
+  `timeEntries/${ID}-2`,
+  `tasks/${ID}-task`,
+  `tags/${TAG}`,
+];
 
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
+  const project = test.info().project.name;
+  ID = `e2e-full-post-${project}`;
+  SLUG = `e2e-full-feature-post-${project}`;
+  TAG = `e2e-pitch-${project}`;
   const uid = (await getAuth(app()).getUserByEmail(E2E_EDITOR_EMAIL)).uid;
   const now = FieldValue.serverTimestamp();
   await db()
-    .doc(`tags/e2e-pitch`)
-    .set({ name: 'E2E Pitch', slug: 'e2e-pitch', color: 'sand', createdBy: uid, createdAt: now });
+    .doc(`tags/${TAG}`)
+    .set({ name: 'E2E Pitch', slug: TAG, color: 'sand', createdBy: uid, createdAt: now });
   await db()
     .doc(`posts/${ID}`)
     .set({
@@ -31,7 +44,7 @@ test.beforeAll(async () => {
       contentMarkdown: toMarkdown(fullPost),
       searchText: toSearchText(fullPost, 'Full feature post (e2e)'),
       category: 'design',
-      tagIds: ['e2e-pitch'],
+      tagIds: [TAG],
       authorId: uid,
       contributorIds: [],
       status: 'published',
@@ -42,7 +55,7 @@ test.beforeAll(async () => {
       updatedAt: now,
       updatedBy: uid,
     });
-  await db().doc('timeEntries/e2e-full-1').set({
+  await db().doc(`timeEntries/${ID}-1`).set({
     userId: uid,
     date: '2026-10-28',
     durationMinutes: 90,
@@ -52,7 +65,7 @@ test.beforeAll(async () => {
     createdAt: now,
     updatedAt: now,
   });
-  await db().doc('timeEntries/e2e-full-2').set({
+  await db().doc(`timeEntries/${ID}-2`).set({
     userId: uid,
     date: '2026-10-29',
     durationMinutes: 45,
@@ -63,7 +76,7 @@ test.beforeAll(async () => {
     updatedAt: now,
   });
   await db()
-    .doc('tasks/e2e-full-task')
+    .doc(`tasks/${ID}-task`)
     .set({
       title: 'Send questions to client',
       description: '',
@@ -79,13 +92,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  for (const path of [
-    `posts/${ID}`,
-    'timeEntries/e2e-full-1',
-    'timeEntries/e2e-full-2',
-    'tasks/e2e-full-task',
-    'tags/e2e-pitch',
-  ]) {
+  for (const path of docs()) {
     await db().doc(path).delete();
   }
 });

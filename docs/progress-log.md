@@ -68,3 +68,4 @@
 - Uploads (2026-11-04): limit 50 → 25 MB. Too-large images (post images, cover, profile photo) get an error toast with a 'Compress image ↗' link to iLoveIMG; toasts now support an optional link (shown twice as long). e2e: 26 MB file refused with the link, nothing uploaded.
 - Uploads (2026-11-04): limit back to 10 MB (one constant); compressor link kept.
 - Post page (2026-11-04): reading progress bar hidden below 768px (read as a stray red line on phones).
+- Tests (2026-11-04): fixed two flaky e2e tests seen under parallel runs: post-page fixtures are now per project (desktop/mobile shared one post and one deleted it mid-test), and the blog 'Clear filters' test waits for hydration. Full suite 99/99 twice.

@@ -160,6 +160,7 @@ test('gallery view and the "no match" state', async ({ page }) => {
   await expect(page.locator('.post-card')).toHaveCount(4);
   await page.goto(`/blog?q=${RUN}&cat=design&tag=${RUN}-a`);
   await expect(page.getByText('No posts match')).toBeVisible();
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0); // hydrated, so the click works
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.locator('.explorer__count strong')).not.toHaveText('0');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
