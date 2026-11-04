@@ -128,10 +128,10 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
         <SegmentedControl
           label="View"
           value={f.view}
-          onChange={(v) => update({ view: v === 'gallery' ? 'gallery' : 'list' })}
+          onChange={(v) => update({ view: v === 'list' ? 'list' : 'gallery' })}
           items={[
-            { value: 'list', label: 'List' },
             { value: 'gallery', label: 'Gallery' },
+            { value: 'list', label: 'List' },
           ]}
         />
       </div>

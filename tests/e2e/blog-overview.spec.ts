@@ -141,23 +141,28 @@ test('filters combine, chips remove, and the URL can be shared', async ({ page, 
   await expect(count(page)).toHaveText('2');
   await page.getByLabel('Search posts').fill(`${RUN} persona`);
   await expect(count(page)).toHaveText('1');
-  await expect(page.locator('.post-row__title')).toHaveText(`${RUN} Journey`);
+  await expect(page.locator('.post-card__title')).toHaveText(`${RUN} Journey`); // gallery is the default
 
   await expect(page).toHaveURL(/cat=ux/);
   const shared = page.url();
   const fresh = await browser.newPage();
   await fresh.goto(shared);
   await expect(fresh.locator('.explorer__count strong')).toHaveText('1');
-  await expect(fresh.locator('.post-row__title')).toHaveText(`${RUN} Journey`);
+  await expect(fresh.locator('.post-card__title')).toHaveText(`${RUN} Journey`);
   await fresh.close();
 
   await page.getByRole('button', { name: 'Clear all' }).click();
   await expect(page).toHaveURL(/\/blog$/);
 });
 
-test('gallery view and the "no match" state', async ({ page }) => {
-  await page.goto(`/blog?q=${RUN}&view=gallery`);
+test('gallery by default, list as the alternative, and the "no match" state', async ({ page }) => {
+  await page.goto(`/blog?q=${RUN}`);
   await expect(page.locator('.post-card')).toHaveCount(4);
+  await expect(page.locator('.post-grid__featured')).toHaveCount(1); // newest post shown large
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(page).toHaveURL(/view=list/);
+  await expect(page.locator('.post-row')).toHaveCount(4);
   await page.goto(`/blog?q=${RUN}&cat=design&tag=${RUN}-a`);
   await expect(page.getByText('No posts match')).toBeVisible();
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0); // hydrated, so the click works

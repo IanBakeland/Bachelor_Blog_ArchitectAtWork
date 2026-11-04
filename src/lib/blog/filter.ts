@@ -45,7 +45,7 @@ export const DEFAULT_FILTERS: Filters = {
   from: '',
   to: '',
   sort: 'newest',
-  view: 'list',
+  view: 'gallery', // cards by default; the dense list is the alternative
 };
 
 const words = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -112,7 +112,7 @@ export function filtersFromParams(
     from: DAY.test(from) ? from : '',
     to: DAY.test(to) ? to : '',
     sort: sort === 'oldest' || sort === 'title' ? sort : 'newest',
-    view: view === 'gallery' ? 'gallery' : 'list',
+    view: view === 'list' ? 'list' : 'gallery',
   };
 }
 
@@ -126,7 +126,7 @@ export function filtersToParams(f: Filters): URLSearchParams {
   if (f.from) p.set('from', f.from);
   if (f.to) p.set('to', f.to);
   if (f.sort !== 'newest') p.set('sort', f.sort);
-  if (f.view !== 'list') p.set('view', f.view);
+  if (f.view !== 'gallery') p.set('view', f.view);
   return p;
 }
 

@@ -123,7 +123,7 @@ describe('URL params', () => {
       from: '2026-10-01',
       to: '2026-10-31',
       sort: 'title',
-      view: 'gallery',
+      view: 'list', // the non-default view must survive the URL
     };
     expect(filtersFromParams(filtersToParams(f), ['ux', 'design', 'development'])).toEqual(f);
   });
