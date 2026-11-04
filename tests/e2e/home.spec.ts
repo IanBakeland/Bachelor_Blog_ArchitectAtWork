@@ -122,7 +122,7 @@ test('the newest published post is listed, drafts are not', async ({ page }) => 
     'href',
     /^\/blog\/./,
   );
-  await expect(page.getByRole('link', { name: 'About the project' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'See our progress' })).toHaveAttribute(
     'href',
     '#about',
   );

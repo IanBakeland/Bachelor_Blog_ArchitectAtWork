@@ -32,8 +32,15 @@ const hours = Math.floor(stats.totalMinutes / 60);
 const restMinutes = stats.totalMinutes % 60;
 const weeks = weeklyActivity({
   entryDays: entries.map((e) => ({ day: e.date, minutes: e.durationMinutes })),
-  postDays: published.map((p) => toDay(p.publishedAt ?? p.createdAt)),
+  posts: published.map((p) => ({
+    day: toDay(p.publishedAt ?? p.createdAt),
+    title: p.title,
+    slug: p.slug,
+    category: p.category,
+  })),
+  taskDues: tasks.flatMap((t) => (t.dueDate ? [{ day: t.dueDate, status: t.status }] : [])),
   today: today(),
+  minWeeks: 10,
 });
 
 const userById = new Map(everyone.map((u) => [u.id, u]));
@@ -82,7 +89,7 @@ const latest = cards[0];
           Read the latest post
         </a>
         <a href="#about" class={buttonClass('ghost', 'lg', 'hero-ghost')}>
-          About the project
+          See our progress
         </a>
       </p>
     </div>

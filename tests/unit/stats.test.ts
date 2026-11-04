@@ -36,33 +36,90 @@ describe('weeks', () => {
   });
 
   it('lists every week from the first activity to now, with totals', () => {
+    const post = (day: string, title: string) => ({
+      day,
+      title,
+      slug: title,
+      category: 'ux' as const,
+    });
     const weeks = weeklyActivity({
       entryDays: [
         { day: '2026-10-28', minutes: 120 },
         { day: '2026-10-30', minutes: 30 },
         { day: '2026-11-03', minutes: 60 },
       ],
-      postDays: ['2026-10-28', '2026-10-29'],
+      posts: [post('2026-10-28', 'a'), post('2026-10-29', 'b')],
+      taskDues: [],
       today: '2026-11-17',
     });
-    expect(weeks.map((w) => [w.start, w.number, w.minutes, w.posts, w.current])).toEqual([
-      ['2026-10-26', 1, 150, 2, false],
-      ['2026-11-02', 2, 60, 0, false],
-      ['2026-11-09', 3, 0, 0, false], // empty weeks stay visible
-      ['2026-11-16', 4, 0, 0, true],
+    expect(
+      weeks.map((w) => [w.start, w.number, w.minutes, w.posts.length, w.current, w.future]),
+    ).toEqual([
+      ['2026-10-26', 1, 150, 2, false, false],
+      ['2026-11-02', 2, 60, 0, false, false],
+      ['2026-11-09', 3, 0, 0, false, false], // empty weeks stay visible
+      ['2026-11-16', 4, 0, 0, true, false],
     ]);
+    expect(weeks[0]?.posts.map((p) => p.title)).toEqual(['a', 'b']);
   });
 
-  it('without data shows only the current week; future dates are ignored', () => {
-    expect(weeklyActivity({ entryDays: [], postDays: [], today: '2026-11-03' })).toEqual([
-      { start: '2026-11-02', number: 1, minutes: 0, posts: 0, current: true },
+  it('task due dates count per status and extend the range into the future', () => {
+    const weeks = weeklyActivity({
+      entryDays: [],
+      posts: [],
+      taskDues: [
+        { day: '2026-10-28', status: 'done' },
+        { day: '2026-10-29', status: 'not_started' },
+        { day: '2026-11-18', status: 'in_progress' },
+      ],
+      today: '2026-11-03',
+    });
+    expect(weeks.map((w) => [w.start, w.current, w.future])).toEqual([
+      ['2026-10-26', false, false],
+      ['2026-11-02', true, false],
+      ['2026-11-09', false, true],
+      ['2026-11-16', false, true],
     ]);
+    expect(weeks[0]?.tasks).toEqual({ not_started: 1, in_progress: 0, done: 1 });
+    expect(weeks[3]?.tasks).toEqual({ not_started: 0, in_progress: 1, done: 0 });
+  });
+
+  it('without data shows only the current week; future time and posts are ignored', () => {
+    expect(weeklyActivity({ entryDays: [], posts: [], taskDues: [], today: '2026-11-03' })).toEqual(
+      [
+        {
+          start: '2026-11-02',
+          number: 1,
+          minutes: 0,
+          posts: [],
+          tasks: { not_started: 0, in_progress: 0, done: 0 },
+          current: true,
+          future: false,
+        },
+      ],
+    );
     expect(
       weeklyActivity({
         entryDays: [{ day: '2027-01-01', minutes: 60 }],
-        postDays: [],
+        posts: [],
+        taskDues: [],
         today: '2026-11-03',
       }),
     ).toHaveLength(1);
+  });
+
+  it('minWeeks pads with upcoming empty weeks', () => {
+    const weeks = weeklyActivity({
+      entryDays: [],
+      posts: [],
+      taskDues: [],
+      today: '2026-11-03',
+      minWeeks: 3,
+    });
+    expect(weeks.map((w) => [w.start, w.future])).toEqual([
+      ['2026-11-02', false],
+      ['2026-11-09', true],
+      ['2026-11-16', true],
+    ]);
   });
 });

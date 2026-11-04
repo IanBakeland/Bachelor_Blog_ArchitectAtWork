@@ -1,117 +1,363 @@
 ---
-// Hero graphic: one mark per week since the first recorded activity.
-// Bar height = hours logged that week; a dot under the axis = a post published.
+// Project timeline: one column per week, three lanes of real data.
+// Posts = category-coloured dots (links), Tasks = squares per task due that week (coloured by
+// status), Hours = bar of time logged. The current week is highlighted; upcoming weeks are dimmed.
 import type { WeekActivity } from '../../lib/stats';
 import { formatDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
+import { statusLabel } from '../../config/statuses';
 
 interface Props {
   weeks: WeekActivity[];
 }
 const { weeks } = Astro.props;
-const shown = weeks.slice(-16); // the last 16 weeks keep the graphic readable
-const W = 1100; // full content width, so labels render at ~12px on desktop
-const H = 150;
-const axis = 104;
-// Fixed spacing for at least 12 slots: early on the weeks fill from the left and the
-// rest of the axis is drawn dashed ("still to come"), without inventing an end date.
-const step = (W - 40) / Math.max(shown.length - 1, 11);
-const lastX = 20 + (shown.length - 1) * step;
-const max = Math.max(60, ...shown.map((w) => w.minutes));
-const current = weeks.at(-1);
+// At most 16 columns, keeping the current week in view with some history before it.
+const now = Math.max(
+  0,
+  weeks.findIndex((w) => w.current),
+);
+const from = Math.max(0, Math.min(now - 9, weeks.length - 16));
+const shown = weeks.slice(from, from + 16);
+const current = weeks[now];
+const maxMinutes = Math.max(60, ...shown.map((w) => w.minutes));
 const totalMinutes = weeks.reduce((s, w) => s + w.minutes, 0);
-const totalPosts = weeks.reduce((s, w) => s + w.posts, 0);
-const label = `Activity per week: week ${current?.number ?? 1}, ${formatDuration(totalMinutes)} logged, ${totalPosts} posts published`;
+const totalPosts = weeks.reduce((s, w) => s + w.posts.length, 0);
+const totalTasks = weeks.reduce(
+  (s, w) => s + w.tasks.done + w.tasks.in_progress + w.tasks.not_started,
+  0,
+);
+const doneTasks = weeks.reduce((s, w) => s + w.tasks.done, 0);
+const MAX_SQUARES = 24; // per week; the rest shows as "+n"
 ---
 
-<figure class="timeline" aria-label={label}>
+<figure class="timeline">
+  <header class="head">
+    <div>
+      <p class="eyebrow">Project timeline</p>
+      <p class="now">
+        Week {current?.number ?? 1}{' '}
+        <span class="meta">· since {formatDay(weeks[0]?.start ?? '')}</span>
+      </p>
+    </div>
+    <ul class="legend meta" aria-label="Legend">
+      <li>
+        <span class="key key--post"></span>Post published
+      </li>
+      <li>
+        <span class="key key--done"></span>Task done
+      </li>
+      <li>
+        <span class="key key--progress"></span>In progress
+      </li>
+      <li>
+        <span class="key key--todo"></span>Not started
+      </li>
+      <li>
+        <span class="key key--hours"></span>Hours logged
+      </li>
+    </ul>
+  </header>
+
   <div class="scroll">
-    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      <line x1="20" y1={axis} x2={lastX} y2={axis} class="axis"></line>
-      {lastX < W - 20 && <line x1={lastX} y1={axis} x2={W - 20} y2={axis} class="axis-future" />}
-      {shown.map((w, i) => {
-        const x = shown.length > 1 ? 20 + i * step : W / 2;
-        const h = w.minutes ? Math.max(4, (w.minutes / max) * 80) : 0;
+    <ol
+      class="weeks"
+      style={`--cols: ${shown.length}; --hours-h: ${totalMinutes > 0 ? '5.5rem' : '2.25rem'}`}
+    >
+      <li class="lanes" aria-hidden="true">
+        <span class="lane-label">Posts</span>
+        <span class="lane-label">Tasks due</span>
+        <span class="lane-label">Hours</span>
+        <span></span>
+      </li>
+      {shown.map((w) => {
+        const taskCount = w.tasks.done + w.tasks.in_progress + w.tasks.not_started;
+        const squares = (['done', 'in_progress', 'not_started'] as const).flatMap((s) =>
+          Array.from({ length: w.tasks[s] }, () => s),
+        );
+        const summary = `Week ${w.number} (from ${formatDay(w.start)}): ${w.posts.length} posts, ${taskCount} tasks due (${w.tasks.done} done, ${w.tasks.in_progress} in progress, ${w.tasks.not_started} not started), ${formatDuration(w.minutes)} logged`;
         return (
-          <g>
-            <title>{`Week ${w.number} (from ${formatDay(w.start)}): ${formatDuration(w.minutes)}, ${w.posts} posts`}</title>
-            <line x1={x} y1={axis - 4} x2={x} y2={axis + 4} class="tick" />
-            {h > 0 && (
-              <rect
-                x={x - 5}
-                y={axis - h}
-                width="10"
-                height={h}
-                rx="1"
-                class:list={['bar', { now: w.current }]}
+          <li class:list={['week', { current: w.current, future: w.future }]}>
+            <span class="visually-hidden">{summary}</span>
+            <div class="cell posts">
+              {w.posts.map((p) => (
+                <a
+                  href={`/blog/${p.slug}`}
+                  class={`post-dot post-dot--${p.category}`}
+                  title={p.title}
+                >
+                  <span class="visually-hidden">{p.title}</span>
+                </a>
+              ))}
+            </div>
+            <div class="cell tasks" aria-hidden="true">
+              {squares.slice(0, MAX_SQUARES).map((s) => (
+                <span class={`sq sq--${s}`} title={statusLabel(s)} />
+              ))}
+              {squares.length > MAX_SQUARES && (
+                <span class="more">+{squares.length - MAX_SQUARES}</span>
+              )}
+            </div>
+            <div class="cell hours" aria-hidden="true">
+              {w.minutes > 0 && <span class="hours-value">{formatDuration(w.minutes)}</span>}
+              <span
+                class="bar"
+                style={`--h: ${w.minutes ? Math.max(6, (w.minutes / maxMinutes) * 100) : 0}%`}
               />
-            )}
-            {w.current && <circle cx={x} cy={axis} r="5" class="now-dot" />}
-            {w.posts > 0 && (
-              <circle cx={x} cy={axis + 16} r={Math.min(3 + w.posts, 7)} class="post-dot" />
-            )}
-            {(i === 0 || w.current || i % 4 === 0) && (
-              <text x={x} y={H - 6} class="label">
-                W{w.number}
-              </text>
-            )}
-          </g>
+            </div>
+            <div class="cell axis" aria-hidden="true">
+              <span class="wk">{w.current ? 'Now' : `W${w.number}`}</span>
+              <span class="date">{formatDay(w.start).replace(/ \d{4}$/, '')}</span>
+            </div>
+          </li>
         );
       })}
-    </svg>
+    </ol>
   </div>
+
   <figcaption class="meta">
-    Week {current?.number ?? 1} · {formatDuration(totalMinutes)} logged · {totalPosts}
-    {totalPosts === 1 ? ' post' : ' posts'}
+    {formatDuration(totalMinutes)} logged · {totalPosts}
+    {totalPosts === 1 ? ' post' : ' posts'} · {doneTasks}/{totalTasks} tasks with a due date done
   </figcaption>
 </figure>
 
 <style>
   .timeline {
+    display: grid;
+    gap: var(--space-5);
     margin: 0;
-    padding: var(--space-5);
+    padding: var(--space-5) var(--space-6);
     background: var(--color-surface);
     border: var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
   }
-  /* Phones: keep the marks legible and let the timeline scroll sideways. */
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+  }
+  .now {
+    margin-block-start: var(--space-1);
+    font-size: var(--step-3);
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
+  }
+  .now .meta {
+    font-size: var(--step--1);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--2);
+  }
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .key {
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-radius: 2px;
+  }
+  /* Post dots take their category colour; the key shows all three. */
+  .key--post {
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--cat-ux) 0 33%,
+      var(--cat-design) 0 66%,
+      var(--cat-development) 0
+    );
+  }
+  .key--done {
+    background: var(--status-done);
+  }
+  .key--progress {
+    background: var(--status-in-progress-mark);
+  }
+  .key--todo {
+    background: var(--color-rule-strong);
+  }
+  .key--hours {
+    background: var(--color-text-muted);
+  }
+
+  /* Phones: the columns keep a readable width and the timeline scrolls sideways. */
   .scroll {
     overflow-x: auto;
+    margin-inline: calc(var(--space-2) * -1);
+    padding-inline: var(--space-2);
   }
-  svg {
-    inline-size: 100%;
-    min-inline-size: 40rem;
+  .weeks {
+    display: grid;
+    grid-template-columns: 5.75rem repeat(var(--cols), minmax(3.75rem, 1fr));
+    grid-template-rows: minmax(2.25rem, auto) minmax(3.5rem, auto) var(--hours-h) auto;
+    min-inline-size: calc(5.75rem + var(--cols) * 3.75rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .axis {
-    stroke: var(--color-text-faint);
+  .week,
+  .lanes {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
   }
-  .axis-future {
-    stroke: var(--color-rule-strong);
-    stroke-dasharray: 3 5;
+  .lane-label {
+    align-self: center;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-text-muted);
   }
-  .tick {
-    stroke: var(--color-rule-strong);
+  .week {
+    position: relative;
+    padding-inline: var(--space-1);
+    border-inline-start: 1px dashed var(--color-rule);
+  }
+  .week.current {
+    background: var(--accent-soft);
+    border-radius: var(--radius-md);
+    border-inline-start-color: transparent;
+  }
+  .week.current + .week {
+    border-inline-start-color: transparent;
+  }
+  .week.future .cell:not(.axis) {
+    opacity: 0.55;
+  }
+  /* Faint lane guides, and a small marker in empty cells, so quiet weeks still read as a grid. */
+  .posts,
+  .tasks {
+    border-block-end: 1px dashed var(--color-rule);
+  }
+  .posts:not(:has(*))::before,
+  .tasks:not(:has(*))::before {
+    content: '';
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: 50%;
+    background: var(--color-rule-strong);
+  }
+  .cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 3px;
+    padding-block: var(--space-2);
+  }
+
+  .post-dot {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: 50%;
+    background: var(--dot, var(--accent));
+    box-shadow: 0 0 0 2px var(--color-surface);
+    transition: scale var(--dur-fast) var(--ease);
+  }
+  .post-dot:hover,
+  .post-dot:focus-visible {
+    scale: 1.35;
+  }
+  .post-dot--ux {
+    --dot: var(--cat-ux);
+  }
+  .post-dot--design {
+    --dot: var(--cat-design);
+  }
+  .post-dot--development {
+    --dot: var(--cat-development);
+  }
+
+  .tasks {
+    align-content: center;
+    padding-inline: var(--space-1);
+  }
+  .sq {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: 2px;
+  }
+  .sq--done {
+    background: var(--status-done);
+  }
+  .sq--in_progress {
+    background: var(--status-in-progress-mark);
+  }
+  .sq--not_started {
+    background: var(--color-rule-strong);
+  }
+  .more {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-text-muted);
+  }
+
+  .hours {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: end;
+    gap: var(--space-1);
+    padding-block-end: 0;
+    border-block-end: 1px solid var(--color-rule-strong);
+  }
+  .hours-value {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
   }
   .bar {
-    fill: var(--color-text-muted);
+    inline-size: min(1.5rem, 60%);
+    block-size: var(--h);
+    border-radius: 4px 4px 0 0;
+    background: var(--color-text-muted);
   }
-  .bar.now,
-  .now-dot {
-    fill: var(--accent);
+  .current .bar {
+    background: var(--accent);
   }
-  .post-dot {
-    fill: var(--color-surface);
-    stroke: var(--accent);
-    stroke-width: 1.5;
-  }
-  .label {
+
+  .axis {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0;
     font-family: var(--font-mono);
-    font-size: 12px;
-    fill: var(--color-text-muted);
-    text-anchor: middle;
+    font-size: var(--step--2);
+    line-height: 1.4;
+    white-space: nowrap;
   }
+  .wk {
+    color: var(--color-text);
+  }
+  .current .wk {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .date {
+    color: var(--color-text-muted);
+    font-size: 0.6875rem;
+  }
+
   figcaption {
-    margin-block-start: var(--space-2);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border);
+  }
+  @media (max-width: 40rem) {
+    .timeline {
+      padding: var(--space-4);
+    }
   }
 </style>

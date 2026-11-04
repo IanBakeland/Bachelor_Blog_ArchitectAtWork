@@ -1,4 +1,5 @@
 // Live progress numbers for the homepage. Pure: computed from the stored docs, never hardcoded.
+import type { Category } from '../config/categories';
 import type { TaskStatus } from '../config/statuses';
 import { weekStart } from './time/weeks';
 
@@ -24,45 +25,72 @@ export function progressStats(input: {
   };
 }
 
+export interface WeekPost {
+  title: string;
+  slug: string;
+  category: Category;
+}
+
 export interface WeekActivity {
   start: string; // Monday
-  number: number; // 1-based since the first activity
+  number: number; // 1-based since the first week shown
   minutes: number;
-  posts: number;
+  posts: WeekPost[];
+  /** Tasks with their due date in this week, by current status. */
+  tasks: Record<TaskStatus, number>;
   current: boolean;
+  future: boolean;
 }
 
 /**
- * One entry per week from the first recorded activity up to the current week,
- * including empty weeks. Empty input → just the current week.
+ * One entry per week, including empty weeks: from the first activity (time, post or task due date)
+ * up to the current week or the last task due date, whichever is later. Time entries and posts in
+ * the future are ignored. `minWeeks` pads with upcoming (empty) calendar weeks.
  */
 export function weeklyActivity(input: {
   entryDays: { day: string; minutes: number }[];
-  postDays: string[];
+  posts: (WeekPost & { day: string })[];
+  taskDues: { day: string; status: TaskStatus }[];
   today: string;
+  minWeeks?: number;
 }): WeekActivity[] {
-  const days = [...input.entryDays.map((e) => e.day), ...input.postDays].filter(
-    (d) => d <= input.today,
-  );
-  const first = weekStart(days.length ? days.reduce((a, b) => (a < b ? a : b)) : input.today);
-  const last = weekStart(input.today);
+  const entries = input.entryDays.filter((e) => e.day <= input.today);
+  const posts = input.posts.filter((p) => p.day <= input.today);
+  const days = [
+    input.today,
+    ...entries.map((e) => e.day),
+    ...posts.map((p) => p.day),
+    ...input.taskDues.map((t) => t.day),
+  ];
+  const first = weekStart(days.reduce((a, b) => (a < b ? a : b)));
+  const thisWeek = weekStart(input.today);
+  const lastDay = days.reduce((a, b) => (a > b ? a : b));
   const weeks: WeekActivity[] = [];
   for (
     let d = new Date(`${first}T12:00:00Z`), n = 1;
-    d.toISOString().slice(0, 10) <= last;
+    d.toISOString().slice(0, 10) <= weekStart(lastDay) || weeks.length < (input.minWeeks ?? 1);
     d.setUTCDate(d.getUTCDate() + 7), n++
   ) {
     const start = d.toISOString().slice(0, 10);
-    weeks.push({ start, number: n, minutes: 0, posts: 0, current: start === last });
+    weeks.push({
+      start,
+      number: n,
+      minutes: 0,
+      posts: [],
+      tasks: { not_started: 0, in_progress: 0, done: 0 },
+      current: start === thisWeek,
+      future: start > thisWeek,
+    });
   }
   const byStart = new Map(weeks.map((w) => [w.start, w]));
-  for (const e of input.entryDays) {
+  for (const e of entries) {
     const w = byStart.get(weekStart(e.day));
     if (w) w.minutes += e.minutes;
   }
-  for (const day of input.postDays) {
-    const w = byStart.get(weekStart(day));
-    if (w) w.posts += 1;
+  for (const { day, ...post } of posts) byStart.get(weekStart(day))?.posts.push(post);
+  for (const t of input.taskDues) {
+    const w = byStart.get(weekStart(t.day));
+    if (w) w.tasks[t.status] += 1;
   }
   return weeks;
 }
