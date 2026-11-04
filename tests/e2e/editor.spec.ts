@@ -117,6 +117,18 @@ test.describe('editor (as editor)', () => {
       );
   });
 
+  test('the / menu opens on the very first keystroke of a new post', async ({ page }) => {
+    // Regression: the first edit re-rendered the form, which re-registered the drag-handle
+    // plugin and reset all plugin views, closing the menu again.
+    await page.goto('/blog/new');
+    await ready(page);
+    await page.locator('.editor-content').click();
+    await page.keyboard.type('/tab');
+    await expect(page.getByRole('option', { name: /Table/ })).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.editor-content table')).toBeVisible();
+  });
+
   test('bubble menu: links are validated and typing continues after the link', async ({ page }) => {
     await page.goto('/blog/new');
     await ready(page);

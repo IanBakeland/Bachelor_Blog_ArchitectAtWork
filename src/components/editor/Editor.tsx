@@ -18,6 +18,10 @@ interface EditorProps {
   title?: string;
 }
 
+// Module constant on purpose: DragHandle re-registers its plugin whenever this object changes,
+// and re-registering any plugin resets every plugin view (it closed the "/" menu on the first edit).
+const DRAG_HANDLE_POSITION = { placement: 'left-start', strategy: 'absolute' } as const;
+
 const looksLikeMarkdown = (text: string) =>
   /^(#{1,6} |[-*+] |\d+\. |> |```|- \[[ x]\] |\|.+\||!\[[^\]]*\]\()/m.test(text);
 
@@ -167,10 +171,7 @@ export default function Editor({ content, onChange, title }: EditorProps) {
 
       {editor && (
         <>
-          <DragHandle
-            editor={editor}
-            computePositionConfig={{ placement: 'left-start', strategy: 'absolute' }}
-          >
+          <DragHandle editor={editor} computePositionConfig={DRAG_HANDLE_POSITION}>
             <div className="drag-handle__grip" aria-hidden="true" title="Drag to move">
               ⠿
             </div>
