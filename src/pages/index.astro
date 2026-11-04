@@ -88,23 +88,8 @@ const latest = cards[0];
     </div>
   </section>
 
-  <section id="about" class="block about reveal" aria-labelledby="about-title">
-    <div class="block-head">
-      <h2 id="about-title" class="block-title">
-        About the project
-      </h2>
-      <span class="rule dot-grid" aria-hidden="true"></span>
-    </div>
-    <div class="about-grid">
-      <div class="question">
-        <p class="eyebrow">Research question</p>
-        <p class="question-text">{SITE.researchQuestion}</p>
-        <p class="meta">
-          {SITE.school} · {SITE.academicYear}
-        </p>
-      </div>
-      <ActivityTimeline weeks={weeks} />
-    </div>
+  <section id="about" class="block reveal" aria-label="Weekly activity">
+    <ActivityTimeline weeks={weeks} />
   </section>
 
   <section class="block reveal" aria-labelledby="progress-title">
@@ -288,25 +273,6 @@ const latest = cards[0];
     text-decoration: underline;
   }
 
-  .about-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: var(--space-6);
-    align-items: start;
-  }
-  .question {
-    display: grid;
-    gap: var(--space-4);
-    align-content: start;
-  }
-  .question-text {
-    font-size: var(--step-3);
-    font-weight: 500;
-    line-height: var(--leading-snug);
-    letter-spacing: var(--tracking-tight);
-    text-wrap: balance;
-  }
-
   .stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -391,9 +357,6 @@ const latest = cards[0];
     letter-spacing: -0.01em;
   }
   @media (max-width: 56rem) {
-    .about-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

@@ -10,7 +10,7 @@ interface Props {
 }
 const { weeks } = Astro.props;
 const shown = weeks.slice(-16); // the last 16 weeks keep the graphic readable
-const W = 600;
+const W = 1100; // full content width, so labels render at ~12px on desktop
 const H = 150;
 const axis = 104;
 // Fixed spacing for at least 12 slots: early on the weeks fill from the left and the
@@ -25,39 +25,41 @@ const label = `Activity per week: week ${current?.number ?? 1}, ${formatDuration
 ---
 
 <figure class="timeline" aria-label={label}>
-  <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-    <line x1="20" y1={axis} x2={lastX} y2={axis} class="axis"></line>
-    {lastX < W - 20 && <line x1={lastX} y1={axis} x2={W - 20} y2={axis} class="axis-future" />}
-    {shown.map((w, i) => {
-      const x = shown.length > 1 ? 20 + i * step : W / 2;
-      const h = w.minutes ? Math.max(4, (w.minutes / max) * 80) : 0;
-      return (
-        <g>
-          <title>{`Week ${w.number} (from ${formatDay(w.start)}): ${formatDuration(w.minutes)}, ${w.posts} posts`}</title>
-          <line x1={x} y1={axis - 4} x2={x} y2={axis + 4} class="tick" />
-          {h > 0 && (
-            <rect
-              x={x - 5}
-              y={axis - h}
-              width="10"
-              height={h}
-              rx="1"
-              class:list={['bar', { now: w.current }]}
-            />
-          )}
-          {w.current && <circle cx={x} cy={axis} r="5" class="now-dot" />}
-          {w.posts > 0 && (
-            <circle cx={x} cy={axis + 16} r={Math.min(3 + w.posts, 7)} class="post-dot" />
-          )}
-          {(i === 0 || w.current || i % 4 === 0) && (
-            <text x={x} y={H - 6} class="label">
-              W{w.number}
-            </text>
-          )}
-        </g>
-      );
-    })}
-  </svg>
+  <div class="scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <line x1="20" y1={axis} x2={lastX} y2={axis} class="axis"></line>
+      {lastX < W - 20 && <line x1={lastX} y1={axis} x2={W - 20} y2={axis} class="axis-future" />}
+      {shown.map((w, i) => {
+        const x = shown.length > 1 ? 20 + i * step : W / 2;
+        const h = w.minutes ? Math.max(4, (w.minutes / max) * 80) : 0;
+        return (
+          <g>
+            <title>{`Week ${w.number} (from ${formatDay(w.start)}): ${formatDuration(w.minutes)}, ${w.posts} posts`}</title>
+            <line x1={x} y1={axis - 4} x2={x} y2={axis + 4} class="tick" />
+            {h > 0 && (
+              <rect
+                x={x - 5}
+                y={axis - h}
+                width="10"
+                height={h}
+                rx="1"
+                class:list={['bar', { now: w.current }]}
+              />
+            )}
+            {w.current && <circle cx={x} cy={axis} r="5" class="now-dot" />}
+            {w.posts > 0 && (
+              <circle cx={x} cy={axis + 16} r={Math.min(3 + w.posts, 7)} class="post-dot" />
+            )}
+            {(i === 0 || w.current || i % 4 === 0) && (
+              <text x={x} y={H - 6} class="label">
+                W{w.number}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  </div>
   <figcaption class="meta">
     Week {current?.number ?? 1} · {formatDuration(totalMinutes)} logged · {totalPosts}
     {totalPosts === 1 ? ' post' : ' posts'}
@@ -73,8 +75,13 @@ const label = `Activity per week: week ${current?.number ?? 1}, ${formatDuration
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
   }
+  /* Phones: keep the marks legible and let the timeline scroll sideways. */
+  .scroll {
+    overflow-x: auto;
+  }
   svg {
     inline-size: 100%;
+    min-inline-size: 40rem;
   }
   .axis {
     stroke: var(--color-text-faint);
