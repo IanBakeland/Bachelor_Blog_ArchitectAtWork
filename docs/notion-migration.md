@@ -87,7 +87,7 @@ Sample row: `{ Task: "Email coach: Setting up weekly meetings", Status: In progr
 
 ## Mapping
 
-> Proposal for PLAN 6.2, **waiting for approval**. Snapshot: `migration/notion-snapshot/` (2026-11-04: 5 blog rows, 19 tasks, all task pages blank; matches the inventory).
+> **Approved by the team on 2026-11-04** (PLAN 6.2), with the changes noted below. Snapshot: `migration/notion-snapshot/` (2026-11-04: 5 blog rows, 19 tasks, all task pages blank; matches the inventory).
 
 ### Summary
 
@@ -97,7 +97,7 @@ Sample row: `{ Task: "Email coach: Setting up weekly meetings", Status: In progr
 | Tasks | 19 | 19 |
 | Tags | — | 9 new: Pitch deck, Week 1, Research, Planning, Ideation, Reflection, Testing, Client feedback, Expert feedback |
 | Images | 4 covers + 2 inline | 6, downloaded and re-uploaded to Vercel Blob (`covers/`, `posts/`) |
-| Other files | 1 video (.mov), 1 PDF | not uploaded (see open points) |
+| Other files | 1 video (.mov), 1 PDF | PDF uploaded to Blob and linked; video linked to Notion |
 | Time entries | none in Notion | 0 (Notion has no time tracking) |
 
 All docs get ID `notion-<pageId>` and `source = { type: 'notion', url, notionId, importedAt }`, so re-running updates instead of duplicating.
@@ -144,13 +144,13 @@ All docs get ID `notion-<pageId>` and `source = { type: 'notion', url, notionId,
 | Notion user | Platform user |
 |---|---|
 | `973f91d4…` Ian Bakeland (workspace member) | Ian |
-| `c278097e…` (author of 3 posts, owner of 1 task) | **?** (open point 1) |
-| `105d872b…` (owner of 2 tasks) | **?** (open point 1) |
+| `c278097e…` (author of 3 posts, owner of 1 task) | Luna |
+| `105d872b…` (owner of 2 tasks) | Indi |
 
 ### Ambiguous or missing data → proposed treatment
 
-1. **Unknown users** `c278097e…` and `105d872b…` are not visible to the connector (page guests). → Team decides who is who; nothing is guessed.
-2. **Kick-off post** has no author and its only content is the client brief PDF. → Import as **draft** (editors only), author Ian (who set up the Notion blog per its AI note), category UX, with a line "The briefing PDF is kept in Notion" + link. The PDF is **not** uploaded: it is a client document and the site is public.
+1. **Unknown users** `c278097e…` and `105d872b…` are not visible to the connector (page guests). → **Decided:** `c278097e…` = Luna, `105d872b…` = Indi.
+2. **Kick-off post** has no author and its only content is the client brief PDF. → Import as **draft** (editors only), author Ian (who set up the Notion blog per its AI note), category UX,  **Changed at approval:** the PDF *is* uploaded to Blob and linked ("Download the briefing (PDF)"); the team confirmed it may be public.
 3. **"Something between concepting and prototyping"** has Topic UX + CODE, but a post has exactly one category. → **Development** (the post is about the hand-tracking prototype); both topics stay in `notionExtra.topics`.
 4. **Video** (`IMG_0537_2.mov`) in that post: the platform stores images only. → A paragraph "Video: see the original Notion page" with a link; manual follow-up (e.g. a GIF/poster image or an unlisted video link).
 5. **Figma embeds** in 2 posts: the connector can't read them ("unknown block"). → A paragraph "Figma embed: see the original Notion page" with the block link; manual follow-up to paste the Figma link.

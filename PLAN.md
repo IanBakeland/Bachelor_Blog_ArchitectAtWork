@@ -153,11 +153,11 @@
   - Do: using the read-only Notion MCP tools, save the raw data of every relevant page and database row (properties + content as Notion Markdown + file references) to `migration/notion-snapshot/` as JSON. Commit the snapshot only if it contains no sensitive data; otherwise gitignore it and tell the user.
   - Done when: the snapshot item count matches the inventory from 1.2.
 
-- [ ] **6.2 Mapping proposal → 🛑 approval**
+- [x] **6.2 Mapping proposal → 🛑 approval**
   - Do: complete `docs/notion-migration.md` with a summary (counts per type), a **property → field mapping table** (for posts and tasks), status mapping (Notion statuses → `not_started|in_progress|done`), tag mapping (Notion tags → category vs additional tags), a people mapping (Notion user/name → uid), image handling, and a list of **ambiguous or missing data** with a proposed treatment for each.
   - Done when: the user explicitly approves the mapping (or changes it).
 
-- [ ] **6.3 Migration script (dry run)**
+- [x] **6.3 Migration script (dry run)**
   - Do: `scripts/migrate-notion.ts` reads the snapshot, converts Notion Markdown → TipTap JSON (via the content pipeline from 4.1), downloads images (`notion-get-file-download-urls`) and uploads them to Vercel Blob, creates missing tags, and builds the docs with IDs `notion-<pageId>` and `source.{url,notionId,importedAt}`. Unmapped properties go to `notionExtra`. `--dry-run` writes the planned docs + a diff report to `migration/out/` without touching Firestore.
   - Done when: the dry-run report shows the number of posts, tasks, tags and images, and lists every warning.
 
