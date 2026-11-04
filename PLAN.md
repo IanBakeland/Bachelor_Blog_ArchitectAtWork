@@ -161,7 +161,7 @@
   - Do: `scripts/migrate-notion.ts` reads the snapshot, converts Notion Markdown → TipTap JSON (via the content pipeline from 4.1), downloads images (`notion-get-file-download-urls`) and uploads them to Vercel Blob, creates missing tags, and builds the docs with IDs `notion-<pageId>` and `source.{url,notionId,importedAt}`. Unmapped properties go to `notionExtra`. `--dry-run` writes the planned docs + a diff report to `migration/out/` without touching Firestore.
   - Done when: the dry-run report shows the number of posts, tasks, tags and images, and lists every warning.
 
-- [ ] **6.4 Run migration**
+- [x] **6.4 Run migration**
   - Do: run against the emulator first and verify it in the UI. Then 🛑 confirm with the user before running against **production**. Run it, then re-run it to prove idempotency (0 creates on the second run).
   - Done when: the counts match the snapshot, there are no duplicates, and spot checks (at least 5 posts and 5 tasks) are compared side by side with Notion for formatting, author, dates, tags and assignees.
 

@@ -115,5 +115,8 @@ Single-field indexes are automatic. Composite indexes we expect (kept in `firest
 | posts | `status` ASC, `publishedAt` DESC | Public blog overview, homepage recent posts |
 | posts | `status` ASC, `updatedAt` DESC | Drafts page |
 | timeEntries | `userId` ASC, `date` DESC | Time overview filtered by member + date range |
+| timeEntries | `postId` ASC, `date` DESC | Post detail page (time spent on the post) |
+
+The emulator does not enforce composite indexes. Any new `where` + `orderBy` on a different field needs an entry here and in `firestore.indexes.json`.
 
 Tasks and tags are small enough to load whole and sort in the client.
