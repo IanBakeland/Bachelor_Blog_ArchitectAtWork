@@ -1,5 +1,6 @@
 // Browser → Vercel Blob upload via /api/upload (token is issued only to editors).
 import { upload } from '@vercel/blob/client';
+import { MAX_IMAGE_BYTES, MAX_IMAGE_MB } from '../../config/uploads';
 import { slugify } from '../slug';
 
 const TYPES: Record<string, string> = {
@@ -10,16 +11,15 @@ const TYPES: Record<string, string> = {
   'image/avif': 'avif',
 };
 export const IMAGE_ACCEPT = Object.keys(TYPES).join(',');
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 /** Shown next to every image upload control. */
-export const IMAGE_HINT = 'JPG, PNG, WebP, GIF or AVIF · max 10 MB';
+export const IMAGE_HINT = `JPG, PNG, WebP, GIF or AVIF · max ${MAX_IMAGE_MB} MB`;
 
 export type UploadFolder = 'posts' | 'covers' | `avatars/${string}`;
 
 export function imageProblem(file: File): string | null {
   if (!TYPES[file.type]) return `${file.name}: only JPG, PNG, WebP, GIF or AVIF images.`;
   if (file.size > MAX_IMAGE_BYTES)
-    return `${file.name} is ${(file.size / 1024 / 1024).toFixed(1)} MB. Images can be at most 10 MB.`;
+    return `${file.name} is ${(file.size / 1024 / 1024).toFixed(1)} MB. Images can be at most ${MAX_IMAGE_MB} MB.`;
   return null;
 }
 

@@ -1,6 +1,6 @@
 import { actions } from 'astro:actions';
 import { useRef, useState } from 'react';
-import { IMAGE_ACCEPT, uploadImage } from '../../lib/client/upload';
+import { IMAGE_ACCEPT, IMAGE_HINT, uploadImage } from '../../lib/client/upload';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { toast } from '../ui/Toast';
@@ -66,7 +66,7 @@ export default function ProfilePhoto({ uid, person }: { uid: string; person: Ava
             Remove
           </Button>
         )}
-        <p className="meta">JPG, PNG, WebP, GIF or AVIF, up to 10 MB.</p>
+        <p className="meta">{IMAGE_HINT}</p>
       </div>
     </div>
   );

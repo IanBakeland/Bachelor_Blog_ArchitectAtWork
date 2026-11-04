@@ -1,7 +1,8 @@
 // Who may upload what, where (AGENTS.md §5). Pure: unit-tested in tests/unit/upload-policy.test.ts.
+import { MAX_IMAGE_BYTES } from '../../config/uploads';
 import type { SessionUser } from '../types';
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = MAX_IMAGE_BYTES;
 /** Raster images only. SVG is excluded on purpose: it can carry scripts. */
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 const IMAGE_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.(jpe?g|png|webp|gif|avif)$/i;

@@ -220,3 +220,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Kept on purpose:** semantic token names (`--color-bg` etc.) so the ~2,500 lines of component CSS restyle through tokens; category and status colours (they encode meaning in charts and the board); plain CSS only. The blog overview still defaults to the list view (functionality unchanged); the gallery shows the newest post as a wide card.
 - **Reading progress and section reveals** use CSS scroll-driven animations (`animation-timeline`), no JS; browsers without support simply show no bar/fade.
 - **Alternatives:** Three.js for the hero (rejected: a large dependency for ~3,000 dots); a JS scroll listener for the progress bar (rejected: CSS does it).
+
+## 2026-11-04 — Image upload limit 50 MB
+
+- **Decision:** raised the upload limit from 10 MB to 50 MB at the team's request. One constant, `src/config/uploads.ts`, feeds the browser check, the Blob token (`maximumSizeInBytes`) and every hint in the UI.
+- **Trade-off:** images are served at their original size, so a 40 MB photo is a 40 MB download for every reader (slow on phones) and fills the Vercel Blob Hobby quota faster. Resizing/compressing on upload would remove both problems; not built yet.

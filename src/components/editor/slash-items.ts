@@ -1,4 +1,5 @@
 import type { Editor, Range } from '@tiptap/core';
+import { MAX_IMAGE_MB } from '../../config/uploads';
 import type { IconName } from '../ui/Icon';
 
 export interface SlashItem {
@@ -75,7 +76,7 @@ export function slashItems(onImage: () => void): SlashItem[] {
     },
     {
       title: 'Image',
-      hint: 'Upload a picture (max 10 MB)',
+      hint: `Upload a picture (max ${MAX_IMAGE_MB} MB)`,
       keywords: 'photo picture figure img',
       run: (e, r) => (block(e, r).run(), onImage()),
     },
