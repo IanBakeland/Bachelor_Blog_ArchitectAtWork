@@ -13,3 +13,4 @@ test-results/
 playwright-report/
 coverage/
 migration/notion-snapshot/files/
+backups/

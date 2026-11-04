@@ -185,7 +185,7 @@
   - Do: review every page at 1440, 1024, 768 and 390px. Check empty states, loading skeletons, error messages, focus order, `prefers-reduced-motion`, typography rhythm in long posts, and the Lighthouse accessibility score (≥ 95).
   - Done when: screenshots of each page are in `docs/screenshots/`, and the issues found are fixed.
 
-- [ ] **7.4 Deploy**
+- [x] **7.4 Deploy**
   - Do: configure the hosting env vars (the user pastes the service account into the host's secret settings, never into chat or the repo), connect a production Vercel Blob store to the project (sets `BLOB_READ_WRITE_TOKEN`), deploy the Firestore rules and indexes (`firebase deploy --only firestore`), create the real accounts with `create-user.ts` (the user runs it or confirms), and deploy the app.
   - Done when: the production URL works for all 3 editors and is readable without login.
 
@@ -197,23 +197,23 @@
 
 ## Definition of Done (from the brief)
 
-- [ ] Runs locally and is deployed
-- [ ] Ian, Luna and Indi log in with separate accounts
-- [ ] Unauthorised visitors cannot edit anything
-- [ ] Anyone (including the coach) can view the site, blog, planning and time tracking without logging in
-- [ ] Team members can create and edit posts
-- [ ] The editor feels Notion-like (slash menu, drag handles, image upload, tables, code)
-- [ ] Posts support the UX / Design / Development categories
-- [ ] Additional tags can be created inline and used
-- [ ] Posts can be filtered (category, tags, author, date) and searched
-- [ ] Every post shows its author and contributors
-- [ ] Time can be registered per person per day
-- [ ] Time entries can be linked to posts and tasks
-- [ ] Team time totals are correct (tested)
-- [ ] Tasks can be created, assigned and updated
-- [ ] Tasks use Not started / In progress / Done
-- [ ] Tasks can be filtered by category, tag and assignee
-- [ ] Notion posts and tasks are migrated (with a report)
-- [ ] The homepage shows the team and recent posts
-- [ ] All important workflows pass e2e without errors
+- [x] Runs locally and is deployed
+- [x] Ian, Luna and Indi log in with separate accounts
+- [x] Unauthorised visitors cannot edit anything
+- [x] Anyone (including the coach) can view the site, blog, planning and time tracking without logging in
+- [x] Team members can create and edit posts
+- [x] The editor feels Notion-like (slash menu, drag handles, image upload, tables, code)
+- [x] Posts support the UX / Design / Development categories
+- [x] Additional tags can be created inline and used
+- [x] Posts can be filtered (category, tags, author, date) and searched
+- [x] Every post shows its author and contributors
+- [x] Time can be registered per person per day
+- [x] Time entries can be linked to posts and tasks
+- [x] Team time totals are correct (tested)
+- [x] Tasks can be created, assigned and updated
+- [x] Tasks use Not started / In progress / Done
+- [x] Tasks can be filtered by category, tag and assignee
+- [x] Notion posts and tasks are migrated (with a report)
+- [x] The homepage shows the team and recent posts
+- [x] All important workflows pass e2e without errors
 - [ ] The design is clean, polished and approved by the team
