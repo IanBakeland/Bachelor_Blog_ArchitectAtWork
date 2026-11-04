@@ -181,11 +181,12 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
   }
   /* Without a table of contents, centre the reading column. */
   .post:not(.has-toc) {
-    grid-template-columns: minmax(0, var(--reading-max));
+    grid-template-columns: min(var(--reading-max), 100%);
     justify-content: center;
   }
   .post-head {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
   .labels {
