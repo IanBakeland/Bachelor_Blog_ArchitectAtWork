@@ -1,111 +1,257 @@
 ---
-// Hero background: a "data web" of particle clusters (materials) joined by thin filaments,
-// breathing slowly like fabric. Purely decorative: Canvas 2D, no dependencies.
-// The mouse pushes particles aside and lights up the nearest cluster.
+// Hero background: the "data web". Materials are particle clouds joined by filaments; the whole
+// web folds slowly like fabric, with swirling turbulence on top and fake depth (near dots are
+// bigger and lit, far dots fade into the page). The cursor stirs the cloud and gathers a swarm
+// that follows it; hold the mouse to pull the swarm tight. Visited clusters stay a bit brighter.
+// Simplified from the team's WebGL prototype: Canvas 2D on the CPU, no dependencies.
 ---
 
 <canvas class="hero-web" aria-hidden="true"></canvas>
 
 <script>
-  // ---------- Tuning ----------
-  const PARTICLES = 3200; // desktop
-  const PARTICLES_MOBILE = 1100; // below 700px wide
-  const FILAMENT_SHARE = 0.38; // share of particles on the threads between clusters
-  const SPEED = 0.00035; // wave speed (per ms); higher = faster breathing
-  const WAVE = 14; // wave amplitude in px
-  const MOUSE_RADIUS = 130; // px
-  const MOUSE_FORCE = 2.4;
-  const RETURN = 0.93; // 0..1, closer to 1 = slower return after the push
-  const ALPHA = 0.32; // base opacity of neutral particles
-  const DOT = 1.4; // particle size in px
-  // Colours come from CSS tokens: --color-text-muted (neutral), --accent, --accent-2.
-  const ACCENT_CLUSTERS = [1, 4]; // cluster indices drawn in --accent
-  const SECOND_CLUSTERS = [6]; // cluster indices drawn in --accent-2 (ultramarine)
-  // Cluster [x, y, radius] in 0..1 of the canvas: stone, wood, metal, glass, textile, bio-based, surfaces.
-  const CLUSTERS = [
-    [0.52, 0.28, 0.07],
-    [0.68, 0.55, 0.09],
-    [0.86, 0.26, 0.06],
-    [0.9, 0.72, 0.07],
-    [0.42, 0.74, 0.06],
-    [0.34, 0.93, 0.045],
-    [0.74, 0.88, 0.05],
-  ] as const;
-  const THREADS = [
-    [0, 1],
-    [1, 2],
-    [1, 3],
-    [1, 4],
-    [0, 5],
-    [4, 5],
-    [3, 6],
-    [4, 6],
-    [0, 2],
-  ] as const;
+  // ---------- Tuning (world units: the hero is 2 × HH high) ----------
+  const PARTICLES = 6000; // desktop
+  const PARTICLES_MOBILE = 2200; // below 700px wide
+  const NARROW_BAND = 110; // px from the bottom of the hero to the web's centre line below 900px
+  const FILAMENT_SHARE = 0.32; // share of particles on the threads between materials
+  const POINT = 1.8; // base dot size in px (scaled by depth and per dot)
+  const FOLD = 0.75; // how far the web folds away from its rest shape
+  const FOLD_SCALE = 0.4; // size of the folds (smaller = bigger folds)
+  const FOLD_SPEED = 0.12;
+  const FLOW = 0.3; // strength of the swirling turbulence
+  const FLOW_SCALE = 0.55;
+  const FLOW_SPEED = 0.08;
+  const HOME_K = 3; // pull back to the (folded) place in the web
+  const DRAG = 2.2;
+  const MAX_SPEED = 7;
+  const MOUSE_RADIUS = 1.1; // particles this close to the cursor are picked up
+  const GRAB = 2.6; // how fast they attach (per second)
+  const RELEASE = 0.35; // how fast they let go (~3 s of following)
+  const FOLLOW_K = 6;
+  const STIR = 1.6; // cursor motion pushes the fluid
+  const ORBIT_OPEN = 0.9; // swarm radius around the cursor
+  const ORBIT_HOLD = 0.25; // ... while the mouse button is held
+  const MEMORY_RATE = 0.06; // clusters you visit stay a little brighter
+  const HH = 3.6;
+  const CAMERA = 10; // perspective: distance of the eye to the web
 
-  // Cluster particle: angle, radius (0..~1), phase. Thread particle: from/to cluster, position, jitter.
-  type Particle = {
-    group: number;
-    from: number;
-    to: number;
-    u: number;
-    v: number;
-    ox: number;
-    oy: number;
+  // Les Couleurs Le Corbusier (as in the prototype). '--token' = read from the site's CSS.
+  const LC = {
+    noirIvoire: '#23232b',
+    blancIvoire: '#ece6d3',
+    ombreNaturelle31: '#4a463f',
+    ombreNaturelleClaire: '#a39c94',
+    vertOliveVif: '#8f8f1a',
   };
+  // One cloud per material category: colour in light / dark theme, intensity, number of sub-clouds.
+  const CATEGORIES = [
+    {
+      name: 'Stone',
+      light: LC.ombreNaturelle31,
+      dark: LC.ombreNaturelleClaire,
+      strength: 0.7,
+      nodes: 5,
+    },
+    { name: 'Wood', light: LC.ombreNaturelleClaire, dark: '#8a8378', strength: 0.9, nodes: 5 },
+    { name: 'Metal', light: '--accent-2', dark: '--accent-2', strength: 0.85, nodes: 4 },
+    { name: 'Glass', light: LC.noirIvoire, dark: LC.blancIvoire, strength: 0.45, nodes: 4 },
+    { name: 'Textile', light: '--accent', dark: '--accent', strength: 1, nodes: 4 },
+    { name: 'Bio-based', light: LC.vertOliveVif, dark: LC.vertOliveVif, strength: 0.75, nodes: 5 },
+    { name: 'Surfaces', light: LC.noirIvoire, dark: LC.blancIvoire, strength: 0.5, nodes: 6 },
+  ];
+  const SHADES = 6; // brightness steps per colour (from page background to full colour)
+
+  type Node = {
+    x: number;
+    y: number;
+    z: number;
+    sigma: number;
+    cat: number;
+    heat: number;
+    mem: number;
+  };
+  type Particle = {
+    hx: number;
+    hy: number;
+    hz: number;
+    x: number;
+    y: number;
+    z: number;
+    vx: number;
+    vy: number;
+    vz: number;
+    ux: number;
+    uy: number;
+    uz: number;
+    attach: number;
+    seed: number;
+    rnd: number;
+    node: Node;
+    sx: number;
+    sy: number;
+    size: number;
+  };
+
+  const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const frac = (v: number) => v - Math.floor(v);
+  const L = (() => {
+    const n = Math.hypot(-0.4, -0.7, 0.55);
+    return [-0.4 / n, -0.7 / n, 0.55 / n] as const;
+  })();
+
+  // Slow, coherent displacement of a home position: the web folds like a sheet of fabric.
+  function fold(x: number, y: number, z: number, t: number): [number, number, number] {
+    const a = x * FOLD_SCALE,
+      b = y * FOLD_SCALE,
+      c = z * FOLD_SCALE,
+      s = t * FOLD_SPEED;
+    return [
+      Math.sin(b * 1.7 + s * 1.3 + c) * Math.cos(a * 0.9 - s) * FOLD,
+      (Math.sin(a * 1.3 + s) + 0.5 * Math.sin(a * 2.9 - b * 1.1 + s * 1.7)) * FOLD * 0.7,
+      Math.sin(a * 1.1 + b * 0.8 - s * 1.2) * Math.cos(b * 1.9 + s * 0.6) * FOLD * 1.4,
+    ];
+  }
+  // Divergence-free swirl (curl of a sum of waves): turbulence that never clumps.
+  function flow(x: number, y: number, t: number): [number, number, number] {
+    const s = t * FLOW_SPEED,
+      X = x * FLOW_SCALE + s,
+      Y = y * FLOW_SCALE - s * 0.8,
+      W = 0.7 * X - 1.3 * Y + s * 2;
+    const dx = Math.cos(X) * Math.cos(Y) + 0.35 * Math.cos(W);
+    const dy = -Math.sin(X) * Math.sin(Y) - 0.65 * Math.cos(W);
+    return [dy * FLOW, -dx * FLOW, Math.sin(X * 0.7 + Y) * FLOW * 0.5];
+  }
+
+  function hex(color: string): [number, number, number] {
+    const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(color.trim());
+    return m
+      ? [parseInt(m[1] ?? '88', 16), parseInt(m[2] ?? '88', 16), parseInt(m[3] ?? '88', 16)]
+      : [136, 136, 136];
+  }
 
   function start(canvas: HTMLCanvasElement, host: HTMLElement, ctx: CanvasRenderingContext2D) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let seed = 7; // seeded random: the same web on every visit
     const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5;
+    const gauss = () =>
+      clamp(Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand()), -3, 3);
     let w = 0,
       h = 0,
+      unit = 1,
       raf = 0,
       visible = true,
       last = 0,
       time = 0;
-    let colors = { muted: '#888', accent: '#d9362b', second: '#2f4bd8' };
-    let particles: Particle[] = [];
-    const mouse = { x: -1e4, y: -1e4 };
-    const glow = CLUSTERS.map(() => 0);
+    let nodes: Node[] = [],
+      particles: Particle[] = [],
+      palette: string[][] = [];
+    const buckets: Particle[][] = Array.from({ length: CATEGORIES.length * SHADES }, () => []);
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, inside: false, hold: 0, down: false };
 
     function build() {
       seed = 7;
-      const n = w < 700 ? PARTICLES_MOBILE : PARTICLES;
-      particles = Array.from({ length: n }, () => {
-        const p = { group: -1, from: 0, to: 0, u: 0, v: 0, ox: 0, oy: 0 };
-        if (rand() < FILAMENT_SHARE) {
-          const [from, to] = THREADS[Math.floor(rand() * THREADS.length)] ?? [0, 1];
-          Object.assign(p, { from, to, u: rand(), v: gauss() * 6 });
-        } else {
-          Object.assign(p, {
-            group: Math.floor(rand() * CLUSTERS.length),
-            u: rand() * Math.PI * 2,
-            v: Math.abs(gauss()) ** 0.8,
-            from: rand() * Math.PI * 2,
-          });
-        }
-        return p;
+      // Below 900px the text spans the width: the web moves into a band under the buttons.
+      const narrow = w < 900,
+        HW = (HH * w) / h,
+        n = CATEGORIES.length;
+      nodes = CATEGORIES.flatMap((c, ci) => {
+        // Desktop: a band across the right side (the text sits left). Phones: low across the width.
+        const cx = narrow
+          ? (-0.8 + (1.6 * (ci + 0.5)) / n) * HW
+          : (-0.1 + (0.94 * (ci + 0.5)) / n) * HW;
+        const cy =
+          (narrow ? HH - NARROW_BAND / unit : 0) + (rand() - 0.5) * HH * (narrow ? 0.2 : 0.7);
+        return Array.from({ length: c.nodes }, () => ({
+          x: cx + gauss() * HW * 0.035,
+          y: cy + gauss() * HH * 0.1,
+          z: gauss() * 0.8,
+          sigma: 0.07 + rand() * 0.13,
+          cat: ci,
+          heat: 0,
+          mem: 0,
+        }));
       });
+      // Each material links to its two nearest neighbours.
+      const links: [Node, Node][] = [];
+      for (const a of nodes) {
+        const near = nodes
+          .filter((b) => b !== a)
+          .sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y));
+        for (const b of near.slice(0, 2))
+          if (!links.some(([p, q]) => p === b && q === a)) links.push([a, b]);
+      }
+      particles = Array.from({ length: w < 700 ? PARTICLES_MOBILE : PARTICLES }, () => {
+        let x: number, y: number, z: number, node: Node;
+        const pick = <T,>(list: T[]) => list[Math.floor(rand() * list.length)];
+        const link = rand() < FILAMENT_SHARE ? pick(links) : undefined;
+        if (link) {
+          const [a, b] = link,
+            t = rand();
+          node = t < 0.5 ? a : b;
+          x = a.x + (b.x - a.x) * t + gauss() * 0.03;
+          y = a.y + (b.y - a.y) * t + gauss() * 0.03;
+          z = a.z + (b.z - a.z) * t + gauss() * 0.03;
+        } else {
+          node = pick(nodes) ??
+            nodes[0] ?? { x: 0, y: 0, z: 0, sigma: 0.2, cat: 0, heat: 0, mem: 0 };
+          x = node.x + gauss() * node.sigma * 1.3;
+          y = node.y + gauss() * node.sigma;
+          z = node.z + gauss() * node.sigma;
+        }
+        const [ux, uy, uz] = [gauss(), gauss(), gauss()],
+          len = Math.hypot(ux, uy, uz) || 1;
+        return {
+          hx: x,
+          hy: y,
+          hz: z,
+          x,
+          y,
+          z,
+          vx: 0,
+          vy: 0,
+          vz: 0,
+          ux: ux / len,
+          uy: uy / len,
+          uz: uz / len,
+          attach: 0,
+          seed: rand(),
+          rnd: rand(),
+          node,
+          sx: 0,
+          sy: 0,
+          size: 0,
+        };
+      });
+      // Reduced motion: one still frame of the folded web.
+      if (still)
+        for (const p of particles) {
+          const [fx, fy, fz] = fold(p.hx, p.hy, p.hz, 0);
+          [p.x, p.y, p.z] = [p.hx + fx, p.hy + fy, p.hz + fz];
+        }
     }
 
+    // Per colour: SHADES steps from the page background to the full colour.
     function readColors() {
       const css = getComputedStyle(document.documentElement);
-      const get = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-      colors = {
-        muted: get('--color-text-muted', colors.muted),
-        accent: get('--accent', colors.accent),
-        second: get('--accent-2', colors.second),
-      };
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const bg = hex(css.getPropertyValue('--color-bg') || '#fafafa');
+      palette = CATEGORIES.map((c) => {
+        const raw = dark ? c.dark : c.light;
+        const base = hex(raw.startsWith('--') ? css.getPropertyValue(raw) : raw);
+        return Array.from({ length: SHADES }, (_, k) => {
+          const u = (0.12 + (0.88 * k) / (SHADES - 1)) * c.strength;
+          return `rgb(${bg.map((b, i) => Math.round(b + ((base[i] ?? b) - b) * u)).join(' ')})`;
+        });
+      });
     }
 
     function resize() {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       const rect = host.getBoundingClientRect();
-      const rebuild = particles.length === 0 || w < 700 !== rect.width < 700;
+      const rebuild = Math.abs(rect.width - w) > 1; // a height change alone (phone URL bar) keeps the web
       w = rect.width;
       h = rect.height;
+      unit = h / 2 / HH;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -113,79 +259,91 @@
       if (still) draw();
     }
 
-    function draw() {
-      const t = time * SPEED;
-      const scale = Math.min(w, h);
-      // Cluster centres drift slowly on their own orbits.
-      const centres = CLUSTERS.map(
-        ([x, y], k) =>
-          [
-            x * w + Math.sin(t * 0.7 + k * 1.9) * 10,
-            y * h + Math.cos(t * 0.5 + k * 2.3) * 8,
-          ] as const,
-      );
-      // The cluster nearest to the mouse lights up; the others fade back.
-      let near = -1,
-        best = MOUSE_RADIUS * 2.2;
-      centres.forEach(([x, y], k) => {
-        const d = Math.hypot(x - mouse.x, y - mouse.y);
-        if (d < best) [best, near] = [d, k];
-      });
-      glow.forEach((g, k) => (glow[k] = g + ((k === near ? 1 : 0) - g) * 0.06));
-
-      ctx.clearRect(0, 0, w, h);
-      for (let pass = -1; pass < CLUSTERS.length; pass++) {
-        const tinted = ACCENT_CLUSTERS.includes(pass) || SECOND_CLUSTERS.includes(pass);
-        ctx.fillStyle = ACCENT_CLUSTERS.includes(pass)
-          ? colors.accent
-          : SECOND_CLUSTERS.includes(pass)
-            ? colors.second
-            : colors.muted;
-        ctx.globalAlpha =
-          pass < 0
-            ? ALPHA * 0.7
-            : Math.min(1, ALPHA + (tinted ? 0.25 : 0) + (glow[pass] ?? 0) * 0.4);
-        const radius = (CLUSTERS[pass]?.[2] ?? 0) * scale;
-        const [cx, cy] = centres[pass] ?? [0, 0];
-        for (const p of particles) {
-          if (p.group !== pass) continue;
-          let x: number, y: number;
-          if (pass < 0) {
-            // Thread between two clusters, sagging and swaying.
-            const [x1, y1] = centres[p.from] ?? [0, 0];
-            const [x2, y2] = centres[p.to] ?? [0, 0];
-            const len = Math.hypot(x2 - x1, y2 - y1) || 1;
-            const side = p.v + Math.sin(p.u * Math.PI) * 18 * Math.sin(t * 0.8 + p.from + p.to);
-            x = x1 + (x2 - x1) * p.u + ((y1 - y2) / len) * side;
-            y = y1 + (y2 - y1) * p.u + ((x2 - x1) / len) * side;
-          } else {
-            const r = p.v * radius * (1 + Math.sin(t * 1.4 + p.from) * 0.08);
-            x = cx + Math.cos(p.u + t * 0.15) * r;
-            y = cy + Math.sin(p.u + t * 0.15) * r * 0.8;
-          }
-          // Fabric-like travelling ripple over the whole web.
-          y +=
-            Math.sin(x * 0.006 + t) * WAVE +
-            Math.sin(x * 0.013 - t * 1.3 + y * 0.004) * WAVE * 0.45;
-          // Mouse push with a soft spring back.
-          const dx = x + p.ox - mouse.x,
-            dy = y + p.oy - mouse.y,
-            d = Math.hypot(dx, dy);
-          if (d < MOUSE_RADIUS && d > 0.1) {
-            const f = (1 - d / MOUSE_RADIUS) * MOUSE_FORCE;
-            p.ox += (dx / d) * f;
-            p.oy += (dy / d) * f;
-          }
-          p.ox *= RETURN;
-          p.oy *= RETURN;
-          ctx.fillRect(x + p.ox, y + p.oy, DOT, DOT);
+    function step(dt: number) {
+      const t = time;
+      // Smooth cursor; its velocity stirs the fluid.
+      const px = mouse.x,
+        py = mouse.y;
+      mouse.x += (mouse.tx - mouse.x) * (1 - Math.pow(0.55, dt * 60));
+      mouse.y += (mouse.ty - mouse.y) * (1 - Math.pow(0.55, dt * 60));
+      mouse.vx += (clamp((mouse.x - px) / dt, -12, 12) - mouse.vx) * 0.3;
+      mouse.vy += (clamp((mouse.y - py) / dt, -12, 12) - mouse.vy) * 0.3;
+      mouse.hold += ((mouse.down ? 1 : 0) - mouse.hold) * Math.min(1, dt * 10);
+      for (const n of nodes) {
+        const near = mouse.inside && Math.hypot(mouse.x - n.x, mouse.y - n.y) < MOUSE_RADIUS * 0.8;
+        n.heat = clamp(n.heat + (near ? 2 : -0.7) * dt);
+        n.mem = Math.min(1, n.mem + n.heat * MEMORY_RATE * dt);
+      }
+      const orbit = ORBIT_OPEN + (ORBIT_HOLD - ORBIT_OPEN) * mouse.hold;
+      for (const p of particles) {
+        const [fx, fy, fz] = fold(p.hx, p.hy, p.hz, t);
+        const [ax0, ay0, az0] = flow(p.x, p.y, t);
+        const home = HOME_K * (1 - p.attach);
+        let ax = ax0 + (p.hx + fx - p.x) * home,
+          ay = ay0 + (p.hy + fy - p.y) * home,
+          az = az0 + (p.hz + fz - p.z) * home;
+        const k = mouse.inside
+          ? 1 - clamp(Math.hypot(mouse.x - p.x, mouse.y - p.y) / MOUSE_RADIUS)
+          : 0;
+        ax += mouse.vx * k * STIR;
+        ay += mouse.vy * k * STIR;
+        p.attach = clamp(p.attach + (k * GRAB - RELEASE) * dt);
+        if (p.attach > 0) {
+          // Attached dots circle the cursor, each on its own tilted orbit.
+          const ang = t * (0.5 + frac(p.seed * 13.7) * 1.3) * (frac(p.seed * 7.3) > 0.5 ? 1 : -1);
+          const c = Math.cos(ang),
+            s = Math.sin(ang),
+            r = orbit * (0.3 + 0.7 * frac(p.seed * 31.1));
+          ax += (mouse.x + (p.ux * c - p.uy * s) * r - p.x) * FOLLOW_K * p.attach;
+          ay += (mouse.y + (p.ux * s + p.uy * c) * r - p.y) * FOLLOW_K * p.attach;
+          az += (p.uz * r - p.z) * FOLLOW_K * p.attach;
         }
+        const drag = Math.exp(-DRAG * (1 + p.attach) * dt);
+        p.vx = (p.vx + ax * dt) * drag;
+        p.vy = (p.vy + ay * dt) * drag;
+        p.vz = (p.vz + az * dt) * drag;
+        const speed = Math.hypot(p.vx, p.vy, p.vz);
+        if (speed > MAX_SPEED) {
+          p.vx *= MAX_SPEED / speed;
+          p.vy *= MAX_SPEED / speed;
+          p.vz *= MAX_SPEED / speed;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
       }
     }
 
+    function draw() {
+      for (const b of buckets) b.length = 0;
+      for (const p of particles) {
+        const s = CAMERA / (CAMERA - p.z); // perspective
+        p.sx = w / 2 + p.x * unit * s;
+        p.sy = h / 2 + p.y * unit * s;
+        p.size = POINT * (0.45 + p.rnd) * s * (1 + p.node.mem * 0.6);
+        // Fake light: dots moving towards the light are brighter; far dots sink into the page.
+        const v = Math.hypot(p.vx, p.vy, p.vz) + 1e-4;
+        const lit = (p.vx * L[0] + p.vy * L[1] + p.vz * L[2]) / v;
+        const fog = clamp((-p.z - 0.6) / 2);
+        const glow = p.node.mem * 0.3 + p.node.heat * 0.25 + p.attach * 0.2;
+        const shade = Math.round(
+          clamp(0.42 + 0.5 * p.rnd + 0.3 * lit - fog * 0.6 + glow) * (SHADES - 1),
+        );
+        buckets[p.node.cat * SHADES + shade]?.push(p);
+      }
+      ctx.clearRect(0, 0, w, h);
+      buckets.forEach((list, i) => {
+        if (!list.length) return;
+        ctx.fillStyle = palette[Math.floor(i / SHADES)]?.[i % SHADES] ?? '#888';
+        for (const p of list) ctx.fillRect(p.sx, p.sy, p.size, p.size);
+      });
+    }
+
     function frame(now: number) {
-      time += Math.min(now - last, 50); // no jump after a pause
+      const dt = Math.min(1 / 30, (now - last) / 1000); // no jump after a pause
       last = now;
+      time += dt;
+      step(dt);
       draw();
       raf = requestAnimationFrame(frame);
     }
@@ -213,10 +371,17 @@
     if (!still) {
       host.addEventListener('pointermove', (e) => {
         const r = host.getBoundingClientRect();
-        mouse.x = e.clientX - r.left;
-        mouse.y = e.clientY - r.top;
+        mouse.tx = (e.clientX - r.left - w / 2) / unit;
+        mouse.ty = (e.clientY - r.top - h / 2) / unit;
+        if (!mouse.inside) [mouse.x, mouse.y, mouse.vx, mouse.vy] = [mouse.tx, mouse.ty, 0, 0];
+        mouse.inside = e.pointerType === 'mouse' || e.pointerType === 'pen';
       });
-      host.addEventListener('pointerleave', () => (mouse.x = mouse.y = -1e4));
+      host.addEventListener('pointerleave', () => (mouse.inside = mouse.down = false));
+      host.addEventListener(
+        'pointerdown',
+        (e) => (mouse.down = !(e.target as Element).closest('a, button')),
+      );
+      window.addEventListener('pointerup', () => (mouse.down = false));
     }
     play();
   }
@@ -234,13 +399,13 @@
     block-size: 100%;
     pointer-events: none;
     /* Fade to the page at the edges and keep the text side (left) calm. */
-    -webkit-mask-image: radial-gradient(ellipse 70% 75% at 62% 50%, #000 35%, transparent 100%);
-    mask-image: radial-gradient(ellipse 70% 75% at 62% 50%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 72% 80% at 64% 50%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 72% 80% at 64% 50%, #000 40%, transparent 100%);
   }
-  @media (max-width: 48rem) {
+  @media (max-width: 56.25rem) {
     .hero-web {
-      -webkit-mask-image: radial-gradient(ellipse 90% 60% at 65% 85%, #000 20%, transparent 100%);
-      mask-image: radial-gradient(ellipse 90% 60% at 65% 85%, #000 20%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 95% 55% at 50% 85%, #000 30%, transparent 100%);
+      mask-image: radial-gradient(ellipse 95% 55% at 50% 85%, #000 30%, transparent 100%);
     }
   }
 </style>

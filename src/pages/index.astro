@@ -368,6 +368,12 @@ const latest = cards[0];
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+  /* Below 900px the text spans the width; the hero web gets its own band underneath. */
+  @media (max-width: 56.25rem) {
+    .hero {
+      padding-block-end: 14rem;
+    }
+  }
   @media (max-width: 30rem) {
     .hero-partner {
       border-radius: var(--radius-md);
@@ -375,7 +381,7 @@ const latest = cards[0];
     }
     .hero {
       min-block-size: 36rem;
-      padding-block: var(--space-7);
+      padding-block-start: var(--space-7);
     }
     .block-head .rule {
       display: none;
