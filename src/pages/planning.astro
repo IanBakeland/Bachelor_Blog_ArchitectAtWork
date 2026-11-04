@@ -1,0 +1,68 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import PlanningApp from '../components/planning/PlanningApp';
+import { CATEGORIES } from '../config/categories';
+import { TASK_STATUSES } from '../config/statuses';
+import { toTaskDTO } from '../actions/tasks';
+import { personOf } from '../lib/people';
+import { planningFromParams } from '../lib/planning/tasks';
+import { db } from '../lib/server/firebase-admin';
+import { listTags } from '../lib/server/repos/tags';
+import { listTasks } from '../lib/server/repos/tasks';
+import { listEntries } from '../lib/server/repos/timeEntries';
+import { listUsers } from '../lib/server/repos/users';
+import { today } from '../lib/time/dates';
+
+const user = Astro.locals.user ?? null;
+const [tasks, users, tags, entries, postsSnap] = await Promise.all([
+  listTasks(),
+  listUsers(),
+  listTags(),
+  listEntries(),
+  db.collection('posts').select('title', 'slug', 'status').get(),
+]);
+const minutesByTask: Record<string, number> = {};
+for (const e of entries)
+  if (e.taskId) minutesByTask[e.taskId] = (minutesByTask[e.taskId] ?? 0) + e.durationMinutes;
+// Visitors never see draft titles.
+const posts = postsSnap.docs
+  .filter((d) => user || d.get('status') === 'published')
+  .map((d) => ({
+    id: d.id,
+    title:
+      String(d.get('title') || 'Untitled') + (d.get('status') === 'published' ? '' : ' (draft)'),
+    ...(d.get('status') === 'published' ? { slug: String(d.get('slug')) } : {}),
+  }));
+const initial = planningFromParams(
+  Astro.url.searchParams,
+  CATEGORIES.map((c) => c.id),
+  TASK_STATUSES.map((s) => s.id),
+);
+---
+
+<AppLayout title="Planning" description="What the Architect@work thesis team is working on.">
+  <header class="head">
+    <p class="eyebrow">Planning</p>
+    <h1>Tasks</h1>
+    <p class="lede">Not started, in progress, done. Updated by the team as they work.</p>
+  </header>
+  <PlanningApp
+    client:load
+    tasks={tasks.map(toTaskDTO)}
+    people={users.map((u) => ({ id: u.id, active: u.active, ...personOf(u) }))}
+    tags={tags.map((t) => ({ id: t.id, name: t.name, color: t.color }))}
+    posts={posts}
+    minutesByTask={minutesByTask}
+    me={user?.uid ?? null}
+    today={today()}
+    initial={initial}
+  />
+</AppLayout>
+
+<style>
+  .head {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+  }
+</style>

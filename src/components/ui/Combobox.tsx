@@ -100,7 +100,10 @@ export function Combobox({
     } else if (e.key === 'Enter' && open) {
       e.preventDefault();
       void choose(rows[active]);
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' && open) {
+      // Close only the list; inside a <dialog> Escape would otherwise close the whole dialog.
+      e.preventDefault();
+      e.stopPropagation();
       setOpen(false);
     } else if (e.key === 'Backspace' && query === '' && value.length > 0) {
       onChange(value.slice(0, -1));

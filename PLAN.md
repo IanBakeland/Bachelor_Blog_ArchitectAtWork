@@ -133,11 +133,11 @@
   - Do: `/time-tracking`. Filters: date range (this week / this month / all / custom) and member. Blocks: team total + per-member totals (with personal colours); a **weekly bar chart** stacked per member (SVG); hours per month; hours per category (UX/Design/Development); a **daily activity table** (rows = days, columns = members, cells = hours, totals row/column); and the entries list (sortable, linked post/task, edit/delete for editors). Add a CSV export of the filtered entries (useful for the thesis appendix).
   - Done when: an integration test seeds known entries and asserts every displayed total. Charts have accessible text alternatives.
 
-- [ ] **5.4 Task CRUD**
+- [x] **5.4 Task CRUD**
   - Do: actions `createTask`, `updateTask`, `moveTask` (status + order) and `deleteTask`. A TaskDialog with title, description, status, assignees (multi), category, tags (inline create), start/due date, related post, estimate (DurationInput), actual time (derived, read-only, with a "Log time" button).
   - Done when: e2e tests create, edit and delete with confirmation, and an anonymous visitor sees tasks read-only (no drag and drop, no edit buttons).
 
-- [ ] **5.5 Planning views**
+- [x] **5.5 Planning views**
   - Do: `/planning?view=board|list|calendar`. **Board:** 3 columns with counts, task cards (title, category colour, tags, assignee avatars, due date with overdue styling, time logged / estimate), `@dnd-kit` drag between and within columns with optimistic update + rollback + toast on failure, keyboard drag support, and inline "+ Add task" per column. **List:** a sortable table (task, status, assignees, tags, due date) with an inline status change. **Calendar/timeline:** a month grid by due date plus an "upcoming 14 days" list (keep it simple). Shared filters: category, tag, assignee (including "My tasks"), status, and search, all synced to the URL.
   - Done when: e2e drags a task from Not started → In progress → Done and the status persists after reload. Filters work in all views.
 

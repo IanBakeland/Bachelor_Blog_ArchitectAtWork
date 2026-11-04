@@ -35,13 +35,28 @@ export async function createTask(data: TaskWrite): Promise<string> {
   return ref.id;
 }
 
+/** Optional fields that must be removed (not kept) when cleared in the dialog. */
+const CLEARABLE = [
+  'category',
+  'dueDate',
+  'startDate',
+  'relatedPostId',
+  'estimatedMinutes',
+] as const;
+
 export async function updateTask(
   id: string,
   data: Partial<Omit<TaskWrite, 'createdBy'>>,
 ): Promise<void> {
+  const cleared = Object.fromEntries(
+    CLEARABLE.filter((k) => k in data && data[k] === undefined).map((k) => [
+      k,
+      FieldValue.delete(),
+    ]),
+  );
   await tasks()
     .doc(id)
-    .update(defined({ ...data, updatedAt: FieldValue.serverTimestamp() }));
+    .update({ ...defined(data), ...cleared, updatedAt: FieldValue.serverTimestamp() });
 }
 
 export async function deleteTask(id: string): Promise<void> {

@@ -192,7 +192,7 @@ test.describe('as editor', () => {
   test('a future date needs confirmation', async ({ page }) => {
     await page.goto('/time-tracking');
     await islands(page);
-    await page.keyboard.press('t');
+    await page.locator('.time__actions').getByRole('button', { name: 'Log time' }).click();
     const dialog = page.getByRole('dialog', { name: 'Log time' });
     await expect(dialog.getByLabel('Hours')).toBeFocused();
     await page.keyboard.type('1');
