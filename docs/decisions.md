@@ -206,3 +206,9 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - The "hide draft titles from visitors" filter was duplicated in `planning.astro` and `time-tracking.astro`, which queried Firestore directly. It now lives once in `listPostLinks(includeDrafts)` in `src/lib/server/repos/posts.ts` (layering rule: pages → repositories).
 
 **To repeat after deploy (7.4):** the anonymous REST write/draft-read attempts against production (`firestore.googleapis.com`) once the rules are deployed, and the cookie flags on the HTTPS domain.
+
+## 2026-11-04 — Pin `jose` 5 under `jwks-rsa` (npm override)
+
+- **Decision:** `package.json` `overrides: { "jwks-rsa": { "jose": "^5.10.0" } }`.
+- **Reason:** on Vercel every request failed with `ERR_REQUIRE_ESM`: `firebase-admin` → `jwks-rsa@4` does `require('jose')`, and jose 6 is ESM-only. Node 22 can `require()` ESM locally, but Vercel's function loader can't. jose 5 ships a CommonJS build and has the same `importJWK`/`exportSPKI` API that jwks-rsa uses. Reproduced locally with `node --no-experimental-require-module`.
+- **Alternatives:** bundling firebase-admin into the server build (heavy, gRPC issues); waiting for an upstream fix. Remove the override once Vercel's runtime supports `require(esm)` or jwks-rsa ships CJS-compatible.
