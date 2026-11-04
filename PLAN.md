@@ -173,7 +173,7 @@
 
 ## Phase 7 — Testing, polish and deploy
 
-- [ ] **7.1 Full workflow e2e suite**
+- [x] **7.1 Full workflow e2e suite**
   - Do: Playwright specs for login per account (Ian, Luna, Indi), create/edit/publish a post with every formatting feature, inline tag creation, image upload (cover + inline), the filter/search matrix, quick time log, the board drag and drop, anonymous read-only checks (all public pages load, no edit UI, actions rejected), and drafts hidden from anonymous visitors everywhere (lists, counts, search, export).
   - Done when: everything is green locally against the emulators.
 

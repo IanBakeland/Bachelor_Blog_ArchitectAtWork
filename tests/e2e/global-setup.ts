@@ -9,6 +9,12 @@ export const E2E_EDITOR_EMAIL = 'e2e-editor@example.test';
 export const E2E_LOGOUT_EMAIL = 'e2e-logout@example.test';
 /** An account WITHOUT the editor claim, e.g. someone who signed up via the public API key. */
 export const E2E_OUTSIDER_EMAIL = 'e2e-outsider@example.test';
+/** One account per team member, to prove each logs in separately (names prefixed: never the real accounts). */
+export const E2E_TEAM = [
+  { email: 'e2e-ian@example.test', fullName: 'E2E Ian', thesisRole: 'Development' },
+  { email: 'e2e-luna@example.test', fullName: 'E2E Luna', thesisRole: 'UX' },
+  { email: 'e2e-indi@example.test', fullName: 'E2E Indi', thesisRole: 'Design' },
+] as const;
 
 async function upsert(email: string, password: string, displayName: string): Promise<string> {
   const auth = getAuth();
@@ -27,17 +33,18 @@ export default async function globalSetup() {
   });
   const password = randomBytes(12).toString('base64url');
 
-  for (const [email, fullName] of [
-    [E2E_EDITOR_EMAIL, 'E2E Editor'],
-    [E2E_LOGOUT_EMAIL, 'E2E Logout'],
-  ] as const) {
+  for (const { email, fullName, thesisRole } of [
+    { email: E2E_EDITOR_EMAIL, fullName: 'E2E Editor', thesisRole: 'Development' },
+    { email: E2E_LOGOUT_EMAIL, fullName: 'E2E Logout', thesisRole: 'Development' },
+    ...E2E_TEAM,
+  ]) {
     const uid = await upsert(email, password, 'E2E');
     await getAuth().setCustomUserClaims(uid, { role: 'editor' });
     await getFirestore().doc(`users/${uid}`).set(
       {
         displayName: 'E2E',
         fullName,
-        thesisRole: 'Development',
+        thesisRole,
         role: 'editor',
         initials: 'E2',
         color: 'ian',

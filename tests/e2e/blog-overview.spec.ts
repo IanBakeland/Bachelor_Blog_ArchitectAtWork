@@ -165,3 +165,12 @@ test('gallery view and the "no match" state', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBe(0);
 });
+
+test('date range filter (from/to are inclusive) with a removable chip', async ({ page }) => {
+  await page.goto(`/blog?q=${RUN}&from=2026-10-29&to=2026-10-30`);
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+  await expect(count(page)).toHaveText('2'); // Journey (29 Oct) + Prototype (30 Oct)
+  await page.getByRole('button', { name: /^Remove filter From / }).click();
+  await expect(count(page)).toHaveText('3'); // + Stakeholders (28 Oct)
+  await expect(page).not.toHaveURL(/from=/);
+});
