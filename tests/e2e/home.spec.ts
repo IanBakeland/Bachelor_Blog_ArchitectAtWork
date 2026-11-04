@@ -118,9 +118,13 @@ test('the newest published post is listed, drafts are not', async ({ page }) => 
   await page.goto('/');
   await expect(page.locator('.post-card__title', { hasText: `${RUN} published` })).toBeVisible();
   await expect(page.getByText(`${RUN} draft`)).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Explore the blog →' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Read the latest post' })).toHaveAttribute(
     'href',
-    '/blog',
+    /^\/blog\/./,
+  );
+  await expect(page.getByRole('link', { name: 'About the project' })).toHaveAttribute(
+    'href',
+    '#about',
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });

@@ -1,43 +1,103 @@
+/* Rounded card: soft lift on hover, accent-soft border, the cover zooms in slightly. */
 .post-card {
+  position: relative;
   display: grid;
-  gap: var(--space-3);
-  align-content: start;
+  grid-template-rows: auto 1fr auto;
+  block-size: 100%;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    translate var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.post-card:hover,
+.post-card:has(:focus-visible) {
+  translate: 0 -3px;
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  box-shadow: var(--shadow-md);
 }
 .post-card__link {
   display: grid;
-  gap: var(--space-3);
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  color: inherit;
   text-decoration: none;
+}
+/* The whole card is clickable; the focus ring goes around the card. */
+.post-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.post-card__link:focus-visible {
+  outline: none;
+}
+.post-card:has(.post-card__link:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
 }
 .post-card__cover {
   inline-size: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  border: var(--border);
-  border-radius: var(--radius-2);
+  background-color: var(--color-sunken);
+  transition: scale 400ms var(--ease);
+}
+.post-card:hover .post-card__cover {
+  scale: 1.03;
 }
 .post-card__cover--empty {
   display: block;
-  background-color: var(--color-sunken);
-  background-image: linear-gradient(var(--color-rule) 1px, transparent 1px);
-  background-size: 100% 1.5rem;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--color-text) 16%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 14px 14px;
 }
 .post-card__body {
+  position: relative; /* above the zooming cover */
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  align-content: start;
   justify-items: start;
+  padding: var(--space-5) var(--space-5) var(--space-3);
+  background: var(--color-surface);
+}
+.post-card__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
 }
 .post-card__title {
   margin: 0;
-  font-family: var(--font-display);
   font-size: var(--step-2);
-  line-height: var(--leading-tight);
-}
-.post-card__link:hover .post-card__title {
-  text-decoration: underline;
+  line-height: 1.2;
 }
 .post-card__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
   color: var(--color-text-muted);
   font-size: var(--step--1);
+  line-height: var(--leading-body);
+}
+.post-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-5) var(--space-5);
 }
 .post-card__meta,
 .post-card__tags {
@@ -45,4 +105,62 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* Featured (newest) post: cover beside the text on wide screens. */
+.post-card--featured {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+}
+.post-card--featured .post-card__link {
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+}
+.post-card--featured .post-card__cover {
+  grid-row: 1 / -1;
+  block-size: 100%;
+  aspect-ratio: auto;
+  min-block-size: 20rem;
+}
+.post-card--featured .post-card__body {
+  align-content: center;
+  padding: var(--space-7) var(--space-6) var(--space-3);
+}
+.post-card--featured .post-card__title {
+  font-size: var(--step-4);
+}
+.post-card--featured .post-card__excerpt {
+  font-size: var(--step-0);
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+.post-card--featured .post-card__foot {
+  grid-column: 2;
+  grid-row: 2;
+  padding-inline: var(--space-6);
+  padding-block-end: var(--space-6);
+}
+@media (max-width: 48rem) {
+  .post-card--featured {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+  }
+  .post-card--featured .post-card__link {
+    grid-row: span 2;
+  }
+  .post-card--featured .post-card__cover {
+    grid-row: auto;
+    aspect-ratio: 16 / 10;
+    min-block-size: 0;
+  }
+  .post-card--featured .post-card__body {
+    padding: var(--space-5) var(--space-5) var(--space-3);
+  }
+  .post-card--featured .post-card__foot {
+    grid-column: auto;
+    grid-row: auto;
+    padding: var(--space-3) var(--space-5) var(--space-5);
+  }
 }

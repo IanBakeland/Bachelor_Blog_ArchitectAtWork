@@ -310,11 +310,14 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
         </ol>
       ) : (
         <ul className="post-grid">
-          {results.map((p) => {
+          {results.map((p, i) => {
             const author = personById.get(p.authorId);
+            // The newest post is shown larger, but only in the default newest-first order.
+            const featured = i === 0 && f.sort === 'newest' && results.length > 1;
             return (
-              <li key={p.id}>
+              <li key={p.id} className={featured ? 'post-grid__featured' : undefined}>
                 <PostCard
+                  featured={featured}
                   headingLevel={2}
                   post={{
                     ...p,

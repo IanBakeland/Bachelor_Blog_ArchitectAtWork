@@ -13,7 +13,7 @@
   background: var(--btn-bg);
   color: var(--btn-fg);
   border: 1px solid var(--btn-border);
-  border-radius: var(--radius-2);
+  border-radius: var(--radius-full);
   font-family: var(--font-body);
   font-size: var(--step--1);
   font-weight: 500;
@@ -24,7 +24,12 @@
   transition:
     background-color var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    translate var(--dur-fast) var(--ease),
     opacity var(--dur-fast) var(--ease);
+}
+.btn:active:not(:disabled, [aria-disabled='true']) {
+  translate: 0 1px;
 }
 .btn:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--btn-hover);
@@ -43,7 +48,14 @@
   --btn-bg: var(--color-text);
   --btn-fg: var(--color-text-inverse);
   --btn-border: var(--color-text);
-  --btn-hover: var(--color-text-muted);
+  --btn-hover: color-mix(in srgb, var(--color-text) 82%, var(--color-bg));
+}
+/* Accent call to action: used once or twice per page at most (hero, empty states). */
+.btn--accent {
+  --btn-bg: var(--accent);
+  --btn-fg: var(--accent-ink);
+  --btn-border: var(--accent);
+  --btn-hover: color-mix(in srgb, var(--accent) 88%, var(--color-text));
 }
 .btn--secondary {
   --btn-bg: var(--color-surface);

@@ -29,8 +29,10 @@
   inline-size: auto;
 }
 .explorer__filters {
-  border-block: var(--border);
-  padding-block: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-md);
 }
 .explorer__filters > summary {
   display: inline-flex;
@@ -46,15 +48,15 @@
   min-inline-size: 1.25rem;
   block-size: 1.25rem;
   padding-inline: var(--space-1);
-  background: var(--color-text);
-  color: var(--color-text-inverse);
-  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius-full);
   font-family: var(--font-mono);
   font-size: var(--step--2);
 }
 .explorer__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
   gap: var(--space-5);
   padding-block: var(--space-4) var(--space-2);
 }
@@ -92,13 +94,12 @@
   padding: 0 var(--space-3);
   background: transparent;
   border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-2);
+  border-radius: var(--radius-full);
   color: var(--color-text-muted);
   font-size: var(--step--1);
 }
 .person-toggle {
   padding-inline-start: var(--space-1);
-  border-radius: 999px;
 }
 .preset {
   min-block-size: 1.75rem;
@@ -112,8 +113,9 @@
 }
 .cat-toggle::before {
   content: '';
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
   background: var(--cat-color);
 }
 .cat-toggle--ux {
@@ -162,6 +164,9 @@
   padding: 0;
   list-style: none;
 }
+.post-grid > .post-grid__featured {
+  grid-column: 1 / -1;
+}
 .filter-chip {
   display: inline-flex;
   align-items: center;
@@ -169,7 +174,7 @@
   padding: 0.15rem var(--space-1) 0.15rem var(--space-3);
   background: var(--color-sunken);
   border: var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   font-size: var(--step--1);
 }
 .filter-chip button {
@@ -204,26 +209,45 @@
 /* List view: dense rows */
 .post-list {
   margin: 0;
-  padding: 0;
+  padding: var(--space-2);
   list-style: none;
-  border-block-start: 1px solid var(--color-text);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 .post-row {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 9rem 9rem 7rem 5rem;
   gap: var(--space-4);
   align-items: center;
-  padding-block: var(--space-3);
-  border-block-end: var(--border);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.post-row + .post-row {
+  border-block-start: var(--border);
+}
+.post-row:hover {
+  background: var(--color-sunken);
 }
 .post-row__title {
-  font-family: var(--font-display);
   font-size: var(--step-1);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: var(--leading-snug);
   text-decoration: none;
 }
-.post-row__title:hover {
-  text-decoration: underline;
+/* Whole row is clickable. */
+.post-row__title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.post-row:hover .post-row__title {
+  color: var(--accent-text);
 }
 .post-row .category-badge {
   justify-self: start;

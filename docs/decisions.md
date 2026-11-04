@@ -212,3 +212,11 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Decision:** `package.json` `overrides: { "jwks-rsa": { "jose": "^5.10.0" } }`.
 - **Reason:** on Vercel every request failed with `ERR_REQUIRE_ESM`: `firebase-admin` → `jwks-rsa@4` does `require('jose')`, and jose 6 is ESM-only. Node 22 can `require()` ESM locally, but Vercel's function loader can't. jose 5 ships a CommonJS build and has the same `importJWK`/`exportSPKI` API that jwks-rsa uses. Reproduced locally with `node --no-experimental-require-module`.
 - **Alternatives:** bundling firebase-admin into the server build (heavy, gRPC issues); waiting for an upstream fix. Remove the override once Vercel's runtime supports `require(esm)` or jwks-rsa ships CJS-compatible.
+
+## 2026-11-04 — Redesign: "Thesis Blog"
+
+- **Decision:** new look and branding at the team's request: name "Thesis Blog" (× Architect at Work), Geist / Geist Mono / Instrument Serif (accent word), neutral cool palette with one vermilion accent (`--accent`), rounded radius scale (8/14/22px + pills), soft shadows, floating glass navbar, Canvas 2D "data web" hero, featured newest post, reading progress, code copy button, prev/next post links. AGENTS.md §8 and `docs/design-system.md` rewritten.
+- **Reason:** the "lab notebook" look (serif, beige paper, 2–6px radii, ink rules) felt dated and too sharp to the team. Content, routes and functionality stay the same.
+- **Kept on purpose:** semantic token names (`--color-bg` etc.) so the ~2,500 lines of component CSS restyle through tokens; category and status colours (they encode meaning in charts and the board); plain CSS only. The blog overview still defaults to the list view (functionality unchanged); the gallery shows the newest post as a wide card.
+- **Reading progress and section reveals** use CSS scroll-driven animations (`animation-timeline`), no JS; browsers without support simply show no bar/fade.
+- **Alternatives:** Three.js for the hero (rejected: a large dependency for ~3,000 dots); a JS scroll listener for the progress bar (rejected: CSS does it).

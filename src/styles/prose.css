@@ -1,8 +1,16 @@
 /* Long-form post body (published posts and the TipTap editor). */
 .prose {
   max-inline-size: var(--reading-max);
-  font-size: var(--step-0);
-  line-height: var(--leading-body);
+  font-size: var(--text-prose);
+  line-height: var(--leading-prose);
+}
+
+.prose a {
+  color: var(--accent-text);
+  text-decoration-color: color-mix(in srgb, var(--accent-text) 40%, transparent);
+}
+.prose a:hover {
+  text-decoration-color: currentColor;
 }
 
 .prose > * + * {
@@ -37,12 +45,12 @@
 }
 
 .prose blockquote {
-  padding-inline-start: var(--space-5);
-  border-inline-start: 2px solid var(--color-text);
-  font-family: var(--font-display);
+  padding: var(--space-3) var(--space-5);
+  background: var(--accent-soft);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
   font-size: var(--step-1);
   line-height: var(--leading-snug);
-  font-style: italic;
 }
 
 .prose :not(pre) > code {
@@ -56,7 +64,7 @@
   overflow-x: auto;
   background: var(--color-sunken);
   border: var(--border);
-  border-radius: var(--radius-2);
+  border-radius: var(--radius-md);
   font-size: var(--step--1);
   line-height: 1.55;
 }
@@ -68,7 +76,8 @@
 .prose figcaption {
   margin-block-start: var(--space-2);
   font-family: var(--font-mono);
-  font-size: var(--step--1);
+  font-size: var(--step--2);
+  text-align: center;
   color: var(--color-text-muted);
 }
 
@@ -88,7 +97,7 @@
 
 .prose th {
   font-weight: 600;
-  border-block-end: 1px solid var(--color-text);
+  border-block-end: var(--border-strong);
 }
 
 .prose hr {
@@ -113,7 +122,7 @@
   inline-size: 1rem;
   block-size: 1rem;
   margin: 0;
-  accent-color: var(--color-text);
+  accent-color: var(--accent);
 }
 .prose li[data-type='taskItem'] > div {
   flex: 1;
@@ -127,7 +136,7 @@
 .prose figure img {
   inline-size: 100%;
   border: var(--border);
-  border-radius: var(--radius-2);
+  border-radius: var(--radius-md);
 }
 .prose figure[data-width='25'] {
   inline-size: 25%;

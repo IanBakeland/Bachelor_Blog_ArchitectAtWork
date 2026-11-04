@@ -16,6 +16,8 @@ for (const width of widthList.split(',').map(Number)) {
   const page = await browser.newPage({
     viewport: { width, height },
     colorScheme: scheme,
+    // Scroll-driven reveals only finish in the real viewport; reduced motion shows every section.
+    reducedMotion: 'reduce',
     storageState: process.env.AUTH_STATE || undefined,
   });
   const errors: string[] = [];

@@ -264,18 +264,18 @@ View state (filters, view mode, search) lives in **URL query params**, so links 
 
 ## 8. Design direction
 
-**Concept: "thesis lab notebook".** It should feel editorial, calm and precise, like a well-typeset research journal with a quiet grid. It must **not** look like a generic SaaS or admin dashboard.
+**Concept: "Thesis Blog".** Modern, calm, architectural and refined, a little playful in the hero, never busy. Redesigned on 2026-11-04 at the team's request (replaces the earlier "lab notebook" direction; see `docs/decisions.md`). Full reference: `docs/design-system.md`.
 
-- **Desktop-first, tuned for 1440px.** Content max-width about 1200px. Reading column for posts about 68ch. Must remain usable on tablet and phone (reading posts, checking tasks, adding time).
-- **Typography carries the design.** A characterful serif for display headings (for example *Newsreader*, *Fraunces* or *Instrument Serif*), a highly readable sans for UI and body (for example *IBM Plex Sans*, *Geist* or *Source Sans 3*), and a mono for metadata such as dates, durations and tags (for example *IBM Plex Mono* or *JetBrains Mono*). Use a modular type scale defined in tokens. Long-form `prose.css` must be excellent: line-height about 1.65, good heading rhythm, styled tables, code, quotes and captions.
-- **Colour:** warm off-white "paper" background, near-black "ink" text, and hairline borders. **One accent colour per primary category**, used consistently everywhere (chips, chart bars, Kanban labels). For example UX = deep teal, Design = vermilion/coral, Development = indigo. Status colours: Not started = neutral grey, In progress = amber, Done = green. Each person also gets a personal colour for avatars and charts. All colours are tokens in `src/styles/tokens.css`. Check AA contrast.
-- **Shape and detail:** small radii (2 to 6px). Use 1px borders and separators rather than shadows and floating cards. A subtle grid/ruled-line motif or a timeline graphic in the hero is the "interesting but restrained" detail. Use whitespace generously.
-- **Avoid:** gradients, glassmorphism, oversized rounded cards everywhere, emoji-heavy UI, gratuitous animation (only short 120–200ms transitions for state changes; respect `prefers-reduced-motion`), and cluttered or multi-level navigation.
-- **Navigation:** one top bar with Home · Blog · Planning · Time Tracking. On the right for editors: "+ New post", "+ Log time" and an account menu (avatar/initials → Profile, Drafts, Log out). Visitors who are not logged in get only a discreet "Team login" link. Highlight the active route.
-- **Light and dark theme.** Dark follows the system setting by default, with a toggle in the header that saves the visitor's choice. Dark only overrides semantic tokens (see `docs/design-system.md`).
-- Write the system down in `docs/design-system.md` and build a hidden `/dev/ui` page (editor only) that shows every UI component, for visual QA.
-
----
+- **Branding:** the site is called **Thesis Blog**, always with a clear link to the partner: wordmark `TB` monogram + "Thesis Blog" + a `× Architect@Work` pill; the hero says "in collaboration with Architect at Work". Academic year 2026–2027 (`SITE.academicYear`).
+- **Desktop-first, tuned for 1440px**, usable at 375/768. Content max-width about 1200px, reading column about 68ch.
+- **Typography:** Geist for headings (600, tight tracking) and body, Geist Mono for metadata (uppercase + tracking for labels), Instrument Serif italic for one accent word in the hero only. Article body 17–18px, line-height 1.7.
+- **Colour:** neutral cool base (`#fafafa` / `#0b0b0e`) and **one** vermilion accent, used sparingly (links, active nav, focus, small details, hero). Category and status colours stay because they carry meaning; the primary category and free tags must always look different. All colours are tokens; contrast is tested.
+- **Shape:** radius tokens 8 / 14 / 22px and pills for buttons, tags and badges. Soft shadows in light mode, borders + lighter surfaces in dark. No hard black rules.
+- **Navigation:** a floating, sticky glass bar (rounded, `backdrop-filter: blur(12px)`) with Home · Blog · Planning · Time Tracking; for editors "+ New post", "+ Log time" and the account menu; visitors get a discreet "Team login". Active route = accent-soft pill.
+- **Hero:** the animated "data web" canvas (`HeroWeb.astro`), the only heavy animation on the site. Elsewhere the motif returns only as a static dot grid.
+- **Motion:** 150–250ms ease-out transitions, CSS fade-in on scroll, always respecting `prefers-reduced-motion`.
+- **Light and dark theme.** Dark follows the system by default; the header toggle saves the choice; no flash on load. Dark only overrides semantic tokens.
+- `/dev/ui` (editor only) shows every UI component for visual QA.
 
 ## 9. Notion migration rules
 

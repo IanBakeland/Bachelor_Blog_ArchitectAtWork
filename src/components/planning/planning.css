@@ -17,8 +17,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding-block: var(--space-3);
-  border-block: var(--border);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
 }
 .planning__select {
   inline-size: auto;
@@ -75,7 +77,7 @@
   padding: var(--space-3);
   background: var(--color-sunken);
   border: var(--border);
-  border-radius: var(--radius-3);
+  border-radius: var(--radius-lg);
   transition: border-color var(--dur-fast) var(--ease);
 }
 .board__column.is-over {
@@ -197,7 +199,7 @@ button.task-card__title:hover {
   vertical-align: middle;
 }
 .task-table thead th {
-  border-block-end: 1px solid var(--color-text);
+  border-block-end: var(--border-strong);
 }
 .task-table th button {
   padding: 0;

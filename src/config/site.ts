@@ -1,6 +1,11 @@
 export const SITE = {
-  name: 'Bachelorproef Blog: Architect@work',
-  shortName: 'Architect@work',
+  name: 'Thesis Blog',
+  partner: 'Architect at Work',
+  partnerUrl: 'https://www.architectatwork.com',
+  repoUrl: 'https://github.com/IanBakeland/Bachelor_Blog_ArchitectAtWork',
+  academicYear: '2026–2027',
+  description:
+    "A bachelor's thesis in collaboration with Architect at Work: research, design and code, documented week by week.",
   school: 'Howest · DEVINE',
   /** The research question (from the team's Notion stakeholder post). */
   researchQuestion:

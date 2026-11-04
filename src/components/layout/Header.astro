@@ -30,8 +30,14 @@ const person = user && {
 
 <header class="site-header">
   <div class="container bar">
-    <a href="/" class="wordmark">
-      Architect<span class="at">@</span>work
+    <a href="/" class="wordmark" aria-label={`${SITE.name}, ${SITE.partner}: home`}>
+      <span class="mark" aria-hidden="true">
+        TB
+      </span>
+      <span class="name">{SITE.name}</span>
+      <span class="partner" aria-hidden="true">
+        × Architect@Work
+      </span>
     </a>
 
     <nav class="nav" aria-label="Main">
@@ -137,29 +143,58 @@ const person = user && {
 </script>
 
 <style>
+  /* Floating glass bar: sticky, rounded, blurred, half-transparent. */
   .site-header {
     position: sticky;
     inset-block-start: 0;
     z-index: 40;
-    background: var(--color-bg);
-    border-block-end: var(--border);
+    padding-block-start: var(--space-3);
   }
   .bar {
     display: flex;
     align-items: center;
-    gap: var(--space-6);
-    block-size: var(--header-h);
+    gap: var(--space-5);
+    block-size: calc(var(--header-h) - var(--space-3) * 2);
+    padding-inline: var(--space-3) var(--space-2);
+    background: var(--color-glass);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+    border: var(--border);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-md);
   }
   .wordmark {
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text);
     text-decoration: none;
     white-space: nowrap;
   }
-  .at {
-    color: var(--cat-design);
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: var(--radius-sm);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  .name {
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
+  }
+  .partner {
+    padding: 0.15rem var(--space-2);
+    border: var(--border);
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.02em;
   }
   .nav ul,
   .menu-panel ul {
@@ -172,24 +207,25 @@ const person = user && {
   .nav a,
   .menu-panel nav a {
     display: block;
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-full);
     color: var(--color-text-muted);
     font-size: var(--step--1);
     font-weight: 500;
     text-decoration: none;
-    transition: color var(--dur-fast) var(--ease);
+    transition:
+      color var(--dur-fast) var(--ease),
+      background-color var(--dur-fast) var(--ease);
   }
   .nav a:hover,
   .menu-panel nav a:hover {
     color: var(--color-text);
+    background: var(--color-sunken);
   }
   .nav a[aria-current='page'],
   .menu-panel nav a[aria-current='page'] {
-    color: var(--color-text);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.45em;
+    color: var(--accent-text);
+    background: var(--accent-soft);
   }
   .actions {
     display: flex;
@@ -198,8 +234,13 @@ const person = user && {
     margin-inline-start: auto;
   }
   .team-login {
+    padding-inline: var(--space-2);
     font-size: var(--step--1);
     color: var(--color-text-muted);
+    text-decoration: none;
+  }
+  .team-login:hover {
+    color: var(--color-text);
   }
   .account-button {
     padding: 0;
@@ -214,8 +255,9 @@ const person = user && {
     padding: var(--space-2);
     background: var(--color-surface);
     color: var(--color-text);
-    border: 1px solid var(--color-rule-strong);
-    border-radius: var(--radius-3);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
   }
   .account-menu {
     position: fixed;
@@ -229,7 +271,7 @@ const person = user && {
     padding: var(--space-2) var(--space-3);
     background: none;
     border: 0;
-    border-radius: var(--radius-1);
+    border-radius: var(--radius-sm);
     color: var(--color-text);
     font-size: var(--step--1);
     text-align: start;
@@ -248,11 +290,9 @@ const person = user && {
 
   .menu-panel {
     position: fixed;
-    inset: var(--header-h) 0 auto 0;
+    inset: calc(var(--header-h) + var(--space-1)) var(--gutter) auto var(--gutter);
     inline-size: auto;
-    padding: var(--space-4) var(--gutter) var(--space-5);
-    border-inline: 0;
-    border-radius: 0;
+    padding: var(--space-4) var(--space-4) var(--space-5);
   }
   .menu-panel ul {
     flex-direction: column;
@@ -279,6 +319,11 @@ const person = user && {
     }
     .narrow-only {
       display: inline-flex;
+    }
+  }
+  @media (max-width: 30rem) {
+    .partner {
+      display: none;
     }
   }
 </style>

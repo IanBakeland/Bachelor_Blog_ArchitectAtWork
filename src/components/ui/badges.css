@@ -3,9 +3,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0.15rem var(--space-2);
-  border: 1px solid currentColor;
-  border-radius: var(--radius-1);
+  padding: 0.15rem var(--space-3) 0.15rem var(--space-2);
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: var(--radius-full);
   font-family: var(--font-mono);
   font-size: var(--step--2);
   font-weight: 500;
@@ -16,8 +16,9 @@
 }
 .category-badge::before {
   content: '';
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
   background: currentColor;
 }
 .category-badge--ux {
@@ -38,8 +39,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 0.1rem var(--space-2);
-  border-radius: var(--radius-3);
+  padding: 0.1rem var(--space-3);
+  border-radius: var(--radius-full);
   background: var(--tag-bg, var(--tag-stone));
   color: var(--tag-ink, var(--tag-stone-ink));
   font-size: var(--step--1);
@@ -71,8 +72,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0.1rem var(--space-2);
-  border-radius: var(--radius-2);
+  padding: 0.1rem var(--space-3) 0.1rem var(--space-2);
+  border-radius: var(--radius-full);
   font-size: var(--step--1);
   font-weight: 500;
   line-height: 1.5;

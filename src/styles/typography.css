@@ -1,15 +1,14 @@
-/* Type roles. Serif for display, sans for UI/body, mono for metadata. */
+/* Type roles. Geist for headings and UI, Geist Mono for metadata, one serif accent in the hero. */
 h1,
 h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 600;
   line-height: var(--leading-tight);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-tight);
   text-wrap: balance;
   overflow-wrap: break-word; /* long words like ARCHITECT@WORK on phones */
-  font-optical-sizing: auto;
 }
 
 h1 {
@@ -32,9 +31,18 @@ p {
 .display {
   font-family: var(--font-display);
   font-size: var(--step-6);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* The one serif accent: an italic word inside a display heading. */
+.accent-word {
+  font-family: var(--font-accent);
+  font-style: italic;
   font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  color: var(--accent-text);
 }
 
 .lede {
@@ -47,12 +55,12 @@ p {
 .meta {
   font-family: var(--font-mono);
   font-size: var(--step--1);
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-/* Small caps-style section labels ("01 — Team"). */
+/* Uppercase mono labels: dates on cards, section labels, kickers. */
 .eyebrow {
   font-family: var(--font-mono);
   font-size: var(--step--2);

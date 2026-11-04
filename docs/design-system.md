@@ -1,6 +1,6 @@
-# Design system — "thesis lab notebook"
+# Design system — "Thesis Blog"
 
-Editorial, calm, precise: a well-typeset research journal on ruled paper. Not a SaaS dashboard.
+Modern, calm, architectural: neutral surfaces, one vermilion accent (Le Corbusier palette, a nod to Architect at Work), soft rounded shapes, and a quiet "data web" motif. Never busy. Redesigned 2026-11-04 (was "thesis lab notebook").
 Live reference: `/dev/ui` (style guide). Screenshots: `docs/screenshots/style-guide{,-dark}-{1440,390}.png`.
 
 ## Tokens
@@ -11,7 +11,7 @@ All values live in `src/styles/tokens.css`, in two layers:
 
 ### Themes
 
-- **Light** is the default design. **Dark** ("notebook at night") overrides only the semantic tokens in `:root[data-theme='dark']`.
+- **Light** is the default design. **Dark** overrides only the semantic tokens in `:root[data-theme='dark']`.
 - `BaseLayout` sets `data-theme` before first paint: the saved choice (`localStorage.theme`), else the system setting. Without JavaScript the page stays light.
 - `ThemeToggle` (header) switches and saves the choice. Until a visitor clicks it, the page follows system changes live.
 - Components must use semantic tokens (`--color-*`, `--cat-*`, …), never `--p-*` primitives, or they won't switch.
@@ -20,29 +20,32 @@ All values live in `src/styles/tokens.css`, in two layers:
 
 | Role | Font | Use |
 |---|---|---|
-| Display | Newsreader (variable, optical sizing) | Headings, hero, post titles, quotes |
-| UI & body | IBM Plex Sans (variable) | Everything else |
-| Metadata | IBM Plex Mono 400/500 | Dates, durations, counts, eyebrows, category labels |
+| Headings & UI & body | Geist (variable), weight 600 for headings, `letter-spacing: -0.02em` | Everything |
+| Metadata | Geist Mono (variable) | Dates, durations, reading time, eyebrows (uppercase + tracking), category labels |
+| Accent | Instrument Serif italic | One word only: "Blog" in the hero (`.accent-word`) |
 
-Self-hosted via `@fontsource`. Modular scale ratio 1.25, fluid between 390px and 1440px: `--step--2` … `--step-6`. Body line-height 1.65; reading column `--reading-max: 68ch`.
+Self-hosted via `@fontsource` (no layout shift from third-party loads). Scale 12 / 14 / 16 / 18 / 24 / 32 / 48 / 72 with `clamp()` between 390px and 1440px: `--step--2` … `--step-6`. Article body `--text-prose` 17–18px, line-height 1.7; reading column `--reading-max: 68ch`.
 
 ### Colour
 
 | Group | Tokens | Notes |
 |---|---|---|
-| Paper & ink | `--p-paper` `#f6f3ec`, raised, sunken, `--p-ink` `#1b1a17`, muted, faint, rule | Faint ink is for non-text only (3.6:1) |
-| Categories | `--cat-ux` teal, `--cat-design` vermilion, `--cat-development` indigo, each with `-tint` | Same accent everywhere: chips, chart bars, Kanban labels |
+| Neutrals | `--color-bg` `#fafafa` / `#0b0b0e`, `--color-surface` `#fff` / `#141418`, `--color-sunken` `#f2f2f4` / `#1c1c22`, `--color-text`, `-muted`, `-faint`, `--color-rule` (8% ink) | Faint text is for non-text only (≥3:1). `--color-glass` = translucent surface for the floating navbar |
+| Accent | `--accent` `#d9362b` / `#ff5a4a`, `--accent-text` `#c42f25` (AA as text on every surface), `--accent-ink` (text on accent), `--accent-soft` (8–12% tint via `color-mix`), `--accent-2` ultramarine | Only for links, active nav, focus rings, small details and the hero web. `--accent-2` only in the hero and charts |
+| Categories | `--cat-ux` teal, `--cat-design` vermilion, `--cat-development` ultramarine, each with `-tint` | Same colour everywhere: chips, chart bars, Kanban labels (they carry meaning, so they stay next to the single accent) |
 | Status | `--status-not-started` grey, `--status-in-progress` amber, `--status-done` green, each with `-tint` | Amber text is darkened for AA; `--status-in-progress-mark` is for dots/bars only |
 | People | `--person-ian` umber, `--person-luna` plum, `--person-indi` moss | White initials on top; hues chosen away from the category accents |
 | Tags | `--tag-{stone,sand,sage,sky,lilac,rose}` + `-ink` | Free tags pick from this palette |
 
-Every text/background pair is checked for WCAG AA (4.5:1) in **both themes** in `tests/unit/contrast.test.ts` (90 checks). Add new pairs there when adding colours.
+Every text/background pair is checked for WCAG AA (4.5:1) in **both themes** in `tests/unit/contrast.test.ts` (98 checks). Add new pairs there when adding colours.
 
 ### Space, shape, motion
 
 - Space: 4px base, `--space-1` (4px) … `--space-9` (96px).
-- Radii: 2 / 4 / 6px. 1px hairlines (`--border`) instead of shadows.
-- Motion: `--dur-fast` 120ms, `--dur` 180ms; both 0 under `prefers-reduced-motion`.
+- Radii: `--radius-sm` 8px (inputs, menus), `--radius-md` 14px (code, images, panels), `--radius-lg` 22px (cards), `--radius-full` (buttons, tags, badges, nav, theme toggle). Legacy `--radius-1..3` alias to 6/8/8px.
+- Elevation: soft `--shadow-sm/md/lg` in light; in dark, borders + a lighter surface do the work.
+- Motion: `--dur-fast` 150ms, `--dur` 220ms, ease-out; both 0 under `prefers-reduced-motion`. Sections with `.reveal` fade in on scroll (CSS `animation-timeline: view()`). Hover: cards lift 2–3px, border turns accent-soft, cover zooms 3%.
+- Motif: `.dot-grid` (static dot field) in section heads, the blog header and the footer. The animated version is only the hero (`HeroWeb.astro`).
 - Layout: `--content-max` 75rem (~1200px), `--gutter` fluid 16–32px, `.container` helper.
 
 ## Components
@@ -81,3 +84,7 @@ Passing React content from `.astro`: use a **named slot** (`<Button slot="action
 - Category and tag must never look alike.
 - Mono is for data (dates, durations, counts), not for prose.
 - No gradients (except the ruled-line pattern), no glass, no heavy shadows, no emoji UI.
+
+## Hero "data web" (`src/components/home/HeroWeb.astro`)
+
+Canvas 2D, no dependencies. Seven particle clusters (materials: stone, wood, metal, glass, textile, bio-based, surfaces) joined by threads, moving with a slow travelling wave. The mouse pushes particles aside and lights up the nearest cluster. Colours are read from `--color-text-muted`, `--accent` and `--accent-2` and follow the theme toggle live. DPR capped at 2, paused off screen (IntersectionObserver) and in hidden tabs, one static frame under reduced motion, 1,100 particles below 700px. Tuning constants sit at the top of the script (`PARTICLES`, `SPEED`, `WAVE`, `MOUSE_*`, `ALPHA`, `ACCENT_CLUSTERS`, `CLUSTERS`, `THREADS`).

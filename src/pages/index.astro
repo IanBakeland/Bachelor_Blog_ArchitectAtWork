@@ -1,13 +1,15 @@
 ---
 import AppLayout from '../layouts/AppLayout.astro';
 import ActivityTimeline from '../components/home/ActivityTimeline.astro';
+import HeroWeb from '../components/home/HeroWeb.astro';
 import { PostCard } from '../components/blog/PostCard';
 import { Avatar } from '../components/ui/Avatar';
 import { buttonClass } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SITE } from '../config/site';
 import { personOf } from '../lib/people';
-import { listPublishedMeta } from '../lib/server/repos/posts';
+import { readingMinutes } from '../lib/content/search-text';
+import { listPublishedForOverview } from '../lib/server/repos/posts';
 import { listTags } from '../lib/server/repos/tags';
 import { listTasks } from '../lib/server/repos/tasks';
 import { listEntries } from '../lib/server/repos/timeEntries';
@@ -19,7 +21,7 @@ import { toDay, today } from '../lib/time/dates';
 const [team, everyone, published, tasks, entries, tags] = await Promise.all([
   listActiveUsers(),
   listUsers(),
-  listPublishedMeta(),
+  listPublishedForOverview(),
   listTasks(),
   listEntries(),
   listTags(),
@@ -44,6 +46,7 @@ const cards = published.slice(0, 6).map((p) => {
     excerpt: p.excerpt,
     category: p.category,
     date: toDay(p.publishedAt ?? p.createdAt),
+    readingMinutes: readingMinutes(p.searchText),
     ...(p.coverImage ? { coverUrl: p.coverImage.url, coverAlt: p.coverImage.alt } : {}),
     ...(author ? { author: personOf(author) } : {}),
     tags: p.tagIds
@@ -53,30 +56,64 @@ const cards = published.slice(0, 6).map((p) => {
   };
 });
 const isEditor = Boolean(Astro.locals.user);
+const latest = cards[0];
 ---
 
-<AppLayout description={SITE.researchQuestion}>
+<AppLayout description={SITE.description}>
   <section class="hero" aria-labelledby="hero-title">
+    <HeroWeb />
     <div class="hero-text">
-      <p class="eyebrow">{SITE.school} · Bachelor's thesis</p>
+      <p class="eyebrow">Bachelor's thesis · {SITE.academicYear}</p>
       <h1 id="hero-title" class="display">
-        Architect<span class="at">@</span>work
+        Thesis <span class="accent-word">Blog</span>
       </h1>
-      <p class="lede">{SITE.researchQuestion}</p>
-      <p class="hero-sub">Our research, design and code, documented week by week.</p>
-      <p>
-        <a href="/blog" class={buttonClass('primary', 'lg')}>
-          Explore the blog →
+      <p class="hero-lede">
+        Turning the arrival zone of ARCHITECT@WORK Kortrijk into an experience: our research, design
+        and code, documented week by week.
+      </p>
+      <p class="hero-partner meta">
+        <span class="dot" aria-hidden="true"></span>A bachelor's thesis in collaboration with
+        <a href={SITE.partnerUrl} rel="noopener">
+          {SITE.partner}
+        </a>
+      </p>
+      <p class="hero-actions">
+        <a href={latest ? `/blog/${latest.slug}` : '/blog'} class={buttonClass('accent', 'lg')}>
+          Read the latest post
+        </a>
+        <a href="#about" class={buttonClass('ghost', 'lg', 'hero-ghost')}>
+          About the project
         </a>
       </p>
     </div>
-    <ActivityTimeline weeks={weeks} />
   </section>
 
-  <section class="block" aria-labelledby="progress-title">
-    <h2 id="progress-title" class="block-title">
-      Progress
-    </h2>
+  <section id="about" class="block about reveal" aria-labelledby="about-title">
+    <div class="block-head">
+      <h2 id="about-title" class="block-title">
+        About the project
+      </h2>
+      <span class="rule dot-grid" aria-hidden="true"></span>
+    </div>
+    <div class="about-grid">
+      <div class="question">
+        <p class="eyebrow">Research question</p>
+        <p class="question-text">{SITE.researchQuestion}</p>
+        <p class="meta">
+          {SITE.school} · {SITE.academicYear}
+        </p>
+      </div>
+      <ActivityTimeline weeks={weeks} />
+    </div>
+  </section>
+
+  <section class="block reveal" aria-labelledby="progress-title">
+    <div class="block-head">
+      <h2 id="progress-title" class="block-title">
+        Progress
+      </h2>
+      <span class="rule dot-grid" aria-hidden="true"></span>
+    </div>
     <ul class="stats" data-testid="progress">
       <li>
         <a href="/time-tracking">
@@ -115,28 +152,36 @@ const isEditor = Boolean(Astro.locals.user);
     </ul>
   </section>
 
-  <section class="block" aria-labelledby="team-title">
-    <h2 id="team-title" class="block-title">
-      Team
-    </h2>
+  <section class="block reveal" aria-labelledby="team-title">
+    <div class="block-head">
+      <h2 id="team-title" class="block-title">
+        Team
+      </h2>
+      <span class="rule dot-grid" aria-hidden="true"></span>
+    </div>
     <ul class="team">
       {team.map((m) => (
         <li>
           <Avatar person={personOf(m)} size="lg" decorative />
           <span>
             <span class="name">{m.fullName}</span>
-            <span class="meta">{m.thesisRole}</span>
+            <span class="eyebrow">{m.thesisRole}</span>
           </span>
         </li>
       ))}
     </ul>
   </section>
-  <section class="block" aria-labelledby="recent-title">
+  <section class="block reveal" aria-labelledby="recent-title">
     <div class="block-head">
       <h2 id="recent-title" class="block-title">
         Recent posts
       </h2>
-      {cards.length > 0 && <a href="/blog">All posts →</a>}
+      <span class="rule dot-grid" aria-hidden="true"></span>
+      {cards.length > 0 && (
+        <a href="/blog" class="all-link">
+          All posts →
+        </a>
+      )}
     </div>
     {cards.length === 0 ? (
       <EmptyState title="No posts yet">
@@ -149,9 +194,9 @@ const isEditor = Boolean(Astro.locals.user);
       </EmptyState>
     ) : (
       <ul class="cards">
-        {cards.map((post) => (
-          <li>
-            <PostCard post={post} />
+        {cards.map((post, i) => (
+          <li class:list={{ featured: i === 0 }}>
+            <PostCard post={post} featured={i === 0} />
           </li>
         ))}
       </ul>
@@ -161,86 +206,152 @@ const isEditor = Boolean(Astro.locals.user);
 
 <style>
   .hero {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: var(--space-7) var(--space-8);
     align-items: center;
-    padding: var(--space-7) var(--space-6);
-    background-color: var(--color-surface);
-    background-image: linear-gradient(var(--color-rule) 1px, transparent 1px);
-    background-size: 100% 2rem;
-    border: var(--border);
-    border-radius: var(--radius-2);
+    min-block-size: min(78vh, 44rem);
+    margin-block-start: calc(var(--space-7) * -1);
+    padding-block: var(--space-8);
+    isolation: isolate;
+  }
+  .hero :global(.hero-web) {
+    z-index: -1;
   }
   .hero-text {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-5);
     justify-items: start;
+    max-inline-size: 38rem;
   }
-  .at {
-    color: var(--cat-design);
-  }
-  .lede {
-    font-family: var(--font-display);
+  .hero-lede {
     font-size: var(--step-2);
     line-height: var(--leading-snug);
-    color: var(--color-text);
-    max-inline-size: 34ch;
-  }
-  .hero-sub {
+    letter-spacing: -0.01em;
     color: var(--color-text-muted);
+    max-inline-size: 30ch;
   }
+  .hero-partner {
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-glass);
+    border: var(--border);
+    border-radius: var(--radius-full);
+  }
+  .hero-partner a {
+    color: var(--color-text);
+  }
+  .dot {
+    display: inline-block;
+    margin-inline-end: var(--space-2);
+    vertical-align: 0.1em;
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+  .hero-actions :global(.hero-ghost) {
+    background: var(--color-glass);
+    border-color: var(--color-rule-strong);
+  }
+
   .block {
-    padding-block: var(--space-8) 0;
+    padding-block: var(--space-9) 0;
   }
   .block-head {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
+    align-items: center;
     gap: var(--space-4);
+    margin-block-end: var(--space-6);
   }
   .block-title {
-    margin-block-end: var(--space-5);
-    font-size: var(--step-3);
+    font-size: var(--step-4);
   }
+  /* The static "web" motif: a dotted rule that fills the rest of the line. */
+  .rule {
+    flex: 1;
+    block-size: 0.75rem;
+    min-inline-size: 2rem;
+    border-radius: var(--radius-full);
+  }
+  .all-link {
+    font-size: var(--step--1);
+    color: var(--accent-text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .all-link:hover {
+    text-decoration: underline;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .question {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+  .question-text {
+    font-size: var(--step-3);
+    font-weight: 500;
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+  }
+
   .stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
-    border-block: 1px solid var(--color-text);
   }
   .stats a {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-3);
     block-size: 100%;
-    padding: var(--space-5) var(--space-4);
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
     color: inherit;
     text-decoration: none;
-    transition: background-color var(--dur) var(--ease);
+    transition:
+      translate var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease),
+      border-color var(--dur) var(--ease);
   }
   .stats a:hover {
-    background-color: var(--color-surface);
-  }
-  .stats a:hover .eyebrow {
-    text-decoration: underline;
-  }
-  .stats > li + li {
-    border-inline-start: var(--border);
+    translate: 0 -2px;
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    box-shadow: var(--shadow-md);
   }
   .num {
-    font-family: var(--font-display);
     font-size: var(--step-5);
+    font-weight: 600;
     line-height: 1;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
   }
   .unit,
   .rest {
     font-family: var(--font-mono);
     font-size: var(--step-1);
+    font-weight: 400;
+    letter-spacing: 0;
     color: var(--color-text-muted);
   }
+
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
@@ -249,10 +360,13 @@ const isEditor = Boolean(Astro.locals.user);
     padding: 0;
     list-style: none;
   }
+  .cards > .featured {
+    grid-column: 1 / -1;
+  }
   .team {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-    gap: var(--space-5);
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -262,27 +376,42 @@ const isEditor = Boolean(Astro.locals.user);
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-4);
+    background: var(--color-surface);
     border: var(--border);
-    border-radius: var(--radius-2);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .team li > span {
+    display: grid;
+    gap: var(--space-1);
   }
   .name {
-    display: block;
-    font-family: var(--font-display);
     font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
   @media (max-width: 56rem) {
-    .hero {
+    .about-grid {
       grid-template-columns: minmax(0, 1fr);
-      padding: var(--space-5) var(--space-4);
     }
     .stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .stats > li:nth-child(3) {
-      border-inline-start: 0;
+  }
+  @media (max-width: 30rem) {
+    .hero-partner {
+      border-radius: var(--radius-md);
+      font-size: var(--step--2);
     }
-    .stats > li:nth-child(n + 3) {
-      border-block-start: var(--border);
+    .hero {
+      min-block-size: 36rem;
+      padding-block: var(--space-7);
+    }
+    .block-head .rule {
+      display: none;
+    }
+    .block-head {
+      justify-content: space-between;
     }
   }
 </style>

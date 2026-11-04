@@ -60,12 +60,12 @@ a:hover {
 
 :focus-visible {
   outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
   border-radius: var(--radius-1);
 }
 
 ::selection {
-  background: var(--cat-development-tint);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 hr {
@@ -85,4 +85,31 @@ hr {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* "Data web" motif, static: a quiet dot grid for section heads and the footer. */
+.dot-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--color-text) 14%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 18px 18px;
+}
+
+/* Sections fade in as they scroll into view (CSS only; browsers without support just show them). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
 }

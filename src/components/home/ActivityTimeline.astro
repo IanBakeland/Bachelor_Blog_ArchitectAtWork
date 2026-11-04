@@ -70,13 +70,14 @@ const label = `Activity per week: week ${current?.number ?? 1}, ${formatDuration
     padding: var(--space-5);
     background: var(--color-surface);
     border: var(--border);
-    border-radius: var(--radius-2);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
   }
   svg {
     inline-size: 100%;
   }
   .axis {
-    stroke: var(--color-text);
+    stroke: var(--color-text-faint);
   }
   .axis-future {
     stroke: var(--color-rule-strong);
@@ -86,20 +87,20 @@ const label = `Activity per week: week ${current?.number ?? 1}, ${formatDuration
     stroke: var(--color-rule-strong);
   }
   .bar {
-    fill: var(--color-text);
+    fill: var(--color-text-muted);
   }
   .bar.now,
   .now-dot {
-    fill: var(--cat-design);
+    fill: var(--accent);
   }
   .post-dot {
     fill: var(--color-surface);
-    stroke: var(--color-text);
+    stroke: var(--accent);
     stroke-width: 1.5;
   }
   .label {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12px;
     fill: var(--color-text-muted);
     text-anchor: middle;
   }

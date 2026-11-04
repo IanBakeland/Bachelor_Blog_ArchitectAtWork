@@ -1,24 +1,23 @@
 ---
 // Document shell: head, fonts, global styles, theme bootstrapping. Every page uses this.
-import '@fontsource-variable/newsreader/opsz.css';
-import '@fontsource-variable/newsreader/opsz-italic.css';
-import '@fontsource-variable/ibm-plex-sans/wght.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/geist-mono/wght.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/typography.css';
 import '../styles/prose.css';
 import { SITE_NOINDEX } from 'astro:env/server';
+import { SITE } from '../config/site';
 
 interface Props {
   title?: string;
   description?: string;
 }
 
-const siteName = 'Bachelorproef Blog: Architect@work';
-const { title, description } = Astro.props;
-const fullTitle = title ? `${title} · Architect@work` : siteName;
+const { title, description = SITE.description } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.partner}`;
+const ogImage = new URL('/og.png', Astro.url).href;
 ---
 
 <html lang="en">
@@ -26,9 +25,17 @@ const fullTitle = title ? `${title} · Architect@work` : siteName;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {SITE_NOINDEX && <meta name="robots" content="noindex" />}
-    {description && <meta name="description" content={description} />}
+    <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <title>{fullTitle}</title>
     <!-- Set the theme before first paint: saved choice, else the system setting. -->
     <script is:inline>

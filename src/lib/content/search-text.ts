@@ -10,3 +10,7 @@ export function toSearchText(doc: JSONContent, ...extra: string[]): string {
   walk(doc);
   return parts.join(' ').toLowerCase().replace(/\s+/g, ' ').trim();
 }
+
+/** Estimated reading time in minutes (~220 words per minute, at least 1). */
+export const readingMinutes = (text: string): number =>
+  Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220));

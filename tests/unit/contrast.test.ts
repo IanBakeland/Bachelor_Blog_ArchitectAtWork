@@ -47,6 +47,7 @@ const textOnPaper = [
   '--color-text',
   '--color-text-muted',
   '--color-danger',
+  '--accent-text',
   '--cat-ux',
   '--cat-design',
   '--cat-development',
@@ -72,6 +73,7 @@ const onTint: [string, string][] = [
   ['--avatar-ink', '--person-luna'],
   ['--avatar-ink', '--person-indi'],
   ['--color-text-inverse', '--color-text'],
+  ['--accent-ink', '--accent'],
 ];
 
 const pairs: [string, string][] = [

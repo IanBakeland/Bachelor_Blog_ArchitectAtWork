@@ -14,6 +14,7 @@ export interface OverviewPost {
   date: string;
   searchText: string;
   minutes: number;
+  readingMinutes?: number;
   coverUrl?: string;
   coverAlt?: string;
 }
