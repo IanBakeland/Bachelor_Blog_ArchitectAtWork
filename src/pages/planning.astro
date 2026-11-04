@@ -6,7 +6,7 @@ import { TASK_STATUSES } from '../config/statuses';
 import { toTaskDTO } from '../actions/tasks';
 import { personOf } from '../lib/people';
 import { planningFromParams } from '../lib/planning/tasks';
-import { db } from '../lib/server/firebase-admin';
+import { listPostLinks } from '../lib/server/repos/posts';
 import { listTags } from '../lib/server/repos/tags';
 import { listTasks } from '../lib/server/repos/tasks';
 import { listEntries } from '../lib/server/repos/timeEntries';
@@ -14,12 +14,12 @@ import { listUsers } from '../lib/server/repos/users';
 import { today } from '../lib/time/dates';
 
 const user = Astro.locals.user ?? null;
-const [tasks, users, tags, entries, postsSnap] = await Promise.all([
+const [tasks, users, tags, entries, posts] = await Promise.all([
   listTasks(),
   listUsers(),
   listTags(),
   listEntries(),
-  db.collection('posts').select('title', 'slug', 'status').get(),
+  listPostLinks(Boolean(user)),
 ]);
 const minutesByTask: Record<string, number> = {};
 const entriesByTask: Record<
@@ -37,15 +37,6 @@ for (const e of entries) {
     description: e.description,
   });
 }
-// Visitors never see draft titles.
-const posts = postsSnap.docs
-  .filter((d) => user || d.get('status') === 'published')
-  .map((d) => ({
-    id: d.id,
-    title:
-      String(d.get('title') || 'Untitled') + (d.get('status') === 'published' ? '' : ' (draft)'),
-    ...(d.get('status') === 'published' ? { slug: String(d.get('slug')) } : {}),
-  }));
 const initial = planningFromParams(
   Astro.url.searchParams,
   CATEGORIES.map((c) => c.id),

@@ -177,7 +177,7 @@
   - Do: Playwright specs for login per account (Ian, Luna, Indi), create/edit/publish a post with every formatting feature, inline tag creation, image upload (cover + inline), the filter/search matrix, quick time log, the board drag and drop, anonymous read-only checks (all public pages load, no edit UI, actions rejected), and drafts hidden from anonymous visitors everywhere (lists, counts, search, export).
   - Done when: everything is green locally against the emulators.
 
-- [ ] **7.2 Security review**
+- [x] **7.2 Security review**
   - Do: rerun the rules tests. Grep the build output for secrets. Confirm that every Action checks the role and that no client code imports `firebase-admin`. Check the cookie flags. Attempt direct Firestore writes from the browser console while logged out (they must fail), and try reading a draft while logged out (it must fail).
   - Done when: the findings are fixed and listed in `docs/decisions.md`.
 

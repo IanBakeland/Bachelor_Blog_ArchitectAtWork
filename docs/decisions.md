@@ -187,3 +187,22 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - Post editor side panels (`PostLinks`): **Time** (entries on this post, edit, "Log time on this post" pre-linked via `app:log-time`) and **Tasks** (link existing with `tasks.link`, unlink, create a new task already linked and assigned to me). Only for saved posts.
 - The task dialog lists its time entries and updates live when time is logged from it; task cards link to their related post; the post page shows linked tasks and time (4.4).
 - Fixed: the "new task" input was a nested `<form>` inside the post form, so "Add" submitted the post form. Now a plain input (Enter) + button.
+
+## 2026-11-04 · Security review (PLAN 7.2)
+
+**Checked and passing**
+
+- Rules tests: 21/21 against the emulator (anonymous, editor, wrong-author, drafts, users, unknown collections).
+- Direct Firestore REST calls as an anonymous client (emulator, real rules): create/update/delete on `posts`, `tasks`, `timeEntries` → 403; reading a draft → 403; listing all posts → 403; unknown collection → 403; reading a published post → 200.
+- All 15 Actions call `requireEditor()`. No component or `src/lib/client` file imports server code; `firebase-admin` is only reached through `src/lib/server/**` (server-only page frontmatter, middleware, actions).
+- Session cookie: `httpOnly`, `SameSite=Lax`, `Secure` in production, `path=/`, 14 days; verified with `checkRevoked: true`. Logout revokes refresh tokens.
+- Astro's origin check is on (default): a cross-site form POST to an Action → 403.
+- Build output (`dist/`, `.vercel/output/`): the actual values of `BLOB_READ_WRITE_TOKEN` and `FIREBASE_SERVICE_ACCOUNT_BASE64` appear nowhere. The only "PRIVATE KEY" strings are input checks inside libraries (`jose`, `google-gax`, `firebase-admin`), not keys.
+- `<meta name="robots" content="noindex">` is emitted (`SITE_NOINDEX` default).
+- Drafts never reach visitors (e2e `workflows.spec.ts`): not on `/`, `/blog`, search, `/planning`, `/time-tracking`, the post URL or the Markdown export, also not through a linked task or time entry.
+
+**Fixed**
+
+- The "hide draft titles from visitors" filter was duplicated in `planning.astro` and `time-tracking.astro`, which queried Firestore directly. It now lives once in `listPostLinks(includeDrafts)` in `src/lib/server/repos/posts.ts` (layering rule: pages → repositories).
+
+**To repeat after deploy (7.4):** the anonymous REST write/draft-read attempts against production (`firestore.googleapis.com`) once the rules are deployed, and the cookie flags on the HTTPS domain.

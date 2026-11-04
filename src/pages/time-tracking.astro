@@ -2,31 +2,20 @@
 import AppLayout from '../layouts/AppLayout.astro';
 import TimeOverview from '../components/time/TimeOverview';
 import { personOf } from '../lib/people';
-import { db } from '../lib/server/firebase-admin';
+import { listPostLinks } from '../lib/server/repos/posts';
 import { listTasks } from '../lib/server/repos/tasks';
 import { listEntries } from '../lib/server/repos/timeEntries';
 import { listUsers } from '../lib/server/repos/users';
 import { today } from '../lib/time/dates';
 import { parseRangeKind } from '../lib/time/range';
-import type { Category } from '../config/categories';
 
 const isEditor = Boolean(Astro.locals.user);
-const [entries, users, postsSnap, tasks] = await Promise.all([
+const [entries, users, posts, tasks] = await Promise.all([
   listEntries(),
   listUsers(),
-  db.collection('posts').select('title', 'slug', 'category', 'status').get(),
+  listPostLinks(isEditor),
   listTasks(),
 ]);
-// Visitors never see draft titles (drafts are editor-only, AGENTS.md §5).
-const posts = postsSnap.docs
-  .filter((d) => isEditor || d.get('status') === 'published')
-  .map((d) => ({
-    id: d.id,
-    title:
-      String(d.get('title') || 'Untitled') + (d.get('status') === 'published' ? '' : ' (draft)'),
-    ...(d.get('status') === 'published' ? { slug: String(d.get('slug')) } : {}),
-    category: d.get('category') as Category,
-  }));
 const params = Astro.url.searchParams;
 const initial = {
   range: parseRangeKind(params.get('range')),

@@ -107,3 +107,21 @@ export async function updatePost(
 export async function deletePost(id: string): Promise<void> {
   await posts().doc(id).delete();
 }
+
+/** Post titles for link pickers and labels. Visitors never get drafts (AGENTS.md §5). */
+export async function listPostLinks(
+  includeDrafts: boolean,
+): Promise<{ id: string; title: string; slug?: string; category: Post['category'] }[]> {
+  const snap = await posts().select('title', 'slug', 'category', 'status').get();
+  return snap.docs
+    .filter((d) => includeDrafts || d.get('status') === 'published')
+    .map((d) => {
+      const published = d.get('status') === 'published';
+      return {
+        id: d.id,
+        title: String(d.get('title') || 'Untitled') + (published ? '' : ' (draft)'),
+        ...(published ? { slug: String(d.get('slug')) } : {}),
+        category: d.get('category') as Post['category'],
+      };
+    });
+}
