@@ -42,14 +42,14 @@ describe('uploadPolicy', () => {
     },
   );
 
-  it('limits the token to raster images up to 25 MB with a random suffix', () => {
+  it('limits the token to raster images up to 10 MB with a random suffix', () => {
     const decision = uploadPolicy(editor, 'posts/a.png');
     expect(decision.ok && decision.options).toEqual({
       allowedContentTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'],
       maximumSizeInBytes: MAX_UPLOAD_BYTES,
       addRandomSuffix: true,
     });
-    expect(MAX_UPLOAD_BYTES).toBe(25 * 1024 * 1024);
+    expect(MAX_UPLOAD_BYTES).toBe(10 * 1024 * 1024);
   });
 });
 

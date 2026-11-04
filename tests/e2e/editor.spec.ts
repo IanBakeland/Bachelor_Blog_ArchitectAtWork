@@ -129,16 +129,16 @@ test.describe('editor (as editor)', () => {
     await expect(page.locator('.editor-content table')).toBeVisible();
   });
 
-  test('images over 25 MB are refused with a link to a compressor', async ({ page }) => {
+  test('images over 10 MB are refused with a link to a compressor', async ({ page }) => {
     await page.goto('/blog/new');
     await ready(page);
     await page.locator('.editor input[type=file][accept^="image"]').setInputFiles({
       name: 'huge.png',
       mimeType: 'image/png',
-      buffer: Buffer.alloc(26 * 1024 * 1024),
+      buffer: Buffer.alloc(11 * 1024 * 1024),
     });
-    const toastEl = page.getByRole('alert').filter({ hasText: 'huge.png is 26.0 MB' });
-    await expect(toastEl).toContainText('at most 25 MB');
+    const toastEl = page.getByRole('alert').filter({ hasText: 'huge.png is 11.0 MB' });
+    await expect(toastEl).toContainText('at most 10 MB');
     await expect(toastEl.getByRole('link', { name: /Compress image/ })).toHaveAttribute(
       'href',
       'https://www.iloveimg.com/compress-image',
