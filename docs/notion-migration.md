@@ -159,3 +159,56 @@ All docs get ID `notion-<pageId>` and `source = { type: 'notion', url, notionId,
 8. **Production run** needs the production Firebase service account and the real accounts (PLAN 7.4). → Run against the emulator now; production run at deploy time, after a second confirmation.
 
 ## Report
+
+> Emulator run 2026-11-04 (`migration/out/report-emulator.json`). The production run uses the same script and snapshot at deploy time (PLAN 7.4); its numbers will be added here.
+
+### How to run
+
+```bash
+npx tsx --env-file=.env scripts/migrate-notion.ts --dry-run               # preview → migration/out/dry-run/
+npx tsx --env-file=.env scripts/migrate-notion.ts                         # emulator
+npx tsx --env-file=.env scripts/migrate-notion.ts --confirm-production    # production (service account + prod Blob token)
+```
+
+Re-running is safe: IDs are `notion-<pageId>`, Blob paths are fixed, unchanged docs are not rewritten, and docs edited on the platform after import are **skipped** (pass `--force` to overwrite them). Accounts for Ian, Luna and Indi must exist first.
+
+### Migrated
+
+| | Count | Notes |
+|---|---|---|
+| Posts | 4 of 5 | 3 published (all by Luna), Kick-off as draft (author Ian) |
+| Tasks | 19 of 19 | 14 not started, 4 in progress, 1 done; 4 with category Design |
+| Tags | 9 | Pitch deck, Week 1, Research, Planning, Ideation, Reflection, Testing, Client feedback, Expert feedback |
+| Files | 7 | 4 covers, 2 inline images, 1 PDF (client brief) → Vercel Blob |
+| Links | 1 | "Set up blog and planning in Notion" → Kick-off post |
+| Second run | 0 creates | all 32 docs `unchanged` (idempotent) |
+
+Spot checks (UI vs Notion): all 4 posts (title, author, date, category, tags, AI disclosure, headings, bold/italic, lists, images) and all 19 tasks on the board (status, assignees, due date, tags). Formatting matched; Notion's bold inside headings was dropped on purpose (headings are already bold).
+
+### Not migrated, and why
+
+| What | Why |
+|---|---|
+| Blank "New page" blog row | No title, no content |
+| Video `IMG_0537_2.mov` | The platform stores images only → link to the Notion page |
+| 2 Figma embeds | The Notion connector cannot read them → link to the Notion block |
+| Blog "Planning" relation, task "Blog post" relation, task "Deviation" | Empty in every row |
+| Root page team avatars | Members upload their own photo on `/profile` |
+| Notion page icons / comments | None present |
+
+Kept without a target field (`notionExtra`): original Topic values on posts and tasks, and the Kick-off's "Planning tasks" text.
+
+### Warnings
+
+- Kick-off had no author in Notion → Ian (approved).
+- Prototyping post had Topic UX + CODE → Development (approved).
+- Each inline image got its nearest heading as alt text ("Stakeholder analysis", "His journey").
+- Excerpts are the first sentence of each post; Kick-off has none (no text).
+
+### Manual follow-ups for the team
+
+1. **Luna:** in *Something between concepting and prototyping*, replace the video link (e.g. a GIF/poster image or an unlisted video link).
+2. **Luna:** in *Who is involved?* and *Archibald's morning*, replace the "Figma embed" line with the real Figma link, and improve the image alt text.
+3. **Ian:** Kick-off is a draft with only the brief PDF: write an intro and publish it, or leave it as a draft.
+4. **Everyone:** upload a profile photo on `/profile`.
+5. **Notion stays unchanged** (read-only migration). Once production is checked, the team can archive it themselves.

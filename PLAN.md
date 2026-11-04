@@ -165,7 +165,7 @@
   - Do: run against the emulator first and verify it in the UI. Then 🛑 confirm with the user before running against **production**. Run it, then re-run it to prove idempotency (0 creates on the second run).
   - Done when: the counts match the snapshot, there are no duplicates, and spot checks (at least 5 posts and 5 tasks) are compared side by side with Notion for formatting, author, dates, tags and assignees.
 
-- [ ] **6.5 Migration report**
+- [x] **6.5 Migration report**
   - Do: add a final report in `docs/notion-migration.md` covering what was migrated, what was not and why, warnings, and manual follow-ups for the team.
   - Done when: the report has been shared with the user.
 
