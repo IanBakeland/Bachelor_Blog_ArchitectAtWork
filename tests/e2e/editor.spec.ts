@@ -169,6 +169,42 @@ test.describe('editor (as editor)', () => {
     await expect(page.getByLabel(/Excerpt/)).toHaveValue('Updated excerpt from e2e');
     expect((await db().doc(`posts/${postId}`).get()).get('authorId')).toBeTruthy();
   });
+
+  test('a Figma link from the / menu becomes an interactive embed for readers', async ({
+    page,
+    browser,
+  }) => {
+    const link = 'https://www.figma.com/design/BAZsTPbh6W1r66Bdo/Arrival-zone?node-id=0-3';
+    await page.goto(`/blog/${postId}/edit`);
+    await ready(page);
+    await page.locator('.editor-content > *').last().click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('/figma');
+    await expect(page.getByRole('option', { name: /Figma/ })).toBeVisible();
+    await page.keyboard.press('Enter');
+
+    const input = page.getByLabel('Figma link');
+    await input.fill('https://evil.com/design/BAZsTPbh6W1r66Bdo');
+    await input.press('Enter');
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await input.fill(link);
+    await input.press('Enter');
+    await expect(page.locator('.editor-content iframe')).toHaveAttribute(
+      'src',
+      /^https:\/\/embed\.figma\.com\/design\/BAZsTPbh6W1r66Bdo\?embed-host=/,
+    );
+    await page.keyboard.press('ControlOrMeta+s');
+    await expect(page.getByText(/^Saved · /)).toBeVisible();
+
+    const stored = (await db().doc(`posts/${postId}`).get()).data();
+    expect(stored?.contentMarkdown).toContain(`[View in Figma](${link})`);
+    const anon = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    const html = await (await anon.request.get(`/blog/${stored?.slug as string}`)).text();
+    expect(html).toContain('src="https://embed.figma.com/design/BAZsTPbh6W1r66Bdo?embed-host=');
+    expect(html).toContain('Open in Figma');
+    await anon.close();
+  });
 });
 
 test.describe('editor (anonymous)', () => {

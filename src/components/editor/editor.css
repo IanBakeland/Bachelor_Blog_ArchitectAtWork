@@ -132,6 +132,40 @@
   color: var(--color-text-faint);
 }
 
+/* Figma node view: link form, then a non-interactive preview (clicks select the block). */
+.editor-content .embed--figma {
+  position: relative;
+}
+.editor-content .embed--figma iframe {
+  pointer-events: none;
+}
+.editor-content .embed--figma.is-selected iframe,
+.embed__form {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.embed__form {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-sunken);
+  border-radius: var(--radius-md);
+  outline-color: transparent;
+}
+.embed__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.embed__row .input {
+  flex: 1 1 16rem;
+}
+.embed__tools {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+}
+
 /* Code block node view */
 .code-block {
   position: relative;

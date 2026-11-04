@@ -6,6 +6,7 @@ import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { TableKit } from '@tiptap/extension-table';
 import StarterKit from '@tiptap/starter-kit';
 import { common, createLowlight } from 'lowlight';
+import { FigmaEmbed } from './figma';
 import { Figure } from './figure';
 
 /** Same highlighter in the editor and in published posts. */
@@ -27,4 +28,5 @@ export const contentExtensions = [
   TaskItem.configure({ nested: true }),
   TableKit.configure({ table: { resizable: false } }),
   Figure,
+  FigmaEmbed,
 ];

@@ -81,6 +81,15 @@ export function slashItems(onImage: () => void): SlashItem[] {
       run: (e, r) => (block(e, r).run(), onImage()),
     },
     {
+      title: 'Figma',
+      hint: 'Embed a design, prototype or board',
+      keywords: 'embed iframe prototype design board figjam',
+      run: (e, r) =>
+        block(e, r)
+          .insertContent({ type: 'figmaEmbed', attrs: { url: '' } })
+          .run(),
+    },
+    {
       title: 'Divider',
       hint: 'Horizontal line',
       keywords: 'hr rule separator',

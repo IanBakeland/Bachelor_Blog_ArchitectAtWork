@@ -158,6 +158,26 @@
   margin: 0;
 }
 
+/* Figma embed: interactive frame, loads lazily; link underneath. */
+.prose .embed {
+  margin-block: var(--space-6);
+}
+.prose .embed iframe {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 10;
+  min-block-size: 18rem;
+  background: var(--color-sunken);
+  border: var(--border);
+  border-radius: var(--radius-md);
+}
+.prose .embed figcaption {
+  margin-block-start: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  text-align: end;
+}
+
 /* Code highlighting (lowlight / highlight.js classes), token colours = AA in both themes. */
 .prose .hljs-keyword,
 .prose .hljs-selector-tag,

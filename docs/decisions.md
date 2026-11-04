@@ -225,3 +225,9 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 
 - **Decision:** raised the upload limit from 10 MB to 50 MB at the team's request. One constant, `src/config/uploads.ts`, feeds the browser check, the Blob token (`maximumSizeInBytes`) and every hint in the UI.
 - **Trade-off:** images are served at their original size, so a 40 MB photo is a 40 MB download for every reader (slow on phones) and fills the Vercel Blob Hobby quota faster. Resizing/compressing on upload would remove both problems; not built yet.
+
+## 2026-11-04 — Figma embeds in posts
+
+- **Decision:** a `figmaEmbed` block (`src/lib/content/figma.ts`, in the shared schema). It stores the normal Figma share link; the iframe `src` is derived as `https://embed.figma.com/{design|proto|board|slides|deck}/<key>?embed-host=thesis-blog` (+ `node-id` etc.), per Figma's Embed Kit 2.0 docs. Editor: `/figma` in the slash menu → paste link → preview. Markdown: `[View in Figma](url)` on its own line (round-trips).
+- **Security:** only `https://(www.|embed.)figma.com/<type>/<key>` links are accepted (unit-tested against look-alike hosts and other schemes); `sanitizeDoc` drops any other embed before rendering, so stored JSON is never trusted. The iframe is sandboxed (`allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox`: Figma's own origin, no top navigation) and `loading="lazy"`.
+- **Limitation:** the Figma file must be shared "Anyone with the link can view", or readers see Figma's login screen. Headless browsers get a 403 from Figma's CDN, so e2e checks the markup, not the rendered design.
