@@ -10,13 +10,12 @@ import {
   totalMinutes,
   totalsByCategory,
   totalsByUser,
-  weeklyByUser,
 } from '../../lib/time/aggregate';
 import { toCsv } from '../../lib/time/csv';
 import { formatDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
 import { resolveRange, type RangeKind } from '../../lib/time/range';
-import { addDays, weekStart } from '../../lib/time/weeks';
+import { addDays } from '../../lib/time/weeks';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { Button, IconButton } from '../ui/Button';
 import { ConfirmDialog } from '../ui/Dialog';
@@ -26,7 +25,7 @@ import { Icon } from '../ui/Icon';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { toast } from '../ui/Toast';
 import { BarList } from './BarList';
-import { WeeklyChart } from './WeeklyChart';
+import { DailyChart } from './DailyChart';
 import './time-overview.css';
 
 interface Props {
@@ -45,6 +44,9 @@ const MONTH = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
   timeZone: 'UTC',
 });
+
+/** The daily chart shows at most this many days (two months); longer spans: see per month. */
+const MAX_CHART_DAYS = 62;
 
 export default function TimeOverview({
   entries: initialEntries,
@@ -110,17 +112,17 @@ export default function TimeOverview({
   const byUser = totalsByUser(visible);
   const byCategory = totalsByCategory(visible, posts, tasks);
   const byMonth = [...groupByMonth(visible)].sort(([a], [b]) => a.localeCompare(b));
-  const matrix = [...dailyMatrix(visible)].sort(([a], [b]) => b.localeCompare(a));
+  const byDay = dailyMatrix(visible);
+  const matrix = [...byDay].sort(([a], [b]) => b.localeCompare(a));
 
-  // Weeks: every week in the range (or since the first entry), at most the last 16.
-  const weekly = weeklyByUser(visible);
+  // Chart: every day in the range (or since the first entry), at most the last 62 days.
   const firstDay = from || visible.reduce((m, e) => (e.date < m ? e.date : m), today);
   const lastDay = to && to < today ? to : today;
-  const weekStarts: string[] = [];
-  for (let w = weekStart(firstDay); w <= weekStart(lastDay); w = addDays(w, 7)) weekStarts.push(w);
-  const weeks = weekStarts
-    .slice(-16)
-    .map((start) => ({ start, values: weekly.get(start) ?? new Map<string, number>() }));
+  const dayList: string[] = [];
+  for (let d = firstDay; d <= lastDay; d = addDays(d, 1)) dayList.push(d);
+  const days = dayList
+    .slice(-MAX_CHART_DAYS)
+    .map((day) => ({ day, values: byDay.get(day) ?? new Map<string, number>() }));
 
   const sorted = [...visible].sort((a, b) => {
     const cmp =
@@ -293,8 +295,13 @@ export default function TimeOverview({
       ) : (
         <>
           <section className="time__block" aria-labelledby="weekly-title">
-            <h2 id="weekly-title">Hours per week</h2>
-            <WeeklyChart weeks={weeks} series={series} />
+            <h2 id="weekly-title">
+              Hours per day
+              {dayList.length > MAX_CHART_DAYS && (
+                <span className="meta"> · last {MAX_CHART_DAYS} days</span>
+              )}
+            </h2>
+            <DailyChart days={days} series={series} />
           </section>
 
           <div className="time__two">

@@ -10,7 +10,6 @@ import {
   totalMinutes,
   totalsByCategory,
   totalsByUser,
-  weeklyByUser,
   type EntryLike,
 } from '../../src/lib/time/aggregate';
 import { formatTime } from '../../src/lib/time/dates';
@@ -155,13 +154,9 @@ describe('aggregation', () => {
     ).toBe('ux');
   });
 
-  it('builds the day × member matrix and the weekly stack', () => {
+  it('builds the day × member matrix (also feeds the daily chart)', () => {
     const matrix = dailyMatrix(entries);
     expect(Object.fromEntries(matrix.get('2026-10-30') ?? [])).toEqual({ ian: 120, luna: 60 });
-    expect(Object.fromEntries(weeklyByUser(entries).get('2026-10-26') ?? [])).toEqual({
-      ian: 150,
-      luna: 60,
-    });
   });
 
   it('filters by an inclusive date range', () => {

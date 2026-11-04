@@ -71,18 +71,6 @@ export function dailyMatrix(entries: EntryLike[]): Map<string, Map<string, numbe
   return out;
 }
 
-/** Week (Monday) → user → minutes, for the stacked weekly chart. */
-export function weeklyByUser(entries: EntryLike[]): Map<string, Map<string, number>> {
-  const out = new Map<string, Map<string, number>>();
-  for (const e of entries) {
-    const w = weekStart(e.date);
-    const row = out.get(w) ?? new Map<string, number>();
-    row.set(e.userId, (row.get(e.userId) ?? 0) + e.durationMinutes);
-    out.set(w, row);
-  }
-  return out;
-}
-
 export function inRange<T extends { date: string }>(entries: T[], from?: string, to?: string): T[] {
   return entries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
 }

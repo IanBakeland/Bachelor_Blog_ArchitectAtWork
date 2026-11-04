@@ -100,14 +100,17 @@ test('every displayed total matches the seeded entries', async ({ page }, info) 
   await expect(daily.locator('tfoot .daily__sum')).toHaveText('4h');
 
   await page.getByText('Show as table').click();
-  const weekly = page.locator('.chart__table table');
-  const week = (label: string) =>
-    weekly
+  const chartTable = page.locator('.chart__table table');
+  const day = (label: string) =>
+    chartTable
       .locator('tr')
-      .filter({ has: page.locator('th', { hasText: new RegExp(`^${label} –`) }) });
-  await expect(week('6 Jan 2020').locator('td').last()).toHaveText('3h');
-  await expect(week('13 Jan 2020').locator('td').last()).toHaveText('45m');
-  await expect(page.locator('.chart svg')).toHaveAttribute('aria-label', /Hours per week/);
+      .filter({ has: page.locator('th', { hasText: new RegExp(`^${label}$`) }) });
+  await expect(day('6 Jan 2020').locator('td').last()).toHaveText('1h 30m');
+  await expect(day('7 Jan 2020').locator('td').last()).toHaveText('1h 30m');
+  await expect(day('15 Jan 2020').locator('td').last()).toHaveText('45m');
+  await expect(chartTable.locator('tbody tr')).toHaveCount(4); // only days with time are listed
+  // 1 Jan – 29 Feb: one bar slot per day, empty days included.
+  await expect(page.locator('.chart svg')).toHaveAttribute('aria-label', /Hours per day.*60 days/);
 
   await page
     .locator('.time__filters')

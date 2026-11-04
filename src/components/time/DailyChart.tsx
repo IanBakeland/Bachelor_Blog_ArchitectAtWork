@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { formatDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
-import { addDays } from '../../lib/time/weeks';
 
 export interface Series {
   id: string;
@@ -10,8 +9,8 @@ export interface Series {
 }
 
 interface Props {
-  /** Week (Monday) → series id → minutes; weeks in display order. */
-  weeks: { start: string; values: Map<string, number> }[];
+  /** Day ('YYYY-MM-DD') → series id → minutes; days in display order, empty days included. */
+  days: { day: string; values: Map<string, number> }[];
   series: Series[];
 }
 
@@ -20,16 +19,19 @@ const H = 240;
 const PAD = { top: 24, right: 8, bottom: 28, left: 40 };
 const GAP = 2; // surface gap between stacked segments
 
-/** Stacked bars per week, one segment per person. Hover = tooltip; table view for screen readers. */
-export function WeeklyChart({ weeks, series }: Props) {
+const isMonday = (day: string) => new Date(`${day}T12:00:00Z`).getUTCDay() === 1;
+
+/** Stacked bars per day, one segment per person. Hover = tooltip; table view for screen readers. */
+export function DailyChart({ days, series }: Props) {
   const [hover, setHover] = useState<{ x: number; y: number; text: string } | null>(null);
-  const totals = weeks.map((w) => [...w.values.values()].reduce((a, b) => a + b, 0));
+  const totals = days.map((w) => [...w.values.values()].reduce((a, b) => a + b, 0));
   const maxHours = Math.max(1, Math.ceil(Math.max(0, ...totals) / 60));
   const step = maxHours <= 5 ? 1 : maxHours <= 20 ? 5 : 10;
   const top = Math.ceil(maxHours / step) * step;
   const plotH = H - PAD.top - PAD.bottom;
-  const slot = (W - PAD.left - PAD.right) / Math.max(weeks.length, 1);
-  const barW = Math.min(36, slot * 0.6);
+  const slot = (W - PAD.left - PAD.right) / Math.max(days.length, 1);
+  const barW = Math.min(28, Math.max(2, slot * 0.7));
+  // Few days: label every bar and its total. Many days: label Mondays only, totals on hover.
   const y = (minutes: number) => (minutes / 60 / top) * plotH;
 
   return (
@@ -49,7 +51,7 @@ export function WeeklyChart({ weeks, series }: Props) {
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label={`Hours per week, stacked per team member, ${weeks.length} weeks. A table version follows.`}
+          aria-label={`Hours per day, stacked per team member, ${days.length} days. A table version follows.`}
         >
           {Array.from({ length: top / step + 1 }, (_, i) => i * step).map((h) => {
             const gy = PAD.top + plotH - (h / top) * plotH;
@@ -62,12 +64,13 @@ export function WeeklyChart({ weeks, series }: Props) {
               </g>
             );
           })}
-          {weeks.map((w, i) => {
+          {days.map((w, i) => {
+            const few = days.length <= 16;
             const cx = PAD.left + slot * i + slot / 2;
             let base = PAD.top + plotH;
             const segments = series.filter((s) => (w.values.get(s.id) ?? 0) > 0);
             return (
-              <g key={w.start}>
+              <g key={w.day}>
                 {segments.map((s, j) => {
                   const minutes = w.values.get(s.id) ?? 0;
                   const h = Math.max(y(minutes) - (j > 0 ? GAP : 0), 1);
@@ -86,15 +89,15 @@ export function WeeklyChart({ weeks, series }: Props) {
                         setHover({
                           x: ((cx + barW / 2) / W) * box.width,
                           y: (segY / H) * box.height,
-                          text: `${s.name} · week of ${formatDay(w.start)} · ${formatDuration(minutes)}`,
+                          text: `${s.name} · ${formatDay(w.day)} · ${formatDuration(minutes)}`,
                         });
                       }}
                     >
-                      <title>{`${s.name}, week of ${formatDay(w.start)}: ${formatDuration(minutes)}`}</title>
+                      <title>{`${s.name}, ${formatDay(w.day)}: ${formatDuration(minutes)}`}</title>
                     </path>
                   );
                 })}
-                {(totals[i] ?? 0) > 0 && (
+                {few && (totals[i] ?? 0) > 0 && (
                   <text
                     x={cx}
                     y={PAD.top + plotH - y(totals[i] ?? 0) - 6}
@@ -104,9 +107,9 @@ export function WeeklyChart({ weeks, series }: Props) {
                     {formatDuration(totals[i] ?? 0)}
                   </text>
                 )}
-                {(weeks.length <= 8 || i % Math.ceil(weeks.length / 8) === 0) && (
+                {(few || isMonday(w.day)) && (
                   <text x={cx} y={H - 8} className="chart__tick" textAnchor="middle">
-                    {formatDay(w.start).replace(/ \d{4}$/, '')}
+                    {formatDay(w.day).replace(/ \d{4}$/, '')}
                   </text>
                 )}
               </g>
@@ -128,7 +131,7 @@ export function WeeklyChart({ weeks, series }: Props) {
         <table>
           <thead>
             <tr>
-              <th scope="col">Week of</th>
+              <th scope="col">Day</th>
               {series.map((s) => (
                 <th key={s.id} scope="col">
                   {s.name}
@@ -138,17 +141,17 @@ export function WeeklyChart({ weeks, series }: Props) {
             </tr>
           </thead>
           <tbody>
-            {weeks.map((w, i) => (
-              <tr key={w.start}>
-                <th scope="row">
-                  {formatDay(w.start)} – {formatDay(addDays(w.start, 6))}
-                </th>
-                {series.map((s) => (
-                  <td key={s.id}>{formatDuration(w.values.get(s.id) ?? 0)}</td>
-                ))}
-                <td>{formatDuration(totals[i] ?? 0)}</td>
-              </tr>
-            ))}
+            {days.map((w, i) =>
+              (totals[i] ?? 0) === 0 ? null : (
+                <tr key={w.day}>
+                  <th scope="row">{formatDay(w.day)}</th>
+                  {series.map((s) => (
+                    <td key={s.id}>{formatDuration(w.values.get(s.id) ?? 0)}</td>
+                  ))}
+                  <td>{formatDuration(totals[i] ?? 0)}</td>
+                </tr>
+              ),
+            )}
           </tbody>
         </table>
       </details>
