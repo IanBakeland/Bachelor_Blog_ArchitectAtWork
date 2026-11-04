@@ -55,6 +55,7 @@ export default function ProfilePhoto({ uid, person }: { uid: string; person: Ava
           accept={IMAGE_ACCEPT}
           className="visually-hidden"
           id="photo-input"
+          aria-label="Choose a profile photo"
           onChange={(e) => void onFile(e.currentTarget.files?.[0])}
         />
         <Button onClick={() => input.current?.click()} loading={busy}>

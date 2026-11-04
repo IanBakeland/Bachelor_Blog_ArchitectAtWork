@@ -68,13 +68,9 @@ const person = user && {
       <ThemeToggle />
       {user && person && (
         <>
-          <button
-            type="button"
-            class="account-button"
-            popovertarget={accountId}
-            aria-label={`Account: ${user.displayName}`}
-          >
+          <button type="button" class="account-button" popovertarget={accountId}>
             <Avatar person={person} size="sm" decorative />
+            <span class="visually-hidden">Account: {user.displayName}</span>
           </button>
           <div id={accountId} popover class="popover account-menu">
             <p class="meta account-name">{user.displayName}</p>

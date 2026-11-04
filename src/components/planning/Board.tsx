@@ -262,7 +262,9 @@ function Column({
       data-column={status}
     >
       <header className="board__head">
-        <StatusBadge status={status} />
+        <h2 className="board__title">
+          <StatusBadge status={status} />
+        </h2>
         <span className="meta">{count}</span>
       </header>
       <div className="board__cards">{children}</div>

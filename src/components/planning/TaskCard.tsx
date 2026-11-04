@@ -40,7 +40,7 @@ export function TaskCard({
   const assignees = task.assigneeIds.map((id) => people.get(id)).filter((p) => p !== undefined);
   const post = task.relatedPostId ? posts.get(task.relatedPostId) : undefined;
   return (
-    <article
+    <div
       ref={innerRef}
       style={style}
       className={`task-card${task.category ? ` task-card--${task.category}` : ''}${dragging ? ' is-dragging' : ''}`}
@@ -81,6 +81,6 @@ export function TaskCard({
           </span>
         )}
       </span>
-    </article>
+    </div>
   );
 }

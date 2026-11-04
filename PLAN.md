@@ -181,7 +181,7 @@
   - Do: rerun the rules tests. Grep the build output for secrets. Confirm that every Action checks the role and that no client code imports `firebase-admin`. Check the cookie flags. Attempt direct Firestore writes from the browser console while logged out (they must fail), and try reading a draft while logged out (it must fail).
   - Done when: the findings are fixed and listed in `docs/decisions.md`.
 
-- [ ] **7.3 UX polish pass**
+- [x] **7.3 UX polish pass**
   - Do: review every page at 1440, 1024, 768 and 390px. Check empty states, loading skeletons, error messages, focus order, `prefers-reduced-motion`, typography rhythm in long posts, and the Lighthouse accessibility score (≥ 95).
   - Done when: screenshots of each page are in `docs/screenshots/`, and the issues found are fixed.
 

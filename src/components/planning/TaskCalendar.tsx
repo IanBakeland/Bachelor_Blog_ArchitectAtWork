@@ -63,21 +63,31 @@ export function TaskCalendar({ tasks, today, isEditor, onOpen }: Props) {
           </IconButton>
         </header>
         <div className="calendar__grid" role="grid" aria-labelledby="cal-title">
-          {WEEKDAYS.map((d) => (
-            <div key={d} className="calendar__weekday" role="columnheader">
-              {d}
-            </div>
-          ))}
-          {days.map((d) => (
-            <div
-              key={d}
-              role="gridcell"
-              className={`calendar__day${d.slice(0, 7) !== month ? ' is-outside' : ''}${d === today ? ' is-today' : ''}`}
-              aria-label={formatDay(d)}
-            >
-              <span className="calendar__num">{Number(d.slice(8))}</span>
-              {(byDay.get(d) ?? []).map((t) => (
-                <span key={t.id}>{item(t)}</span>
+          <div role="row" className="calendar__row">
+            {WEEKDAYS.map((d) => (
+              <div key={d} className="calendar__weekday" role="columnheader">
+                {d}
+              </div>
+            ))}
+          </div>
+          {Array.from({ length: Math.ceil(days.length / 7) }, (_, w) =>
+            days.slice(w * 7, w * 7 + 7),
+          ).map((week) => (
+            <div key={week[0]} role="row" className="calendar__row">
+              {week.map((d) => (
+                <div
+                  key={d}
+                  role="gridcell"
+                  className={`calendar__day${d.slice(0, 7) !== month ? ' is-outside' : ''}${d === today ? ' is-today' : ''}`}
+                >
+                  <span className="calendar__num" aria-hidden="true">
+                    {Number(d.slice(8))}
+                  </span>
+                  <span className="visually-hidden">{formatDay(d)}</span>
+                  {(byDay.get(d) ?? []).map((t) => (
+                    <span key={t.id}>{item(t)}</span>
+                  ))}
+                </div>
               ))}
             </div>
           ))}
