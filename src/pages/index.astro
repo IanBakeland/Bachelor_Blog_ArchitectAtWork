@@ -40,7 +40,7 @@ const weeks = weeklyActivity({
   })),
   taskDues: tasks.flatMap((t) => (t.dueDate ? [{ day: t.dueDate, status: t.status }] : [])),
   today: today(),
-  minWeeks: 10,
+  until: SITE.deadline,
 });
 
 const userById = new Map(everyone.map((u) => [u.id, u]));
@@ -79,7 +79,7 @@ const latest = cards[0];
         and code, documented week by week.
       </p>
       <p class="hero-partner meta">
-        <span class="dot" aria-hidden="true"></span>A bachelor's thesis in collaboration with
+        <span class="dot" aria-hidden="true"></span>A bachelor's thesis in collaboration with{' '}
         <a href={SITE.partnerUrl} rel="noopener">
           {SITE.partner}
         </a>
@@ -96,7 +96,7 @@ const latest = cards[0];
   </section>
 
   <section id="about" class="block reveal" aria-label="Weekly activity">
-    <ActivityTimeline weeks={weeks} />
+    <ActivityTimeline weeks={weeks} deadline={SITE.deadline} />
   </section>
 
   <section class="block reveal" aria-labelledby="progress-title">

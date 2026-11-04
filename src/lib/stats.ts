@@ -45,14 +45,14 @@ export interface WeekActivity {
 /**
  * One entry per week, including empty weeks: from the first activity (time, post or task due date)
  * up to the current week or the last task due date, whichever is later. Time entries and posts in
- * the future are ignored. `minWeeks` pads with upcoming (empty) calendar weeks.
+ * the future are ignored. `until` (e.g. the deadline) extends the range with upcoming empty weeks.
  */
 export function weeklyActivity(input: {
   entryDays: { day: string; minutes: number }[];
   posts: (WeekPost & { day: string })[];
   taskDues: { day: string; status: TaskStatus }[];
   today: string;
-  minWeeks?: number;
+  until?: string;
 }): WeekActivity[] {
   const entries = input.entryDays.filter((e) => e.day <= input.today);
   const posts = input.posts.filter((p) => p.day <= input.today);
@@ -64,11 +64,11 @@ export function weeklyActivity(input: {
   ];
   const first = weekStart(days.reduce((a, b) => (a < b ? a : b)));
   const thisWeek = weekStart(input.today);
-  const lastDay = days.reduce((a, b) => (a > b ? a : b));
+  const lastDay = [...days, input.until ?? input.today].reduce((a, b) => (a > b ? a : b));
   const weeks: WeekActivity[] = [];
   for (
     let d = new Date(`${first}T12:00:00Z`), n = 1;
-    d.toISOString().slice(0, 10) <= weekStart(lastDay) || weeks.length < (input.minWeeks ?? 1);
+    d.toISOString().slice(0, 10) <= weekStart(lastDay);
     d.setUTCDate(d.getUTCDate() + 7), n++
   ) {
     const start = d.toISOString().slice(0, 10);

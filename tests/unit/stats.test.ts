@@ -108,13 +108,13 @@ describe('weeks', () => {
     ).toHaveLength(1);
   });
 
-  it('minWeeks pads with upcoming empty weeks', () => {
+  it('until extends the range to the deadline week with empty upcoming weeks', () => {
     const weeks = weeklyActivity({
       entryDays: [],
       posts: [],
       taskDues: [],
       today: '2026-11-03',
-      minWeeks: 3,
+      until: '2026-11-18',
     });
     expect(weeks.map((w) => [w.start, w.future])).toEqual([
       ['2026-11-02', false],

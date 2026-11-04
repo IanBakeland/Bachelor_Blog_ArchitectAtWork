@@ -4,6 +4,8 @@ export const SITE = {
   partnerUrl: 'https://www.architectatwork.com',
   repoUrl: 'https://github.com/IanBakeland/Bachelor_Blog_ArchitectAtWork',
   academicYear: '2026–2027',
+  /** Final hand-in ('YYYY-MM-DD'): the homepage timeline runs up to this week. */
+  deadline: '2026-12-16',
   description:
     "A bachelor's thesis in collaboration with Architect at Work: research, design and code, documented week by week.",
   school: 'Howest · DEVINE',
