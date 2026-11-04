@@ -69,3 +69,4 @@
 - Uploads (2026-11-04): limit back to 10 MB (one constant); compressor link kept.
 - Post page (2026-11-04): reading progress bar hidden below 768px (read as a stray red line on phones).
 - Tests (2026-11-04): fixed two flaky e2e tests seen under parallel runs: post-page fixtures are now per project (desktop/mobile shared one post and one deleted it mid-test), and the blog 'Clear filters' test waits for hydration. Full suite 99/99 twice.
+- Post page (2026-11-04): fixed the reading progress bar being a static full-width line in production (and the homepage scroll fade-in not running). The production CSS minifier folded animation-timeline into the animation shorthand, which Chrome rejects (animation-name computed 'none'); the timeline now lives in a separate, more specific rule. Dev CSS isn't minified, so local tests hadn't caught it; verified against the production build output and on the live page.

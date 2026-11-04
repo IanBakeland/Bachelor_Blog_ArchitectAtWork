@@ -102,6 +102,10 @@ hr {
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
       animation: reveal linear both;
+    }
+    /* Separate rule on purpose: in one rule the minifier folds the timeline into the
+       animation shorthand, which browsers reject (see [slug].astro, reading progress). */
+    :root .reveal {
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
     }
