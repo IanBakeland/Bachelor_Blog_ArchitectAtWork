@@ -77,30 +77,60 @@ const isEditor = Boolean(Astro.locals.user);
     <h2 id="progress-title" class="block-title">
       Progress
     </h2>
-    <dl class="stats" data-testid="progress">
-      <div>
-        <dt class="eyebrow">Hours logged</dt>
-        <dd data-stat="hours">
-          {hours}
-          <span class="unit">h</span>
-          {restMinutes > 0 && <span class="rest"> {restMinutes}m</span>}
-        </dd>
-      </div>
-      <div>
-        <dt class="eyebrow">Published posts</dt>
-        <dd data-stat="posts">{stats.publishedPosts}</dd>
-      </div>
-      <div>
-        <dt class="eyebrow">Tasks done</dt>
-        <dd data-stat="done">{stats.tasksDone}</dd>
-      </div>
-      <div>
-        <dt class="eyebrow">Tasks in progress</dt>
-        <dd data-stat="in-progress">{stats.tasksInProgress}</dd>
-      </div>
-    </dl>
+    <ul class="stats" data-testid="progress">
+      <li>
+        <a href="/time-tracking">
+          <span class="eyebrow">Hours logged</span>
+          <span class="num" data-stat="hours">
+            {hours}
+            <span class="unit">h</span>
+            {restMinutes > 0 && <span class="rest"> {restMinutes}m</span>}
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="/blog">
+          <span class="eyebrow">Published posts</span>
+          <span class="num" data-stat="posts">
+            {stats.publishedPosts}
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="/planning?status=done">
+          <span class="eyebrow">Tasks done</span>
+          <span class="num" data-stat="done">
+            {stats.tasksDone}
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="/planning?status=in_progress">
+          <span class="eyebrow">Tasks in progress</span>
+          <span class="num" data-stat="in-progress">
+            {stats.tasksInProgress}
+          </span>
+        </a>
+      </li>
+    </ul>
   </section>
 
+  <section class="block" aria-labelledby="team-title">
+    <h2 id="team-title" class="block-title">
+      Team
+    </h2>
+    <ul class="team">
+      {team.map((m) => (
+        <li>
+          <Avatar person={personOf(m)} size="lg" decorative />
+          <span>
+            <span class="name">{m.fullName}</span>
+            <span class="meta">{m.thesisRole}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
   <section class="block" aria-labelledby="recent-title">
     <div class="block-head">
       <h2 id="recent-title" class="block-title">
@@ -126,23 +156,6 @@ const isEditor = Boolean(Astro.locals.user);
         ))}
       </ul>
     )}
-  </section>
-
-  <section class="block" aria-labelledby="team-title">
-    <h2 id="team-title" class="block-title">
-      Team
-    </h2>
-    <ul class="team">
-      {team.map((m) => (
-        <li>
-          <Avatar person={personOf(m)} size="lg" decorative />
-          <span>
-            <span class="name">{m.fullName}</span>
-            <span class="meta">{m.thesisRole}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
   </section>
 </AppLayout>
 
@@ -194,16 +207,29 @@ const isEditor = Boolean(Astro.locals.user);
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
+    padding: 0;
+    list-style: none;
     border-block: 1px solid var(--color-text);
   }
-  .stats > div {
+  .stats a {
+    display: grid;
+    gap: var(--space-2);
+    block-size: 100%;
     padding: var(--space-5) var(--space-4);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--dur) var(--ease);
   }
-  .stats > div + div {
+  .stats a:hover {
+    background-color: var(--color-surface);
+  }
+  .stats a:hover .eyebrow {
+    text-decoration: underline;
+  }
+  .stats > li + li {
     border-inline-start: var(--border);
   }
-  .stats dd {
-    margin: var(--space-2) 0 0;
+  .num {
     font-family: var(--font-display);
     font-size: var(--step-5);
     line-height: 1;
@@ -252,10 +278,10 @@ const isEditor = Boolean(Astro.locals.user);
     .stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .stats > div:nth-child(3) {
+    .stats > li:nth-child(3) {
       border-inline-start: 0;
     }
-    .stats > div:nth-child(n + 3) {
+    .stats > li:nth-child(n + 3) {
       border-block-start: var(--border);
     }
   }

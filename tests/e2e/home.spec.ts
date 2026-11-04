@@ -124,3 +124,21 @@ test('the newest published post is listed, drafts are not', async ({ page }) => 
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
+
+test('each progress number links to its page; team comes before recent posts', async ({ page }) => {
+  await page.goto('/');
+  const tile = (name: RegExp) => page.getByTestId('progress').getByRole('link', { name });
+  await expect(tile(/^Hours logged/)).toHaveAttribute('href', '/time-tracking');
+  await expect(tile(/^Published posts/)).toHaveAttribute('href', '/blog');
+  await expect(tile(/^Tasks done/)).toHaveAttribute('href', '/planning?status=done');
+  await expect(tile(/^Tasks in progress/)).toHaveAttribute('href', '/planning?status=in_progress');
+  const headings = await page.locator('h2').allInnerTexts();
+  expect(headings.indexOf('Team')).toBeLessThan(headings.indexOf('Recent posts'));
+
+  await tile(/^Tasks done/).click();
+  await expect(page).toHaveURL(/\/planning\?status=done$/);
+  await expect(page.getByRole('button', { name: 'Done', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
