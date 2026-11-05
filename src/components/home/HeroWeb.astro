@@ -60,6 +60,10 @@
     { name: 'Surfaces', light: LC.noirIvoire, dark: LC.blancIvoire, strength: 0.5, nodes: 6 },
   ];
   const SHADES = 6; // brightness steps per colour (from page background to full colour)
+  // Light theme only: the pale page washes the dots out, so start the shades further from the
+  // background and push every colour harder (dark theme keeps 0.12 and ×1).
+  const LIGHT_FLOOR = 0.4;
+  const LIGHT_BOOST = 1.3;
 
   type Node = {
     x: number;
@@ -235,11 +239,13 @@
       const css = getComputedStyle(document.documentElement);
       const dark = document.documentElement.dataset.theme === 'dark';
       const bg = hex(css.getPropertyValue('--color-bg') || '#fafafa');
+      const floor = dark ? 0.12 : LIGHT_FLOOR;
+      const boost = dark ? 1 : LIGHT_BOOST;
       palette = CATEGORIES.map((c) => {
         const raw = dark ? c.dark : c.light;
         const base = hex(raw.startsWith('--') ? css.getPropertyValue(raw) : raw);
         return Array.from({ length: SHADES }, (_, k) => {
-          const u = (0.12 + (0.88 * k) / (SHADES - 1)) * c.strength;
+          const u = Math.min(1, (floor + ((1 - floor) * k) / (SHADES - 1)) * c.strength * boost);
           return `rgb(${bg.map((b, i) => Math.round(b + ((base[i] ?? b) - b) * u)).join(' ')})`;
         });
       });
