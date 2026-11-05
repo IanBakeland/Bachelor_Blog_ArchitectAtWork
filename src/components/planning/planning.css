@@ -145,6 +145,8 @@
 .task-card-overlay .task-card {
   cursor: grabbing;
   rotate: 1deg;
+  scale: 1.02;
+  box-shadow: var(--shadow-lg);
 }
 .task-card__title {
   margin: 0;

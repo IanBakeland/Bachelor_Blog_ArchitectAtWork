@@ -44,7 +44,11 @@ Every text/background pair is checked for WCAG AA (4.5:1) in **both themes** in 
 - Space: 4px base, `--space-1` (4px) … `--space-9` (96px).
 - Radii: `--radius-sm` 8px (inputs, menus), `--radius-md` 14px (code, images, panels), `--radius-lg` 22px (cards), `--radius-full` (buttons, tags, badges, nav, theme toggle). Legacy `--radius-1..3` alias to 6/8/8px.
 - Elevation: soft `--shadow-sm/md/lg` in light; in dark, borders + a lighter surface do the work.
-- Motion: `--dur-fast` 150ms, `--dur` 220ms, ease-out; both 0 under `prefers-reduced-motion`. Sections with `.reveal` fade in on scroll (CSS `animation-timeline: view()`). Hover: cards lift 2–3px, border turns accent-soft, cover zooms 3%.
+- Motion: `--dur-fast` 150ms, `--dur` 220ms, ease-out; both 0 under `prefers-reduced-motion`. Hover: cards lift 2–3px, border turns accent-soft, cover zooms 3%. Buttons and filter toggles press in (scale 0.97/0.96).
+- GSAP motion (`src/lib/client/page-motion.ts`, opt in with data attributes): `data-enter` = above-the-fold fade-up on load, staggered (hero, blog head, post head + cover); `data-draw` = SVG path (`pathLength="1"`) that draws itself (hero swash under "Blog"); `data-reveal` = section that fades up once on scroll, with `data-reveal-item` children staggered and `data-reveal-line` growing from the left (the dotted rules). Animate `opacity` + transforms only, never `visibility` (content must stay in the accessibility tree). Under reduced motion nothing runs and nothing is hidden.
+- Header: the burger's three SVG lines fold into an X (GSAP timeline that follows the popover's `beforetoggle`), the panel fades/drops in via CSS `@starting-style`, items stagger, page scroll is locked while open. Desktop nav: one pill marks the current page and glides to the hovered/focused link.
+- Page transitions: CSS cross-document view transitions (`@view-transition`, base.css): 180 ms cross-fade, `main` rises 0.5rem, header stays put. No client router.
+- Small touches: editor bubble/slash menus pop in (`menu-in`), Kanban drag overlay lifts (scale + shadow), time totals count to new values (`AnimatedDuration`), a just-saved time entry glows once.
 - Motif: `.dot-grid` (static dot field) in section heads, the blog header and the footer. The animated version is only the hero (`HeroWeb.astro`).
 - Layout: `--content-max` 75rem (~1200px), `--gutter` fluid 16–32px, `.container` helper.
 

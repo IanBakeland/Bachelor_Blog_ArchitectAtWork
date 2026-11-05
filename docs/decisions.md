@@ -233,3 +233,10 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Limitation:** the Figma file must be shared "Anyone with the link can view", or readers see Figma's login screen. Headless browsers get a 403 from Figma's CDN, so e2e checks the markup, not the rendered design.
 - **Update (same day):** limit lowered to **25 MB** at the team's request. Too-large files get an error toast with a link to an online compressor (https://www.iloveimg.com/compress-image): `ImageProblem.link` in `src/lib/client/upload.ts`, `toast(message, tone, link)`.
 - **Update:** back to **10 MB** (team decision, same day); the compressor link stays.
+
+## 2026-11-05 — GSAP for interaction polish
+- **Decision:** add `gsap` 3.15.0 (pinned; newest release older than two weeks) with ScrollTrigger, imported only via `src/lib/client/motion.ts`. Used for the burger icon, menu stagger, entrance/scroll reveals, the nav pill and counting totals. Requested by the team.
+- **CSS stays first where it is enough:** hovers, presses, menu panel open/close (`@starting-style` + `allow-discrete`), editor menu pop-in, and page transitions (native cross-document view transitions, so no ClientRouter and no second lifecycle for scripts). The old CSS scroll-driven `.reveal` is replaced by GSAP `data-reveal` (one system, and it avoids the minifier issue).
+- **Cost:** ~44 KB gzipped JS on every page (core + ScrollTrigger).
+- **Rules:** opacity/transform only; never `visibility` (autoAlpha hid not-yet-revealed content from screen readers and tests); everything is skipped under `prefers-reduced-motion`; above-the-fold `data-enter` content is hidden by CSS until GSAP runs, with a 1.5 s CSS fallback if the script fails.
+- **Alternatives:** Motion One / CSS only (lighter, but the team asked for GSAP and timelines for the burger); Astro ClientRouter (would need re-init of every script after navigation).

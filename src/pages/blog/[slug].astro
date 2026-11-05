@@ -57,19 +57,23 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
   <div class="read-progress" aria-hidden="true"></div>
   <article class:list={['post', { 'has-toc': toc.length > 0 }]}>
     <header class="post-head">
-      <a href="/blog" class="back-link" data-back-link>
+      <a href="/blog" class="back-link" data-back-link data-enter>
         <span aria-hidden="true">←</span> All posts
       </a>
-      <div class="labels">
+      <div class="labels" data-enter>
         <CategoryBadge category={post.category} />
         {tags.map((t) => (
           <TagChip name={t.name} color={t.color} />
         ))}
       </div>
-      <h1>{post.title}</h1>
-      {post.excerpt && <p class="lede">{post.excerpt}</p>}
+      <h1 data-enter>{post.title}</h1>
+      {post.excerpt && (
+        <p class="lede" data-enter>
+          {post.excerpt}
+        </p>
+      )}
 
-      <div class="byline">
+      <div class="byline" data-enter>
         {author && (
           <span class="person">
             <Avatar person={personOf(author)} size="sm" decorative />
@@ -98,7 +102,9 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
       {editor && <PostActions client:visible id={post.id} title={post.title} />}
     </header>
 
-    {post.coverImage && <img class="cover" src={post.coverImage.url} alt={post.coverImage.alt} />}
+    {post.coverImage && (
+      <img class="cover" src={post.coverImage.url} alt={post.coverImage.alt} data-enter />
+    )}
 
     {toc.length > 0 && (
       <nav class="toc" aria-label="On this page">

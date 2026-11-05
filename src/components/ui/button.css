@@ -26,10 +26,12 @@
     border-color var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease),
     translate var(--dur-fast) var(--ease),
+    scale var(--dur-fast) var(--ease),
     opacity var(--dur-fast) var(--ease);
 }
 .btn:active:not(:disabled, [aria-disabled='true']) {
   translate: 0 1px;
+  scale: 0.97;
 }
 .btn:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--btn-hover);

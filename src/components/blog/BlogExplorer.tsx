@@ -22,6 +22,7 @@ import { DateInput, Input, Select } from '../ui/Field';
 import { Icon } from '../ui/Icon';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { PostCard } from './PostCard';
+import { EASE, gsap, reducedMotion } from '../../lib/client/motion';
 import './blog-explorer.css';
 
 interface Props {
@@ -59,6 +60,27 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
   const activeCount = activeFilterCount(f);
   const filtersRef = useRef<HTMLDetailsElement>(null);
+
+  // First load only: the server-rendered posts (kept hidden by [data-enter-list], see base.css)
+  // fade up in a short stagger. Filtering later just swaps the results, no replay.
+  const listRef = useRef<HTMLOListElement & HTMLUListElement>(null);
+  const [entering, setEntering] = useState(true);
+  useEffect(() => {
+    const items = listRef.current ? [...listRef.current.children].slice(0, 12) : [];
+    const tween =
+      items.length > 0 && !reducedMotion()
+        ? gsap.fromTo(
+            items,
+            { opacity: 0, y: 16 },
+            { opacity: 1, y: 0, duration: 0.5, ease: EASE, stagger: 0.05 },
+          )
+        : null;
+    setEntering(false);
+    return () => {
+      tween?.revert();
+    };
+  }, []);
+  const enterProps = { ref: listRef, 'data-enter-list': entering ? '' : undefined };
 
   // On small screens start with the filter panel closed (unless filters are active).
   useEffect(() => {
@@ -288,7 +310,7 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
           Try fewer filters or another search term.
         </EmptyState>
       ) : f.view === 'list' ? (
-        <ol className="post-list">
+        <ol className="post-list" {...enterProps}>
           {results.map((p) => {
             const author = personById.get(p.authorId);
             return (
@@ -309,7 +331,7 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
           })}
         </ol>
       ) : (
-        <ul className="post-grid">
+        <ul className="post-grid" {...enterProps}>
           {results.map((p, i) => {
             const author = personById.get(p.authorId);
             // The newest post is shown larger, but only in the default newest-first order.

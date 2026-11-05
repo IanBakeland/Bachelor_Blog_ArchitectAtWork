@@ -70,21 +70,29 @@ const latest = cards[0];
   <section class="hero" aria-labelledby="hero-title">
     <HeroWeb />
     <div class="hero-text">
-      <p class="eyebrow">Bachelor's thesis · {SITE.academicYear}</p>
-      <h1 id="hero-title" class="display">
-        Thesis <span class="accent-word">Blog</span>
+      <p class="eyebrow" data-enter>
+        Bachelor's thesis · {SITE.academicYear}
+      </p>
+      <h1 id="hero-title" class="display" data-enter>
+        Thesis{' '}
+        <span class="accent-word">
+          Blog
+          <svg class="swash" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M3 8.5C22 4 48 3.2 72 4.6c9 .5 17 1.6 25 3.2" data-draw></path>
+          </svg>
+        </span>
       </h1>
-      <p class="hero-lede">
+      <p class="hero-lede" data-enter>
         Turning the arrival zone of ARCHITECT@WORK Kortrijk into an experience: our research, design
         and code, documented week by week.
       </p>
-      <p class="hero-partner meta">
+      <p class="hero-partner meta" data-enter>
         <span class="dot" aria-hidden="true"></span>A bachelor's thesis in collaboration with{' '}
         <a href={SITE.partnerUrl} rel="noopener">
           {SITE.partner}
         </a>
       </p>
-      <p class="hero-actions">
+      <p class="hero-actions" data-enter>
         <a href={latest ? `/blog/${latest.slug}` : '/blog'} class={buttonClass('accent', 'lg')}>
           Read the latest post
         </a>
@@ -95,19 +103,19 @@ const latest = cards[0];
     </div>
   </section>
 
-  <section id="about" class="block reveal" aria-label="Weekly activity">
+  <section id="about" class="block" aria-label="Weekly activity" data-reveal>
     <ActivityTimeline weeks={weeks} deadline={SITE.deadline} />
   </section>
 
-  <section class="block reveal" aria-labelledby="progress-title">
-    <div class="block-head">
+  <section class="block" data-reveal aria-labelledby="progress-title">
+    <div class="block-head" data-reveal-item>
       <h2 id="progress-title" class="block-title">
         Progress
       </h2>
-      <span class="rule dot-grid" aria-hidden="true"></span>
+      <span class="rule dot-grid" aria-hidden="true" data-reveal-line></span>
     </div>
     <ul class="stats" data-testid="progress">
-      <li>
+      <li data-reveal-item>
         <a href="/time-tracking">
           <span class="eyebrow">Hours logged</span>
           <span class="num" data-stat="hours">
@@ -117,7 +125,7 @@ const latest = cards[0];
           </span>
         </a>
       </li>
-      <li>
+      <li data-reveal-item>
         <a href="/blog">
           <span class="eyebrow">Published posts</span>
           <span class="num" data-stat="posts">
@@ -125,7 +133,7 @@ const latest = cards[0];
           </span>
         </a>
       </li>
-      <li>
+      <li data-reveal-item>
         <a href="/planning?status=done">
           <span class="eyebrow">Tasks done</span>
           <span class="num" data-stat="done">
@@ -133,7 +141,7 @@ const latest = cards[0];
           </span>
         </a>
       </li>
-      <li>
+      <li data-reveal-item>
         <a href="/planning?status=in_progress">
           <span class="eyebrow">Tasks in progress</span>
           <span class="num" data-stat="in-progress">
@@ -144,16 +152,16 @@ const latest = cards[0];
     </ul>
   </section>
 
-  <section class="block reveal" aria-labelledby="team-title">
-    <div class="block-head">
+  <section class="block" data-reveal aria-labelledby="team-title">
+    <div class="block-head" data-reveal-item>
       <h2 id="team-title" class="block-title">
         Team
       </h2>
-      <span class="rule dot-grid" aria-hidden="true"></span>
+      <span class="rule dot-grid" aria-hidden="true" data-reveal-line></span>
     </div>
     <ul class="team">
       {team.map((m) => (
-        <li>
+        <li data-reveal-item>
           <Avatar person={personOf(m)} size="lg" decorative />
           <span>
             <span class="name">{m.fullName}</span>
@@ -163,15 +171,18 @@ const latest = cards[0];
       ))}
     </ul>
   </section>
-  <section class="block reveal" aria-labelledby="recent-title">
-    <div class="block-head">
+  <section class="block" data-reveal aria-labelledby="recent-title">
+    <div class="block-head" data-reveal-item>
       <h2 id="recent-title" class="block-title">
         Recent posts
       </h2>
-      <span class="rule dot-grid" aria-hidden="true"></span>
+      <span class="rule dot-grid" aria-hidden="true" data-reveal-line></span>
       {cards.length > 0 && (
         <a href="/blog" class="all-link">
-          All posts →
+          All posts{' '}
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
         </a>
       )}
     </div>
@@ -187,7 +198,7 @@ const latest = cards[0];
     ) : (
       <ul class="cards">
         {cards.map((post, i) => (
-          <li class:list={{ featured: i === 0 }}>
+          <li class:list={{ featured: i === 0 }} data-reveal-item>
             <PostCard post={post} featured={i === 0} />
           </li>
         ))}
@@ -214,6 +225,26 @@ const latest = cards[0];
     gap: var(--space-5);
     justify-items: start;
     max-inline-size: 38rem;
+  }
+  /* Hand-drawn underline under "Blog"; draws itself after the entrance (page-motion.ts). */
+  .accent-word {
+    position: relative;
+    white-space: nowrap;
+  }
+  .swash {
+    position: absolute;
+    inset-inline: -0.04em -0.08em;
+    inset-block-end: -0.06em;
+    inline-size: calc(100% + 0.12em);
+    block-size: 0.2em;
+    overflow: visible;
+  }
+  .swash path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
   }
   .hero-lede {
     font-size: var(--step-2);
@@ -278,6 +309,13 @@ const latest = cards[0];
   }
   .all-link:hover {
     text-decoration: underline;
+  }
+  .arrow {
+    display: inline-block;
+    transition: translate var(--dur) var(--ease);
+  }
+  .all-link:hover .arrow {
+    translate: 0.2em 0;
   }
 
   .stats {

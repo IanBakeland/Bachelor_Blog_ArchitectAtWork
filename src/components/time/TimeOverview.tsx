@@ -24,6 +24,7 @@ import { DateInput, Select } from '../ui/Field';
 import { Icon } from '../ui/Icon';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { toast } from '../ui/Toast';
+import { AnimatedDuration } from './AnimatedDuration';
 import { BarList } from './BarList';
 import { DailyChart } from './DailyChart';
 import './time-overview.css';
@@ -64,13 +65,15 @@ export default function TimeOverview({
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'date', dir: -1 });
   const [deleting, setDeleting] = useState<TimeEntryDTO | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [justSaved, setJustSaved] = useState<string | null>(null);
   const PAGE = 50;
 
   // Live updates from the Log time dialog: no reload needed.
   useEffect(() => {
-    const offSaved = on('app:time-saved', ({ entry }) =>
-      setEntries((list) => [entry, ...list.filter((e) => e.id !== entry.id)]),
-    );
+    const offSaved = on('app:time-saved', ({ entry }) => {
+      setEntries((list) => [entry, ...list.filter((e) => e.id !== entry.id)]);
+      setJustSaved(entry.id); // briefly highlights the row (CSS)
+    });
     const offDeleted = on('app:time-deleted', ({ id }) =>
       setEntries((list) => list.filter((e) => e.id !== id)),
     );
@@ -246,7 +249,7 @@ export default function TimeOverview({
         <div className="total total--team">
           <span className="eyebrow">Team total</span>
           <span className="total__value" data-total="team">
-            {formatDuration(total)}
+            <AnimatedDuration minutes={total} />
           </span>
           <span className="meta">
             {visible.length} {visible.length === 1 ? 'entry' : 'entries'}
@@ -264,7 +267,7 @@ export default function TimeOverview({
                   {p.name}
                 </span>
                 <span className="total__value" data-total={p.id}>
-                  {formatDuration(minutes)}
+                  <AnimatedDuration minutes={minutes} />
                 </span>
                 <span className="total__share" aria-hidden="true">
                   <span
@@ -401,7 +404,11 @@ export default function TimeOverview({
                     const post = e.postId ? postById.get(e.postId) : undefined;
                     const task = e.taskId ? taskById.get(e.taskId) : undefined;
                     return (
-                      <tr key={e.id} data-entry={e.id}>
+                      <tr
+                        key={e.id}
+                        data-entry={e.id}
+                        className={e.id === justSaved ? 'is-new' : undefined}
+                      >
                         <td className="meta">{formatDay(e.date)}</td>
                         <td>{personById.get(e.userId)?.name ?? '—'}</td>
                         <td className="meta">{formatDuration(e.durationMinutes)}</td>

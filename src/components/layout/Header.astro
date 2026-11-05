@@ -41,6 +41,7 @@ const person = user && {
     </a>
 
     <nav class="nav" aria-label="Main">
+      <span class="nav-pill" aria-hidden="true"></span>
       <ul>
         {SITE.nav.map((item) => (
           <li>
@@ -94,8 +95,14 @@ const person = user && {
         class={buttonClass('ghost', 'sm', 'btn--icon narrow-only')}
         popovertarget={menuId}
         aria-label="Menu"
+        aria-expanded="false"
+        data-menu-toggle
       >
-        <Icon name="menu" />
+        <svg class="burger" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
       </button>
     </div>
   </div>
@@ -139,6 +146,85 @@ const person = user && {
       await fetch('/api/auth/session', { method: 'DELETE' });
       window.location.assign('/');
     });
+  }
+</script>
+
+<script>
+  import { EASE, gsap, reducedMotion } from '../../lib/client/motion';
+
+  // Burger: the three lines fold into an X. The popover itself handles Escape, outside clicks
+  // and focus; we follow its state (beforetoggle fires for every way of opening or closing).
+  for (const toggle of document.querySelectorAll<HTMLButtonElement>('[data-menu-toggle]')) {
+    const panel = toggle.popoverTargetElement;
+    if (!(panel instanceof HTMLElement)) continue;
+    const [top, mid, bottom] = toggle.querySelectorAll('line');
+    const items = panel.querySelectorAll('li, .menu-actions > *');
+    const icon = gsap
+      .timeline({ paused: true, defaults: { duration: 0.18, ease: 'power2.in' } })
+      .set([top, mid, bottom], { transformOrigin: '50% 50%' })
+      .to(top, { y: 5 }, 0)
+      .to(bottom, { y: -5 }, 0)
+      .to(mid, { scaleX: 0, opacity: 0, duration: 0.14 }, 0)
+      .to(top, { rotation: 45, duration: 0.32, ease: 'back.out(1.6)' }, 0.16)
+      .to(bottom, { rotation: -45, duration: 0.32, ease: 'back.out(1.6)' }, 0.16);
+
+    panel.addEventListener('beforetoggle', (event) => {
+      const open = (event as ToggleEvent).newState === 'open';
+      toggle.setAttribute('aria-expanded', String(open));
+      if (reducedMotion()) {
+        icon.progress(open ? 1 : 0).pause();
+        return;
+      }
+      if (open) {
+        icon.timeScale(1).play();
+        gsap.fromTo(
+          items,
+          { opacity: 0, y: -8 },
+          { opacity: 1, y: 0, duration: 0.35, ease: EASE, stagger: 0.04, delay: 0.06 },
+        );
+      } else {
+        icon.timeScale(1.3).reverse();
+      }
+    });
+    // Close after choosing a page (also for links to the page you're already on).
+    panel.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) panel.hidePopover();
+    });
+  }
+
+  // Desktop nav: one pill marks the current page and glides to whatever you hover or focus.
+  for (const nav of document.querySelectorAll<HTMLElement>('.nav')) {
+    const pill = nav.querySelector<HTMLElement>('.nav-pill');
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
+    if (!pill) continue;
+    const current = links.find((a) => a.getAttribute('aria-current') === 'page');
+    const moveTo = (link: HTMLAnchorElement | undefined, animate: boolean) => {
+      pill.classList.toggle('is-away', link !== current);
+      if (!link) return gsap.to(pill, { opacity: 0, duration: animate ? 0.2 : 0 });
+      const box = link.getBoundingClientRect();
+      const base = nav.getBoundingClientRect();
+      gsap.to(pill, {
+        x: box.left - base.left,
+        y: box.top - base.top,
+        width: box.width,
+        height: box.height,
+        opacity: 1,
+        duration: animate && !reducedMotion() ? 0.35 : 0,
+        ease: EASE,
+      });
+    };
+    nav.classList.add('has-pill');
+    moveTo(current, false);
+    for (const link of links) {
+      link.addEventListener('pointerenter', () => moveTo(link, true));
+      link.addEventListener('focus', () => moveTo(link, true));
+    }
+    nav.addEventListener('pointerleave', () => moveTo(current, true));
+    nav.addEventListener('focusout', (e) => {
+      if (!nav.contains(e.relatedTarget as Node | null)) moveTo(current, true);
+    });
+    // Web fonts and resizes change the link widths.
+    new ResizeObserver(() => moveTo(current, false)).observe(nav);
   }
 </script>
 
@@ -227,6 +313,37 @@ const person = user && {
     color: var(--accent-text);
     background: var(--accent-soft);
   }
+  /* With JS one sliding pill (positioned by the script) replaces the per-link backgrounds. */
+  .nav {
+    position: relative;
+  }
+  .nav ul {
+    position: relative;
+  }
+  .nav-pill {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 0;
+    height: 0;
+    border-radius: var(--radius-full);
+    background: var(--accent-soft);
+    opacity: 0;
+    pointer-events: none;
+    transition: background-color var(--dur) var(--ease);
+  }
+  .nav-pill.is-away {
+    background: var(--color-sunken);
+  }
+  .nav.has-pill a {
+    background: transparent;
+  }
+
+  .burger line {
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
   .actions {
     display: flex;
     align-items: center;
@@ -296,6 +413,28 @@ const person = user && {
     inset: calc(var(--header-h) + var(--space-1)) var(--gutter) auto var(--gutter);
     inline-size: auto;
     padding: var(--space-4) var(--space-4) var(--space-5);
+    /* Fade + drop in, and out again (display/overlay stay on until the fade ends). */
+    opacity: 0;
+    translate: 0 -0.5rem;
+    transition:
+      opacity var(--dur) var(--ease),
+      translate var(--dur) var(--ease),
+      overlay var(--dur) allow-discrete,
+      display var(--dur) allow-discrete;
+  }
+  .menu-panel:popover-open {
+    opacity: 1;
+    translate: 0;
+  }
+  @starting-style {
+    .menu-panel:popover-open {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+  /* No scrolling the page behind the open menu. */
+  :global(html:has(.menu-panel:popover-open)) {
+    overflow: hidden;
   }
   .menu-panel ul {
     flex-direction: column;

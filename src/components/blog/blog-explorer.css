@@ -97,6 +97,16 @@
   border-radius: var(--radius-full);
   color: var(--color-text-muted);
   font-size: var(--step--1);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    scale var(--dur-fast) var(--ease);
+}
+.preset:active,
+.cat-toggle:active,
+.person-toggle:active {
+  scale: 0.96;
 }
 .person-toggle {
   padding-inline-start: var(--space-1);
@@ -117,6 +127,10 @@
   block-size: 0.4rem;
   border-radius: 50%;
   background: var(--cat-color);
+  transition: scale var(--dur) var(--ease);
+}
+.cat-toggle[aria-pressed='true']::before {
+  scale: 1.4;
 }
 .cat-toggle--ux {
   --cat-color: var(--cat-ux);

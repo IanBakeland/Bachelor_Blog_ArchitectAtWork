@@ -68,6 +68,7 @@
   display: block;
   block-size: 100%;
   border-radius: 2px;
+  transition: inline-size calc(var(--dur) * 2.5) var(--ease);
 }
 
 .time__block h2 {
@@ -226,4 +227,14 @@
 
 .time__more {
   margin-block-start: var(--space-4);
+}
+
+/* The entry that was just saved glows once, so you can see where it landed. */
+.entries tr.is-new {
+  animation: entry-saved calc(var(--dur) * 7) var(--ease);
+}
+@keyframes entry-saved {
+  from {
+    background: var(--accent-soft);
+  }
 }

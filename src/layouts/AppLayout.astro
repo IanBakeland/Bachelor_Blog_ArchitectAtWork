@@ -44,6 +44,10 @@ const user = Astro.locals.user ?? null;
   }
   main {
     padding-block-start: var(--space-7);
+    view-transition-name: main; /* page transition: see base.css */
+  }
+  :global(body > .site-header) {
+    view-transition-name: site-header;
   }
   main:focus {
     outline: none;

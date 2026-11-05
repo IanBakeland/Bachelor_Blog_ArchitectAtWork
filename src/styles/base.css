@@ -98,23 +98,46 @@ hr {
   background-size: 18px 18px;
 }
 
-/* Sections fade in as they scroll into view (CSS only; browsers without support just show them). */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal linear both;
-    }
-    /* Separate rule on purpose: in one rule the minifier folds the timeline into the
-       animation shorthand, which browsers reject (see [slug].astro, reading progress). */
-    :root .reveal {
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+/* Entrance (src/lib/client/page-motion.ts): [data-enter] waits hidden for the GSAP fade-up, so it
+   doesn't flash in first. If the script never runs, it still appears after 1.5 s. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter],
+  [data-enter-list] > * {
+    opacity: 0;
+    animation: enter-fallback 0s 1.5s forwards;
   }
 }
-@keyframes reveal {
+@keyframes enter-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Page transitions: a short cross-fade between pages, the content rising slightly. The header
+   stays put. Browsers without cross-document view transitions just navigate. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+::view-transition-new(main) {
+  animation: 260ms var(--ease) both page-in;
+}
+::view-transition-old(main) {
+  animation: 120ms ease-in both page-out;
+}
+@keyframes page-in {
   from {
     opacity: 0;
-    translate: 0 1.5rem;
+    translate: 0 0.5rem;
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
   }
 }
