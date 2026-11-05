@@ -334,8 +334,8 @@ export default function TimeOverview({
                   <tr>
                     <th scope="col">Day</th>
                     {series.map((s) => (
-                      <th key={s.id} scope="col">
-                        {s.name}
+                      <th key={s.id} scope="col" title={s.name}>
+                        {s.name.split(' ')[0]}
                       </th>
                     ))}
                     <th scope="col">Total</th>

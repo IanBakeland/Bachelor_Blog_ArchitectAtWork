@@ -128,32 +128,34 @@ export function DailyChart({ days, series }: Props) {
       </div>
       <details className="chart__table">
         <summary>Show as table</summary>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Day</th>
-              {series.map((s) => (
-                <th key={s.id} scope="col">
-                  {s.name}
-                </th>
-              ))}
-              <th scope="col">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {days.map((w, i) =>
-              (totals[i] ?? 0) === 0 ? null : (
-                <tr key={w.day}>
-                  <th scope="row">{formatDay(w.day)}</th>
-                  {series.map((s) => (
-                    <td key={s.id}>{formatDuration(w.values.get(s.id) ?? 0)}</td>
-                  ))}
-                  <td>{formatDuration(totals[i] ?? 0)}</td>
-                </tr>
-              ),
-            )}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Day</th>
+                {series.map((s) => (
+                  <th key={s.id} scope="col" title={s.name}>
+                    {s.name.split(' ')[0]}
+                  </th>
+                ))}
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {days.map((w, i) =>
+                (totals[i] ?? 0) === 0 ? null : (
+                  <tr key={w.day}>
+                    <th scope="row">{formatDay(w.day)}</th>
+                    {series.map((s) => (
+                      <td key={s.id}>{formatDuration(w.values.get(s.id) ?? 0)}</td>
+                    ))}
+                    <td>{formatDuration(totals[i] ?? 0)}</td>
+                  </tr>
+                ),
+              )}
+            </tbody>
+          </table>
+        </div>
       </details>
     </figure>
   );
