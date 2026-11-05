@@ -17,6 +17,9 @@ export default defineConfig({
   output: 'server',
   devToolbar: { enabled: false },
   vite: {
+    // gsap ships ESM .js files without "type": "module"; Node on Vercel loads them as CommonJS
+    // and the named import fails (500). Bundle it into the server build instead.
+    ssr: { noExternal: ['gsap'] },
     // Pre-bundle browser deps used by islands, so the dev server doesn't
     // force-reload a page the first time one of them is seen (flaky e2e).
     optimizeDeps: {
