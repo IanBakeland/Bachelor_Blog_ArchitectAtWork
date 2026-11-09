@@ -240,3 +240,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Cost:** ~44 KB gzipped JS on every page (core + ScrollTrigger).
 - **Rules:** opacity/transform only; never `visibility` (autoAlpha hid not-yet-revealed content from screen readers and tests); everything is skipped under `prefers-reduced-motion`; above-the-fold `data-enter` content is hidden by CSS until GSAP runs, with a 1.5 s CSS fallback if the script fails.
 - **Alternatives:** Motion One / CSS only (lighter, but the team asked for GSAP and timelines for the burger); Astro ClientRouter (would need re-init of every script after navigation).
+
+## 2026-11-09 — Fixed project start date
+- **Decision:** project week 1 = the week containing `SITE.projectStart` (2026-10-28), used by the homepage timeline and the blog week groups.
+- **Reason:** week numbers derived from the first activity shift when someone backdates an entry; the team gave a fixed start.
+- **Alternatives:** first-activity week (previous behaviour), ISO calendar weeks.

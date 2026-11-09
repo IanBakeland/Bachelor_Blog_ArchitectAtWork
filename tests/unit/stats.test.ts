@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  progressStats,
-  projectStart,
-  projectWeek,
-  weekStart,
-  weeklyActivity,
-} from '../../src/lib/stats';
+import { progressStats, projectWeek, weekStart, weeklyActivity } from '../../src/lib/stats';
 
 describe('progressStats', () => {
   it('counts only published posts and sums all minutes', () => {
@@ -130,17 +124,26 @@ describe('weeks', () => {
   });
 });
 
-describe('projectStart / projectWeek', () => {
-  it('starts at the week of the first activity, ignoring future entries and posts', () => {
-    const start = projectStart({
-      entryDays: ['2026-10-14', '2027-01-01'],
-      postDays: ['2026-10-28'],
-      taskDueDays: ['2026-12-16'],
+describe('projectWeek', () => {
+  it('counts weeks from the week containing the fixed start date', () => {
+    expect(projectWeek('2026-10-26', '2026-10-28')).toBe(1);
+    expect(projectWeek('2026-11-01', '2026-10-28')).toBe(1);
+    expect(projectWeek('2026-11-09', '2026-10-28')).toBe(3);
+    expect(projectWeek('2026-10-25', '2026-10-28')).toBe(0);
+  });
+
+  it('weeklyActivity numbers from start and starts the range there', () => {
+    const weeks = weeklyActivity({
+      entryDays: [{ day: '2026-11-04', minutes: 30 }],
+      posts: [],
+      taskDues: [],
       today: '2026-11-09',
+      start: '2026-10-28',
     });
-    expect(start).toBe('2026-10-12');
-    expect(projectWeek('2026-10-18', start)).toBe(1);
-    expect(projectWeek('2026-10-28', start)).toBe(3);
-    expect(projectWeek('2026-11-09', start)).toBe(5);
+    expect(weeks.map((w) => [w.start, w.number])).toEqual([
+      ['2026-10-26', 1],
+      ['2026-11-02', 2],
+      ['2026-11-09', 3],
+    ]);
   });
 });

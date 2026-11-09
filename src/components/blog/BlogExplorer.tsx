@@ -35,7 +35,7 @@ interface Props {
   initial: Filters;
   isEditor: boolean;
   today: string;
-  /** Monday of project week 1 (same as the homepage timeline). */
+  /** SITE.projectStart: its week is project week 1 (same as the homepage timeline). */
   projectStart: string;
 }
 

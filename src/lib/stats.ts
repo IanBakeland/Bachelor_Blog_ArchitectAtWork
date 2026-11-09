@@ -42,28 +42,10 @@ export interface WeekActivity {
   future: boolean;
 }
 
-/**
- * Monday of project week 1: the week of the first activity (time entry or post up to today, or a
- * task due date). Shared by the homepage timeline and the blog overview so their numbers match.
- */
-export function projectStart(input: {
-  entryDays: string[];
-  postDays: string[];
-  taskDueDays: string[];
-  today: string;
-}): string {
-  const days = [
-    input.today,
-    ...input.entryDays.filter((d) => d <= input.today),
-    ...input.postDays.filter((d) => d <= input.today),
-    ...input.taskDueDays,
-  ];
-  return weekStart(days.reduce((a, b) => (a < b ? a : b)));
-}
-
-/** 1-based project week of `day`, counted from `start` (a Monday). */
+/** 1-based project week of `day`; week 1 is the week containing `start` (SITE.projectStart). */
 export function projectWeek(day: string, start: string): number {
-  const ms = Date.parse(`${weekStart(day)}T12:00:00Z`) - Date.parse(`${start}T12:00:00Z`);
+  const ms =
+    Date.parse(`${weekStart(day)}T12:00:00Z`) - Date.parse(`${weekStart(start)}T12:00:00Z`);
   return Math.round(ms / (7 * 86_400_000)) + 1;
 }
 
@@ -71,6 +53,8 @@ export function projectWeek(day: string, start: string): number {
  * One entry per week, including empty weeks: from the first activity (time, post or task due date)
  * up to the current week or the last task due date, whichever is later. Time entries and posts in
  * the future are ignored. `until` (e.g. the deadline) extends the range with upcoming empty weeks.
+ * `start` (SITE.projectStart) fixes week 1 and also starts the range there; without it week 1 is
+ * the first activity.
  */
 export function weeklyActivity(input: {
   entryDays: { day: string; minutes: number }[];
@@ -78,33 +62,31 @@ export function weeklyActivity(input: {
   taskDues: { day: string; status: TaskStatus }[];
   today: string;
   until?: string;
+  start?: string;
 }): WeekActivity[] {
   const entries = input.entryDays.filter((e) => e.day <= input.today);
   const posts = input.posts.filter((p) => p.day <= input.today);
   const days = [
     input.today,
+    ...(input.start ? [input.start] : []),
     ...entries.map((e) => e.day),
     ...posts.map((p) => p.day),
     ...input.taskDues.map((t) => t.day),
   ];
-  const first = projectStart({
-    entryDays: entries.map((e) => e.day),
-    postDays: posts.map((p) => p.day),
-    taskDueDays: input.taskDues.map((t) => t.day),
-    today: input.today,
-  });
+  const first = weekStart(days.reduce((a, b) => (a < b ? a : b)));
+  const weekOne = input.start ?? first;
   const thisWeek = weekStart(input.today);
   const lastDay = [...days, input.until ?? input.today].reduce((a, b) => (a > b ? a : b));
   const weeks: WeekActivity[] = [];
   for (
-    let d = new Date(`${first}T12:00:00Z`), n = 1;
+    let d = new Date(`${first}T12:00:00Z`);
     d.toISOString().slice(0, 10) <= weekStart(lastDay);
-    d.setUTCDate(d.getUTCDate() + 7), n++
+    d.setUTCDate(d.getUTCDate() + 7)
   ) {
     const start = d.toISOString().slice(0, 10);
     weeks.push({
       start,
-      number: n,
+      number: projectWeek(start, weekOne),
       minutes: 0,
       posts: [],
       tasks: { not_started: 0, in_progress: 0, done: 0 },

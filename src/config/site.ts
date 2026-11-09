@@ -6,6 +6,8 @@ export const SITE = {
   academicYear: '2026–2027',
   /** Final hand-in ('YYYY-MM-DD'): the homepage timeline runs up to this week. */
   deadline: '2026-12-16',
+  /** Project start ('YYYY-MM-DD'): its week is project week 1 (homepage timeline, blog weeks). */
+  projectStart: '2026-10-28',
   description:
     "A bachelor's thesis in collaboration with Architect at Work: research, design and code, documented week by week.",
   school: 'Howest · DEVINE',
