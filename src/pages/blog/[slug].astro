@@ -3,6 +3,7 @@ import AppLayout from '../../layouts/AppLayout.astro';
 import PostActions from '../../components/blog/PostActions';
 import { Avatar, AvatarStack } from '../../components/ui/Avatar';
 import { CategoryBadge, StatusBadge, TagChip } from '../../components/ui/Badges';
+import { Icon } from '../../components/ui/Icon';
 import { toHtml } from '../../lib/content/render';
 import { readingMinutes } from '../../lib/content/search-text';
 import { tableOfContents } from '../../lib/content/toc';
@@ -197,18 +198,38 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
     )}
   </article>
 
-  <dialog class="lightbox" aria-label="Enlarged image">
-    <button type="button" class="lightbox-close" aria-label="Close">
-      ×
+  <dialog class="lightbox" aria-label="Image viewer">
+    <button type="button" class="lightbox-close" aria-label="Close" title="Close (Esc)">
+      <Icon name="x" />
     </button>
-    <figure>
-      <img alt="" />
-      <figcaption></figcaption>
-    </figure>
+    <div class="lightbox-stage">
+      <figure>
+        <img class="lightbox-img" alt="" draggable="false" />
+        <figcaption></figcaption>
+      </figure>
+    </div>
+    <div class="lightbox-tools" role="toolbar" aria-label="Zoom">
+      <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out (−)">
+        <Icon name="zoomOut" />
+      </button>
+      <button type="button" data-zoom="reset" class="lightbox-level" title="Fit to screen (0)">
+        100%
+      </button>
+      <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in (+)">
+        <Icon name="zoomIn" />
+      </button>
+      <span class="lightbox-sep" aria-hidden="true"></span>
+      <a data-original href="#" target="_blank" rel="noopener" title="Open original in a new tab">
+        <Icon name="external" />
+        <span class="visually-hidden">Open original</span>
+      </a>
+    </div>
   </dialog>
 </AppLayout>
 
 <script>
+  import { setupLightbox } from '../../lib/client/lightbox';
+
   // Coming from the overview: go back in history instead, so filters, search and scroll stay.
   const back = document.querySelector<HTMLAnchorElement>('[data-back-link]');
   const from = document.referrer ? new URL(document.referrer) : null;
@@ -246,37 +267,8 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
     markActive();
   }
 
-  // Lightbox: click (or Enter/Space on) the cover or an article image to enlarge it.
-  // Native <dialog>: Escape closes it and focus stays inside. A click anywhere closes it too.
-  const lightbox = document.querySelector<HTMLDialogElement>('.lightbox');
-  const lbImg = lightbox?.querySelector('img');
-  const lbCaption = lightbox?.querySelector('figcaption');
-  if (lightbox && lbImg && lbCaption) {
-    const open = (img: HTMLImageElement) => {
-      lbImg.src = img.currentSrc || img.src;
-      lbImg.alt = img.alt;
-      lbCaption.textContent = img.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
-      lightbox.showModal();
-    };
-    lightbox.addEventListener('click', () => lightbox.close());
-    // Images inside a link keep doing what the link does.
-    for (const img of document.querySelectorAll<HTMLImageElement>(
-      '.post .cover, .post .body img',
-    )) {
-      if (img.closest('a')) continue;
-      img.classList.add('zoomable');
-      img.tabIndex = 0;
-      img.setAttribute('role', 'button');
-      img.setAttribute('aria-label', `Enlarge image${img.alt ? `: ${img.alt}` : ''}`);
-      img.addEventListener('click', () => open(img));
-      img.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          open(img);
-        }
-      });
-    }
-  }
+  // Image viewer: enlarge, zoom, drag (src/lib/client/lightbox.ts).
+  setupLightbox(document.querySelectorAll<HTMLImageElement>('.post .cover, .post .body img'));
 
   // Copy button on every code block of the article.
   for (const pre of document.querySelectorAll<HTMLPreElement>('.post .body pre')) {
@@ -482,41 +474,104 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
     padding-inline-start: var(--space-6);
     font-size: var(--step--2);
   }
+  /* Enlarge button on post images (added by lightbox.ts): shows on hover/focus, always on touch. */
+  .post :global(.zoom-wrap) {
+    position: relative;
+    display: block;
+  }
   .post :global(.zoomable) {
     cursor: zoom-in;
   }
+  .post :global(.zoom-button) {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-3);
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--p-ink) 60%, transparent);
+    color: #fff;
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+    opacity: 0;
+    transition:
+      opacity var(--dur-fast) var(--ease),
+      background-color var(--dur-fast) var(--ease);
+  }
+  .post :global(.zoom-button svg) {
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+  }
+  .post :global(.zoom-wrap:hover .zoom-button),
+  .post :global(.zoom-button:focus-visible) {
+    opacity: 1;
+  }
+  .post :global(.zoom-button:hover) {
+    background: color-mix(in srgb, var(--p-ink) 80%, transparent);
+  }
+  @media (hover: none) {
+    .post :global(.zoom-button) {
+      opacity: 1;
+    }
+  }
+
   .lightbox {
     inline-size: 100%;
     block-size: 100%;
     max-inline-size: none;
     max-block-size: none;
     margin: 0;
-    padding: var(--space-6);
+    padding: 0;
     display: none;
-    place-items: center;
+    overflow: hidden;
     background: transparent;
     border: 0;
-    cursor: zoom-out;
+    overscroll-behavior: contain;
   }
   .lightbox[open] {
-    display: grid;
+    display: block;
     animation: lightbox-in var(--dur) var(--ease);
   }
   .lightbox::backdrop {
-    background: color-mix(in srgb, var(--p-ink) 85%, transparent);
+    background: color-mix(in srgb, var(--p-ink) 88%, transparent);
     backdrop-filter: blur(6px);
+  }
+  .lightbox-stage {
+    display: grid;
+    place-items: center;
+    block-size: 100%;
+    padding: var(--space-6) var(--space-4) 6rem;
+    cursor: zoom-out;
   }
   .lightbox figure {
     display: grid;
     justify-items: center;
     gap: var(--space-3);
+    margin: 0;
   }
-  .lightbox img {
+  .lightbox-img {
     max-inline-size: 100%;
-    max-block-size: calc(100dvh - 2 * var(--space-6) - 3rem);
+    max-block-size: calc(100dvh - 10rem);
     object-fit: contain;
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-lg);
+    cursor: zoom-in;
+    touch-action: none;
+    user-select: none;
+    transform-origin: center;
+  }
+  .lightbox-img.is-zoomed {
+    cursor: grab;
+  }
+  .lightbox-img.is-zoomed:active {
+    cursor: grabbing;
+  }
+  .lightbox-img.is-animating {
+    transition: transform var(--dur) var(--ease);
   }
   .lightbox figcaption {
     color: #fff;
@@ -526,23 +581,67 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
   .lightbox figcaption:empty {
     display: none;
   }
-  .lightbox-close {
-    position: fixed;
-    inset-block-start: var(--space-4);
-    inset-inline-end: var(--space-4);
-    inline-size: 2.75rem;
+  .lightbox-close,
+  .lightbox-tools :is(button, a) {
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.75rem;
     block-size: 2.75rem;
+    padding: 0 var(--space-2);
     border: 0;
     border-radius: var(--radius-full);
-    background: color-mix(in srgb, #fff 15%, transparent);
+    background: transparent;
     color: #fff;
-    font-size: 1.75rem;
-    line-height: 1;
     cursor: pointer;
     transition: background-color var(--dur-fast) var(--ease);
   }
-  .lightbox-close:hover {
-    background: color-mix(in srgb, #fff 28%, transparent);
+  .lightbox-close :global(svg),
+  .lightbox-tools :global(svg) {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .lightbox-close {
+    position: fixed;
+    z-index: 1;
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-4);
+    background: color-mix(in srgb, #fff 15%, transparent);
+  }
+  .lightbox-close:hover,
+  .lightbox-tools :is(button, a):hover {
+    background: color-mix(in srgb, #fff 22%, transparent);
+  }
+  .lightbox-tools {
+    position: fixed;
+    z-index: 1;
+    inset-block-end: var(--space-5);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--p-ink) 70%, #fff 8%);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(12px);
+  }
+  .lightbox-level {
+    min-inline-size: 4rem !important;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+  .lightbox-sep {
+    inline-size: 1px;
+    block-size: 1.5rem;
+    margin-inline: var(--space-1);
+    background: color-mix(in srgb, #fff 25%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox-img.is-animating {
+      transition: none;
+    }
   }
   @keyframes lightbox-in {
     from {
