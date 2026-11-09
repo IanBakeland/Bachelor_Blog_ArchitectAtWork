@@ -39,7 +39,6 @@ interface Props {
   initial: { range: RangeKind; from: string; to: string; member: string };
 }
 
-type SortKey = 'date' | 'member' | 'duration';
 const MONTH = new Intl.DateTimeFormat('en-GB', {
   month: 'short',
   year: 'numeric',
@@ -62,11 +61,10 @@ export default function TimeOverview({
   const [range, setRange] = useState<RangeKind>(initial.range);
   const [custom, setCustom] = useState({ from: initial.from, to: initial.to });
   const [member, setMember] = useState(initial.member);
-  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'date', dir: -1 });
   const [deleting, setDeleting] = useState<TimeEntryDTO | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [justSaved, setJustSaved] = useState<string | null>(null);
-  const PAGE = 50;
+  const PAGE_DAYS = 14;
 
   // Live updates from the Log time dialog: no reload needed.
   useEffect(() => {
@@ -127,24 +125,20 @@ export default function TimeOverview({
     .slice(-MAX_CHART_DAYS)
     .map((day) => ({ day, values: byDay.get(day) ?? new Map<string, number>() }));
 
-  const sorted = [...visible].sort((a, b) => {
-    const cmp =
-      sort.key === 'date'
-        ? a.date.localeCompare(b.date)
-        : sort.key === 'duration'
-          ? a.durationMinutes - b.durationMinutes
-          : (personById.get(a.userId)?.name ?? '').localeCompare(
-              personById.get(b.userId)?.name ?? '',
-            );
-    return cmp * sort.dir || b.date.localeCompare(a.date);
-  });
-  const sortBy = (key: SortKey) =>
-    setSort((s) => ({
-      key,
-      dir: s.key === key ? (s.dir === 1 ? -1 : 1) : key === 'member' ? 1 : -1,
-    }));
-  const ariaSort = (key: SortKey) =>
-    sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none';
+  // Newest day first; within a day in team order, so the same person is always in the same place.
+  const order = new Map(people.map((p, i) => [p.id, i]));
+  const sorted = [...visible].sort(
+    (a, b) =>
+      b.date.localeCompare(a.date) || (order.get(a.userId) ?? 99) - (order.get(b.userId) ?? 99),
+  );
+  const entryDays: { day: string; entries: TimeEntryDTO[]; minutes: number }[] = [];
+  for (const e of sorted) {
+    const last = entryDays.at(-1);
+    if (last?.day === e.date) {
+      last.entries.push(e);
+      last.minutes += e.durationMinutes;
+    } else entryDays.push({ day: e.date, entries: [e], minutes: e.durationMinutes });
+  }
 
   function exportCsv() {
     const rows = sorted.map((e) => [
@@ -371,84 +365,69 @@ export default function TimeOverview({
 
           <section className="time__block" aria-labelledby="entries-title">
             <h2 id="entries-title">Entries</h2>
-            <div className="table-scroll">
-              <table className="entries">
-                <thead>
-                  <tr>
-                    <th scope="col" aria-sort={ariaSort('date')}>
-                      <button type="button" onClick={() => sortBy('date')}>
-                        Date
-                      </button>
-                    </th>
-                    <th scope="col" aria-sort={ariaSort('member')}>
-                      <button type="button" onClick={() => sortBy('member')}>
-                        Who
-                      </button>
-                    </th>
-                    <th scope="col" aria-sort={ariaSort('duration')}>
-                      <button type="button" onClick={() => sortBy('duration')}>
-                        Time
-                      </button>
-                    </th>
-                    <th scope="col">What</th>
-                    <th scope="col">Linked to</th>
-                    {isEditor && (
-                      <th scope="col">
-                        <span className="visually-hidden">Actions</span>
-                      </th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {(showAll ? sorted : sorted.slice(0, PAGE)).map((e) => {
-                    const post = e.postId ? postById.get(e.postId) : undefined;
-                    const task = e.taskId ? taskById.get(e.taskId) : undefined;
-                    return (
-                      <tr
-                        key={e.id}
-                        data-entry={e.id}
-                        className={e.id === justSaved ? 'is-new' : undefined}
-                      >
-                        <td className="meta">{formatDay(e.date)}</td>
-                        <td>{personById.get(e.userId)?.name ?? '—'}</td>
-                        <td className="meta">{formatDuration(e.durationMinutes)}</td>
-                        <td>{e.description}</td>
-                        <td className="entries__links">
-                          {post &&
-                            (post.slug ? (
-                              <a href={`/blog/${post.slug}`}>{post.title}</a>
-                            ) : (
-                              <span>{post.title}</span>
-                            ))}
-                          {task && <span className="meta">Task: {task.title}</span>}
-                        </td>
-                        {isEditor && (
-                          <td className="entries__actions">
-                            <IconButton
-                              label="Edit entry"
-                              size="sm"
-                              onClick={() => emit('app:log-time', { entry: e })}
-                            >
-                              <Icon name="pencil" />
-                            </IconButton>
-                            <IconButton
-                              label="Delete entry"
-                              size="sm"
-                              onClick={() => setDeleting(e)}
-                            >
-                              <Icon name="trash" />
-                            </IconButton>
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            {!showAll && sorted.length > PAGE && (
+            <ol className="entry-days">
+              {(showAll ? entryDays : entryDays.slice(0, PAGE_DAYS)).map((d) => (
+                <li key={d.day} className="entry-day">
+                  <h3 className="entry-day__head">
+                    <time dateTime={d.day}>{dayLabel(d.day, today)}</time>
+                    <span className="entry-day__total">{formatDuration(d.minutes)}</span>
+                  </h3>
+                  <ul className="entry-day__list">
+                    {d.entries.map((e) => {
+                      const person = personById.get(e.userId);
+                      const post = e.postId ? postById.get(e.postId) : undefined;
+                      const task = e.taskId ? taskById.get(e.taskId) : undefined;
+                      return (
+                        <li
+                          key={e.id}
+                          data-entry={e.id}
+                          className={`entry${e.id === justSaved ? ' is-new' : ''}`}
+                        >
+                          {person && <Avatar person={person} size="sm" decorative />}
+                          <div className="entry__body">
+                            <p className="entry__who">{person?.name ?? '—'}</p>
+                            {e.description && <p className="entry__what">{e.description}</p>}
+                            {(post || task) && (
+                              <p className="entry__links">
+                                {post &&
+                                  (post.slug ? (
+                                    <a href={`/blog/${post.slug}`}>{post.title}</a>
+                                  ) : (
+                                    <span>{post.title}</span>
+                                  ))}
+                                {task && <span>Task: {task.title}</span>}
+                              </p>
+                            )}
+                          </div>
+                          <span className="entry__time">{formatDuration(e.durationMinutes)}</span>
+                          {isEditor && (
+                            <span className="entry__actions">
+                              <IconButton
+                                label="Edit entry"
+                                size="sm"
+                                onClick={() => emit('app:log-time', { entry: e })}
+                              >
+                                <Icon name="pencil" />
+                              </IconButton>
+                              <IconButton
+                                label="Delete entry"
+                                size="sm"
+                                onClick={() => setDeleting(e)}
+                              >
+                                <Icon name="trash" />
+                              </IconButton>
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+            {!showAll && entryDays.length > PAGE_DAYS && (
               <Button className="time__more" onClick={() => setShowAll(true)}>
-                Show all {sorted.length} entries
+                Show all {entryDays.length} days
               </Button>
             )}
           </section>
@@ -477,4 +456,19 @@ export default function TimeOverview({
       />
     </div>
   );
+}
+
+const WEEKDAY = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+
+/** "Today", "Yesterday" or "Monday 9 November" (+ year when not this year). */
+function dayLabel(day: string, today: string): string {
+  if (day === today) return 'Today';
+  if (day === addDays(today, -1)) return 'Yesterday';
+  const label = WEEKDAY.format(new Date(`${day}T12:00:00Z`));
+  return day.slice(0, 4) === today.slice(0, 4) ? label : `${label} ${day.slice(0, 4)}`;
 }
