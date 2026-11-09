@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { progressStats, weekStart, weeklyActivity } from '../../src/lib/stats';
+import {
+  progressStats,
+  projectStart,
+  projectWeek,
+  weekStart,
+  weeklyActivity,
+} from '../../src/lib/stats';
 
 describe('progressStats', () => {
   it('counts only published posts and sums all minutes', () => {
@@ -121,5 +127,20 @@ describe('weeks', () => {
       ['2026-11-09', true],
       ['2026-11-16', true],
     ]);
+  });
+});
+
+describe('projectStart / projectWeek', () => {
+  it('starts at the week of the first activity, ignoring future entries and posts', () => {
+    const start = projectStart({
+      entryDays: ['2026-10-14', '2027-01-01'],
+      postDays: ['2026-10-28'],
+      taskDueDays: ['2026-12-16'],
+      today: '2026-11-09',
+    });
+    expect(start).toBe('2026-10-12');
+    expect(projectWeek('2026-10-18', start)).toBe(1);
+    expect(projectWeek('2026-10-28', start)).toBe(3);
+    expect(projectWeek('2026-11-09', start)).toBe(5);
   });
 });

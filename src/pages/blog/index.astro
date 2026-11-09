@@ -8,16 +8,19 @@ import { readingMinutes } from '../../lib/content/search-text';
 import { personOf } from '../../lib/people';
 import { listPublishedForOverview } from '../../lib/server/repos/posts';
 import { listTags } from '../../lib/server/repos/tags';
+import { listTasks } from '../../lib/server/repos/tasks';
 import { listEntries } from '../../lib/server/repos/timeEntries';
 import { listUsers } from '../../lib/server/repos/users';
+import { projectStart } from '../../lib/stats';
 import { toDay, today } from '../../lib/time/dates';
 
 // Metadata only (never the content JSON); filtering happens in the island.
-const [metas, tags, users, entries] = await Promise.all([
+const [metas, tags, users, entries, tasks] = await Promise.all([
   listPublishedForOverview(),
   listTags(),
   listUsers(),
   listEntries(),
+  listTasks(),
 ]);
 const minutesByPost = new Map<string, number>();
 for (const e of entries)
@@ -46,6 +49,13 @@ const usedTags = new Set(posts.flatMap((p) => p.tagIds));
 const tagOptions = tags
   .filter((t) => usedTags.has(t.id))
   .map((t) => ({ id: t.id, name: t.name, color: t.color }));
+// Same week 1 as the homepage project timeline.
+const start = projectStart({
+  entryDays: entries.map((e) => e.date),
+  postDays: posts.map((p) => p.date),
+  taskDueDays: tasks.flatMap((t) => (t.dueDate ? [t.dueDate] : [])),
+  today: today(),
+});
 const initial = filtersFromParams(
   Astro.url.searchParams,
   CATEGORIES.map((c) => c.id),
@@ -70,6 +80,7 @@ const initial = filtersFromParams(
     initial={initial}
     isEditor={Boolean(Astro.locals.user)}
     today={today()}
+    projectStart={start}
   />
 </AppLayout>
 

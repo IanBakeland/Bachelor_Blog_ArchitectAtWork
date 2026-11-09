@@ -14,7 +14,8 @@ import {
 } from '../../lib/blog/filter';
 import { formatDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
-import { addDays, isoWeek, weekStart } from '../../lib/time/weeks';
+import { projectWeek } from '../../lib/stats';
+import { addDays, weekStart } from '../../lib/time/weeks';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { CategoryBadge } from '../ui/Badges';
 import { Button } from '../ui/Button';
@@ -34,9 +35,19 @@ interface Props {
   initial: Filters;
   isEditor: boolean;
   today: string;
+  /** Monday of project week 1 (same as the homepage timeline). */
+  projectStart: string;
 }
 
-export default function BlogExplorer({ posts, tags, people, initial, isEditor, today }: Props) {
+export default function BlogExplorer({
+  posts,
+  tags,
+  people,
+  initial,
+  isEditor,
+  today,
+  projectStart,
+}: Props) {
   const [f, setF] = useState<Filters>(initial);
   const [query, setQuery] = useState(initial.q);
   const update = (patch: Partial<Filters>) => setF((prev) => ({ ...prev, ...patch }));
@@ -323,11 +334,11 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
             <section
               key={g.week || 'all'}
               className="post-week"
-              aria-label={g.week ? weekTitle(g.week) : undefined}
+              aria-label={g.week ? `Week ${projectWeek(g.week, projectStart)}` : undefined}
             >
               {g.week && (
                 <header className="post-week__head">
-                  <h2 className="post-week__title">{weekTitle(g.week)}</h2>
+                  <h2 className="post-week__title">{`Week ${projectWeek(g.week, projectStart)}`}</h2>
                   <span className="meta">
                     {g.week === thisWeek
                       ? 'This week · '
@@ -391,8 +402,6 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
     </div>
   );
 }
-
-const weekTitle = (monday: string) => `Week ${isoWeek(monday).week}`;
 
 /** "2 Nov – 8 Nov 2026". Built by hand: Intl formatRange spacing differs between Node and browsers (hydration mismatch). */
 function weekRange(monday: string): string {
