@@ -209,6 +209,33 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
     });
   }
 
+  // "On this page": mark the section being read (the last heading above the top third).
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const targets = tocLinks.map((a) => document.getElementById(a.hash.slice(1)));
+  let ticking = false;
+  const markActive = () => {
+    ticking = false;
+    const line = innerHeight / 3;
+    let active = -1;
+    targets.forEach((h, i) => {
+      if (h && h.getBoundingClientRect().top <= line) active = i;
+    });
+    tocLinks.forEach((a, i) =>
+      i === active ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'),
+    );
+  };
+  if (tocLinks.length) {
+    addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) requestAnimationFrame(markActive);
+        ticking = true;
+      },
+      { passive: true },
+    );
+    markActive();
+  }
+
   // Copy button on every code block of the article.
   for (const pre of document.querySelectorAll<HTMLPreElement>('.post .body pre')) {
     const button = document.createElement('button');
@@ -360,44 +387,58 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
     gap: var(--space-2);
   }
   .cover {
-    grid-column: 1 / -1;
     inline-size: 100%;
     max-block-size: 34rem;
     object-fit: cover;
     border: var(--border);
     border-radius: var(--radius-lg);
   }
-  .toc {
+  /* `.post .toc`, not `.toc`: it has to beat `.post > *` (column 1) above. */
+  .post .toc {
     grid-column: 2;
     grid-row: 3 / span 2;
     align-self: start;
     position: sticky;
-    inset-block-start: calc(var(--header-h) + var(--space-5));
-    padding: var(--space-4) var(--space-5);
-    background: var(--color-surface);
-    border: var(--border);
-    border-radius: var(--radius-md);
+    inset-block-start: calc(var(--header-h) + var(--space-6));
+    max-inline-size: 16rem;
+    max-block-size: calc(100dvh - var(--header-h) - var(--space-8));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .post:not(:has(.cover)) .toc {
     grid-row: 2 / span 2;
   }
   .toc ol {
     display: grid;
-    gap: var(--space-2);
     margin: var(--space-3) 0 0;
     padding: 0;
     list-style: none;
     font-size: var(--step--1);
+    line-height: 1.4;
+    border-inline-start: var(--border);
   }
   .toc a {
+    display: block;
+    margin-inline-start: -1px;
+    padding: var(--space-1) 0 var(--space-1) var(--space-4);
+    border-inline-start: 2px solid transparent;
     color: var(--color-text-muted);
     text-decoration: none;
+    transition:
+      color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease);
   }
   .toc a:hover {
-    color: var(--accent-text);
+    color: var(--color-text);
   }
-  .toc-l3 {
-    padding-inline-start: var(--space-3);
+  .toc a[aria-current='true'] {
+    color: var(--accent-text);
+    border-inline-start-color: var(--accent);
+    font-weight: 500;
+  }
+  .toc-l3 a {
+    padding-inline-start: var(--space-6);
+    font-size: var(--step--2);
   }
   .body :global(:is(h1, h2, h3)) {
     scroll-margin-block-start: calc(var(--header-h) + var(--space-4));
@@ -512,10 +553,13 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
     .post {
       grid-template-columns: minmax(0, 1fr);
     }
-    .toc {
+    .post .toc,
+    .post:not(:has(.cover)) .toc {
       grid-column: 1;
       grid-row: auto;
       position: static;
+      max-inline-size: none;
+      max-block-size: none;
     }
   }
   @media (max-width: 40rem) {
