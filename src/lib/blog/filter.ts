@@ -1,5 +1,6 @@
 // Blog overview filtering: pure, shared by the island and the unit tests.
 import type { Category } from '../../config/categories';
+import { weekStart } from '../time/weeks';
 
 export interface OverviewPost {
   id: string;
@@ -77,6 +78,18 @@ export function filterPosts(posts: OverviewPost[], f: Filters): OverviewPost[] {
     title: (a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }),
   };
   return result.sort(by[f.sort]);
+}
+
+/** Splits date-sorted posts into runs per week; `week` is that week's Monday. Order is kept. */
+export function groupByWeek(posts: OverviewPost[]): { week: string; posts: OverviewPost[] }[] {
+  const groups: { week: string; posts: OverviewPost[] }[] = [];
+  for (const p of posts) {
+    const week = weekStart(p.date);
+    const last = groups.at(-1);
+    if (last?.week === week) last.posts.push(p);
+    else groups.push({ week, posts: [p] });
+  }
+  return groups;
 }
 
 export function activeFilterCount(f: Filters): number {

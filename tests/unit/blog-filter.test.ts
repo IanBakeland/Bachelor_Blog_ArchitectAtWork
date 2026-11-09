@@ -3,6 +3,7 @@ import {
   activeFilterCount,
   DEFAULT_FILTERS,
   filterPosts,
+  groupByWeek,
   filtersFromParams,
   filtersToParams,
   presetRange,
@@ -155,5 +156,19 @@ describe('presetRange', () => {
     expect(presetRange('7d', '2026-11-03')).toEqual({ from: '2026-10-28', to: '2026-11-03' });
     expect(presetRange('30d', '2026-11-03')).toEqual({ from: '2026-10-05', to: '2026-11-03' });
     expect(presetRange('month', '2026-11-03')).toEqual({ from: '2026-11-01', to: '2026-11-03' });
+  });
+});
+
+describe('groupByWeek', () => {
+  it('groups date-sorted posts by their Monday, keeping order', () => {
+    const posts = ['2026-11-09', '2026-11-08', '2026-11-02', '2026-10-20'].map((date) =>
+      post({ slug: date, date }),
+    );
+    const groups = groupByWeek(posts);
+    expect(groups.map((g) => [g.week, g.posts.map((p) => p.date)])).toEqual([
+      ['2026-11-09', ['2026-11-09']],
+      ['2026-11-02', ['2026-11-08', '2026-11-02']],
+      ['2026-10-19', ['2026-10-20']],
+    ]);
   });
 });

@@ -294,3 +294,25 @@
   padding: 0;
   list-style: none;
 }
+
+/* Posts grouped per week (date sorts) */
+.post-weeks {
+  display: grid;
+  gap: var(--space-7);
+}
+.post-week {
+  display: grid;
+  gap: var(--space-4);
+}
+.post-week__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding-block-end: var(--space-2);
+  border-block-end: var(--border);
+}
+.post-week__title {
+  margin: 0;
+  font-size: var(--step-2);
+}

@@ -6,6 +6,7 @@ import {
   DEFAULT_FILTERS,
   filterPosts,
   filtersToParams,
+  groupByWeek,
   presetRange,
   type Filters,
   type OverviewPost,
@@ -13,6 +14,7 @@ import {
 } from '../../lib/blog/filter';
 import { formatDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
+import { addDays, isoWeek, weekStart } from '../../lib/time/weeks';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { CategoryBadge } from '../ui/Badges';
 import { Button } from '../ui/Button';
@@ -54,6 +56,12 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
   }, [f]);
 
   const results = useMemo(() => filterPosts(posts, f), [posts, f]);
+  // Date sorts are shown per week; title sort is one flat list.
+  const groups = useMemo(
+    () => (f.sort === 'title' ? [{ week: '', posts: results }] : groupByWeek(results)),
+    [results, f.sort],
+  );
+  const thisWeek = weekStart(today);
   const tagById = useMemo(() => new Map(tags.map((t) => [t.id, t])), [tags]);
   const personById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const toggle = <T,>(list: T[], value: T) =>
@@ -63,7 +71,7 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
 
   // First load only: the server-rendered posts (kept hidden by [data-enter-list], see base.css)
   // fade up in a short stagger. Filtering later just swaps the results, no replay.
-  const listRef = useRef<HTMLOListElement & HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [entering, setEntering] = useState(true);
   useEffect(() => {
     const items = listRef.current ? [...listRef.current.children].slice(0, 12) : [];
@@ -309,49 +317,85 @@ export default function BlogExplorer({ posts, tags, people, initial, isEditor, t
         >
           Try fewer filters or another search term.
         </EmptyState>
-      ) : f.view === 'list' ? (
-        <ol className="post-list" {...enterProps}>
-          {results.map((p) => {
-            const author = personById.get(p.authorId);
-            return (
-              <li key={p.id} className="post-row">
-                <a href={`/blog/${p.slug}`} className="post-row__title">
-                  {p.title}
-                </a>
-                <CategoryBadge category={p.category} />
-                <span className="post-row__author">{author?.name ?? '—'}</span>
-                <time className="meta" dateTime={p.date}>
-                  {formatDay(p.date)}
-                </time>
-                <span className="meta post-row__time">
-                  {p.minutes > 0 ? formatDuration(p.minutes) : '—'}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
       ) : (
-        <ul className="post-grid" {...enterProps}>
-          {results.map((p, i) => {
-            const author = personById.get(p.authorId);
-            // The newest post is shown larger, but only in the default newest-first order.
-            const featured = i === 0 && f.sort === 'newest' && results.length > 1;
-            return (
-              <li key={p.id} className={featured ? 'post-grid__featured' : undefined}>
-                <PostCard
-                  featured={featured}
-                  headingLevel={2}
-                  post={{
-                    ...p,
-                    author,
-                    tags: p.tagIds.map((t) => tagById.get(t)).filter((t) => t !== undefined),
-                  }}
-                />
-              </li>
-            );
-          })}
-        </ul>
+        <div className="post-weeks" {...enterProps}>
+          {groups.map((g, gi) => (
+            <section
+              key={g.week || 'all'}
+              className="post-week"
+              aria-label={g.week ? weekTitle(g.week) : undefined}
+            >
+              {g.week && (
+                <header className="post-week__head">
+                  <h2 className="post-week__title">{weekTitle(g.week)}</h2>
+                  <span className="meta">
+                    {g.week === thisWeek
+                      ? 'This week · '
+                      : g.week === addDays(thisWeek, -7)
+                        ? 'Last week · '
+                        : ''}
+                    {weekRange(g.week)} · {g.posts.length} {g.posts.length === 1 ? 'post' : 'posts'}
+                  </span>
+                </header>
+              )}
+              {f.view === 'list' ? (
+                <ol className="post-list">
+                  {g.posts.map((p) => {
+                    const author = personById.get(p.authorId);
+                    return (
+                      <li key={p.id} className="post-row">
+                        <a href={`/blog/${p.slug}`} className="post-row__title">
+                          {p.title}
+                        </a>
+                        <CategoryBadge category={p.category} />
+                        <span className="post-row__author">{author?.name ?? '—'}</span>
+                        <time className="meta" dateTime={p.date}>
+                          {formatDay(p.date)}
+                        </time>
+                        <span className="meta post-row__time">
+                          {p.minutes > 0 ? formatDuration(p.minutes) : '—'}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : (
+                <ul className="post-grid">
+                  {g.posts.map((p, i) => {
+                    const author = personById.get(p.authorId);
+                    // The newest post is shown larger, but only in the default newest-first order.
+                    const featured =
+                      gi === 0 && i === 0 && f.sort === 'newest' && results.length > 1;
+                    return (
+                      <li key={p.id} className={featured ? 'post-grid__featured' : undefined}>
+                        <PostCard
+                          featured={featured}
+                          headingLevel={g.week ? 3 : 2}
+                          post={{
+                            ...p,
+                            author,
+                            tags: p.tagIds
+                              .map((t) => tagById.get(t))
+                              .filter((t) => t !== undefined),
+                          }}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
       )}
     </div>
   );
+}
+
+const weekTitle = (monday: string) => `Week ${isoWeek(monday).week}`;
+
+/** "2 Nov – 8 Nov 2026". Built by hand: Intl formatRange spacing differs between Node and browsers (hydration mismatch). */
+function weekRange(monday: string): string {
+  const sunday = addDays(monday, 6);
+  return `${formatDay(monday).replace(/ \d{4}$/, '')} – ${formatDay(sunday)}`;
 }
