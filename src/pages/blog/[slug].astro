@@ -196,6 +196,16 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
       </nav>
     )}
   </article>
+
+  <dialog class="lightbox" aria-label="Enlarged image">
+    <button type="button" class="lightbox-close" aria-label="Close">
+      ×
+    </button>
+    <figure>
+      <img alt="" />
+      <figcaption></figcaption>
+    </figure>
+  </dialog>
 </AppLayout>
 
 <script>
@@ -234,6 +244,38 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
       { passive: true },
     );
     markActive();
+  }
+
+  // Lightbox: click (or Enter/Space on) the cover or an article image to enlarge it.
+  // Native <dialog>: Escape closes it and focus stays inside. A click anywhere closes it too.
+  const lightbox = document.querySelector<HTMLDialogElement>('.lightbox');
+  const lbImg = lightbox?.querySelector('img');
+  const lbCaption = lightbox?.querySelector('figcaption');
+  if (lightbox && lbImg && lbCaption) {
+    const open = (img: HTMLImageElement) => {
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt;
+      lbCaption.textContent = img.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+      lightbox.showModal();
+    };
+    lightbox.addEventListener('click', () => lightbox.close());
+    // Images inside a link keep doing what the link does.
+    for (const img of document.querySelectorAll<HTMLImageElement>(
+      '.post .cover, .post .body img',
+    )) {
+      if (img.closest('a')) continue;
+      img.classList.add('zoomable');
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', `Enlarge image${img.alt ? `: ${img.alt}` : ''}`);
+      img.addEventListener('click', () => open(img));
+      img.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open(img);
+        }
+      });
+    }
   }
 
   // Copy button on every code block of the article.
@@ -439,6 +481,74 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
   .toc-l3 a {
     padding-inline-start: var(--space-6);
     font-size: var(--step--2);
+  }
+  .post :global(.zoomable) {
+    cursor: zoom-in;
+  }
+  .lightbox {
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: var(--space-6);
+    display: none;
+    place-items: center;
+    background: transparent;
+    border: 0;
+    cursor: zoom-out;
+  }
+  .lightbox[open] {
+    display: grid;
+    animation: lightbox-in var(--dur) var(--ease);
+  }
+  .lightbox::backdrop {
+    background: color-mix(in srgb, var(--p-ink) 85%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .lightbox figure {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+  }
+  .lightbox img {
+    max-inline-size: 100%;
+    max-block-size: calc(100dvh - 2 * var(--space-6) - 3rem);
+    object-fit: contain;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+  }
+  .lightbox figcaption {
+    color: #fff;
+    font-size: var(--step--1);
+    text-align: center;
+  }
+  .lightbox figcaption:empty {
+    display: none;
+  }
+  .lightbox-close {
+    position: fixed;
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-4);
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, #fff 15%, transparent);
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+  .lightbox-close:hover {
+    background: color-mix(in srgb, #fff 28%, transparent);
+  }
+  @keyframes lightbox-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
   }
   .body :global(:is(h1, h2, h3)) {
     scroll-margin-block-start: calc(var(--header-h) + var(--space-4));
