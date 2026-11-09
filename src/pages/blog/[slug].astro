@@ -340,7 +340,8 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
     column-gap: var(--space-8);
     row-gap: var(--space-6);
   }
-  .post > * {
+  /* :global so elements added at runtime (the cover's .zoom-wrap) also stay in the reading column. */
+  .post > :global(*) {
     grid-column: 1;
   }
   /* Without a table of contents, centre the reading column. */
