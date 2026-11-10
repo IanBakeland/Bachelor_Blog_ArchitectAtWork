@@ -33,6 +33,14 @@ export function formatDay(value: Date | string): string {
   }).format(date);
 }
 
+/** "2 Nov – 8 Nov 2026" for the week starting on `monday`. Built by hand: Intl formatRange spacing
+ * differs between Node and browsers (hydration mismatch). */
+export function formatWeekRange(monday: string): string {
+  const sunday = new Date(`${monday}T12:00:00Z`);
+  sunday.setUTCDate(sunday.getUTCDate() + 6);
+  return `${formatDay(monday).replace(/ \d{4}$/, '')} – ${formatDay(sunday)}`;
+}
+
 /** "12:04" in Brussels time. */
 export function formatTime(date: Date): string {
   return new Intl.DateTimeFormat('en-GB', {

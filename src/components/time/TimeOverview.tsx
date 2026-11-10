@@ -12,10 +12,12 @@ import {
   totalsByUser,
 } from '../../lib/time/aggregate';
 import { toCsv } from '../../lib/time/csv';
-import { formatDay } from '../../lib/time/dates';
+import { SITE } from '../../config/site';
+import { projectWeek } from '../../lib/stats';
+import { formatDay, formatWeekRange } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
 import { resolveRange, type RangeKind } from '../../lib/time/range';
-import { addDays } from '../../lib/time/weeks';
+import { addDays, weekStart } from '../../lib/time/weeks';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { Button, IconButton } from '../ui/Button';
 import { ConfirmDialog } from '../ui/Dialog';
@@ -36,7 +38,7 @@ interface Props {
   tasks: { id: string; title: string; category?: Category }[];
   isEditor: boolean;
   today: string;
-  initial: { range: RangeKind; from: string; to: string; member: string };
+  initial: { range: RangeKind; from: string; to: string; member: string; week: string };
 }
 
 const MONTH = new Intl.DateTimeFormat('en-GB', {
@@ -60,6 +62,12 @@ export default function TimeOverview({
   const [entries, setEntries] = useState(initialEntries);
   const [range, setRange] = useState<RangeKind>(initial.range);
   const [custom, setCustom] = useState({ from: initial.from, to: initial.to });
+  // Week view: the Monday of the shown week (?week=YYYY-MM-DD, default this week).
+  const thisWeek = weekStart(today);
+  const [week, setWeek] = useState(
+    /^\d{4}-\d{2}-\d{2}$/.test(initial.week) ? weekStart(initial.week) : thisWeek,
+  );
+  const weekNumber = projectWeek(week, SITE.projectStart);
   const [member, setMember] = useState(initial.member);
   const [deleting, setDeleting] = useState<TimeEntryDTO | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -84,15 +92,16 @@ export default function TimeOverview({
   // Shareable URL.
   useEffect(() => {
     const p = new URLSearchParams();
-    if (range !== 'all') p.set('range', range);
+    if (range !== 'week') p.set('range', range);
+    if (range === 'week' && week !== thisWeek) p.set('week', week);
     if (range === 'custom' && custom.from) p.set('from', custom.from);
     if (range === 'custom' && custom.to) p.set('to', custom.to);
     if (member) p.set('member', member);
     const qs = p.toString();
     window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
-  }, [range, custom, member]);
+  }, [range, custom, member, week, thisWeek]);
 
-  const { from, to } = resolveRange(range, today, custom.from, custom.to);
+  const { from, to } = resolveRange(range, range === 'week' ? week : today, custom.from, custom.to);
   const visible = useMemo(
     () => inRange(entries, from, to).filter((e) => !member || e.userId === member),
     [entries, from, to, member],
@@ -192,12 +201,38 @@ export default function TimeOverview({
           value={range}
           onChange={(r) => setRange(r as RangeKind)}
           items={[
-            { value: 'week', label: 'This week' },
+            { value: 'week', label: 'Week' },
             { value: 'month', label: 'This month' },
             { value: 'all', label: 'All time' },
             { value: 'custom', label: 'Custom' },
           ]}
         />
+        {range === 'week' && (
+          <span className="week-nav" role="group" aria-label="Week">
+            <IconButton
+              label="Previous week"
+              size="sm"
+              disabled={weekNumber <= 1}
+              onClick={() => setWeek(addDays(week, -7))}
+            >
+              <Icon name="chevronLeft" />
+            </IconButton>
+            <span className="week-nav__label" aria-live="polite">
+              <strong>Week {weekNumber}</strong>
+              <span className="meta">{formatWeekRange(week)}</span>
+            </span>
+            <IconButton label="Next week" size="sm" onClick={() => setWeek(addDays(week, 7))}>
+              <Icon name="chevronRight" />
+            </IconButton>
+            {week === thisWeek ? (
+              <span className="week-nav__now">Now</span>
+            ) : (
+              <button type="button" className="week-nav__today" onClick={() => setWeek(thisWeek)}>
+                This week
+              </button>
+            )}
+          </span>
+        )}
         {range === 'custom' && (
           <span className="time__dates">
             <DateInput

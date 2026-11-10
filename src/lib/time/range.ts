@@ -2,7 +2,8 @@ import { addDays, monthRange, weekStart } from './weeks';
 
 export type RangeKind = 'week' | 'month' | 'all' | 'custom';
 
-/** Concrete from/to (inclusive, 'YYYY-MM-DD') for a range choice. Empty = unbounded. */
+/** Concrete from/to (inclusive, 'YYYY-MM-DD') for a range choice. Empty = unbounded.
+ * 'week' and 'month' are the ones containing `today` (pass another day to page through weeks). */
 export function resolveRange(
   kind: RangeKind,
   today: string,
@@ -18,6 +19,7 @@ export function resolveRange(
   return { from: '', to: '' };
 }
 
+/** Default (missing or unknown) is 'week'. */
 export function parseRangeKind(value: string | null): RangeKind {
-  return value === 'week' || value === 'month' || value === 'custom' ? value : 'all';
+  return value === 'all' || value === 'month' || value === 'custom' ? value : 'week';
 }

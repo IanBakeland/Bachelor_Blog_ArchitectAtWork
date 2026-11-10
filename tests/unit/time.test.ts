@@ -194,8 +194,8 @@ describe('ranges and CSV', async () => {
     expect(parseRangeKind('month')).toBe('month');
     expect(parseRangeKind('custom')).toBe('custom');
     expect(parseRangeKind('all')).toBe('all');
-    expect(parseRangeKind(null)).toBe('all');
-    expect(parseRangeKind('junk')).toBe('all');
+    expect(parseRangeKind(null)).toBe('week');
+    expect(parseRangeKind('junk')).toBe('week');
   });
 
   it('writes RFC 4180 CSV', () => {

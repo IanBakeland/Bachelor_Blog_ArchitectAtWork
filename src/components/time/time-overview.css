@@ -12,6 +12,50 @@
 .time__filters select.input {
   inline-size: auto;
 }
+/* Week view: ‹ Week 3 · 9 Nov – 15 Nov 2026 › */
+.week-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px;
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-full);
+}
+.week-nav__label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-inline-size: 13.5rem;
+  justify-content: center;
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+}
+.week-nav__label .meta {
+  font-size: var(--step--1);
+}
+.week-nav__now,
+.week-nav__today {
+  margin-inline-end: var(--space-1);
+  padding: 0.15rem var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+.week-nav__now {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.week-nav__today {
+  background: var(--color-sunken);
+  border: var(--border);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.week-nav__today:hover {
+  background: var(--color-rule);
+}
 .time__dates {
   display: inline-flex;
   align-items: center;

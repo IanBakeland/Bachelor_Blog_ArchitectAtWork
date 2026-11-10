@@ -12,7 +12,7 @@ import {
   type OverviewPost,
   type Sort,
 } from '../../lib/blog/filter';
-import { formatDay } from '../../lib/time/dates';
+import { formatDay, formatWeekRange } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
 import { projectWeek } from '../../lib/stats';
 import { addDays, weekStart } from '../../lib/time/weeks';
@@ -345,7 +345,8 @@ export default function BlogExplorer({
                       : g.week === addDays(thisWeek, -7)
                         ? 'Last week · '
                         : ''}
-                    {weekRange(g.week)} · {g.posts.length} {g.posts.length === 1 ? 'post' : 'posts'}
+                    {formatWeekRange(g.week)} · {g.posts.length}{' '}
+                    {g.posts.length === 1 ? 'post' : 'posts'}
                   </span>
                 </header>
               )}
@@ -401,10 +402,4 @@ export default function BlogExplorer({
       )}
     </div>
   );
-}
-
-/** "2 Nov – 8 Nov 2026". Built by hand: Intl formatRange spacing differs between Node and browsers (hydration mismatch). */
-function weekRange(monday: string): string {
-  const sunday = addDays(monday, 6);
-  return `${formatDay(monday).replace(/ \d{4}$/, '')} – ${formatDay(sunday)}`;
 }
