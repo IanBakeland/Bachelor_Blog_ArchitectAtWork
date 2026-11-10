@@ -126,6 +126,22 @@ export default function TimeOverview({
     .slice(-MAX_CHART_DAYS)
     .map((day) => ({ day, values: byDay.get(day) ?? new Map<string, number>() }));
 
+  // Hover details per chart segment: that person's entries on that day.
+  const byDayPerson = new Map<string, TimeEntryDTO[]>();
+  for (const e of visible) {
+    const key = `${e.date}|${e.userId}`;
+    byDayPerson.set(key, [...(byDayPerson.get(key) ?? []), e]);
+  }
+  const chartDetails = (day: string, userId: string) =>
+    (byDayPerson.get(`${day}|${userId}`) ?? []).map((e) => ({
+      minutes: e.durationMinutes,
+      text:
+        e.description ||
+        (e.postId && postById.get(e.postId)?.title) ||
+        (e.taskId && taskById.get(e.taskId)?.title) ||
+        'No description',
+    }));
+
   // Newest day first; within a day in team order, so the same person is always in the same place.
   const order = new Map(people.map((p, i) => [p.id, i]));
   const newestFirst = (a: TimeEntryDTO, b: TimeEntryDTO) =>
@@ -338,7 +354,7 @@ export default function TimeOverview({
                 <span className="meta"> · last {MAX_CHART_DAYS} days</span>
               )}
             </h2>
-            <DailyChart days={days} series={series} />
+            <DailyChart days={days} series={series} details={chartDetails} />
           </section>
 
           <section className="time__block" aria-labelledby="category-title">

@@ -12,6 +12,8 @@ interface Props {
   /** Day ('YYYY-MM-DD') → series id → minutes; days in display order, empty days included. */
   days: { day: string; values: Map<string, number> }[];
   series: Series[];
+  /** The entries behind one bar segment, shown in the hover tooltip. */
+  details?: (day: string, seriesId: string) => { minutes: number; text: string }[];
 }
 
 const W = 720;
@@ -23,8 +25,14 @@ const isMonday = (day: string) => new Date(`${day}T12:00:00Z`).getUTCDay() === 1
 const WEEKDAY = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' });
 
 /** Stacked bars per day, one segment per person. Hover = tooltip; table view for screen readers. */
-export function DailyChart({ days, series }: Props) {
-  const [hover, setHover] = useState<{ x: number; y: number; text: string } | null>(null);
+export function DailyChart({ days, series, details }: Props) {
+  const [hover, setHover] = useState<{
+    x: number;
+    y: number;
+    flip: boolean; // right half of the chart: open the tooltip to the left
+    title: string;
+    lines: { minutes: number; text: string }[];
+  } | null>(null);
   const totals = days.map((w) => [...w.values.values()].reduce((a, b) => a + b, 0));
   const maxHours = Math.max(1, Math.ceil(Math.max(0, ...totals) / 60));
   const step = maxHours <= 5 ? 1 : maxHours <= 20 ? 5 : 10;
@@ -87,10 +95,13 @@ export function DailyChart({ days, series }: Props) {
                         const box = (
                           e.currentTarget.ownerSVGElement as SVGSVGElement
                         ).getBoundingClientRect();
+                        const flip = cx > W * 0.6;
                         setHover({
-                          x: ((cx + barW / 2) / W) * box.width,
+                          x: ((flip ? cx - barW / 2 : cx + barW / 2) / W) * box.width,
                           y: (segY / H) * box.height,
-                          text: `${s.name} · ${formatDay(w.day)} · ${formatDuration(minutes)}`,
+                          flip,
+                          title: `${s.name} · ${formatDay(w.day).replace(/ \d{4}$/, '')} · ${formatDuration(minutes)}`,
+                          lines: details?.(w.day, s.id) ?? [],
                         });
                       }}
                     >
@@ -129,11 +140,21 @@ export function DailyChart({ days, series }: Props) {
         </svg>
         {hover && (
           <div
-            className="chart__tooltip"
+            className={`chart__tooltip${hover.flip ? ' chart__tooltip--left' : ''}`}
             style={{ left: hover.x, top: hover.y }}
             role="presentation"
           >
-            {hover.text}
+            <strong>{hover.title}</strong>
+            {hover.lines.length > 0 && (
+              <ul>
+                {hover.lines.map((l, i) => (
+                  <li key={i}>
+                    <span className="chart__tooltip-time">{formatDuration(l.minutes)}</span>
+                    <span>{l.text}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </div>
