@@ -98,7 +98,7 @@ const countdown =
               {w.posts.map((p) => (
                 <a
                   href={`/blog/${p.slug}`}
-                  class={`post-dot post-dot--${p.category}`}
+                  class={`post-dot${p.category ? ` post-dot--${p.category}` : ''}`}
                   title={p.title}
                 >
                   <span class="visually-hidden">{p.title}</span>

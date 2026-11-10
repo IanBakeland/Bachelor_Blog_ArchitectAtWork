@@ -5,7 +5,8 @@ import type { TagColor } from '../../config/site';
 import { Icon } from './Icon';
 import './badges.css';
 
-export function CategoryBadge({ category }: { category: Category }) {
+export function CategoryBadge({ category }: { category?: Category }) {
+  if (!category) return null;
   return (
     <span className={`category-badge category-badge--${category}`}>{categoryLabel(category)}</span>
   );

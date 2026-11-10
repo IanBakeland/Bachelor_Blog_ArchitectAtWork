@@ -40,7 +40,7 @@ General rules:
 | contentMarkdown | string | Derived on save |
 | searchText | string | Derived: lowercased title + excerpt + body text |
 | coverImage? | `{ url, path, alt }` | `path` = Blob pathname under `covers/` |
-| category | Category | Exactly one: `ux` \| `design` \| `development` |
+| category? | Category | At most one: `ux` \| `design` \| `development`; empty for posts that fit none (e.g. a coach meeting) |
 | tagIds | string[] | Tag doc IDs (= slugs) |
 | authorId | uid | Set from the session on create, immutable |
 | contributorIds | uid[] | Active users, may be empty, never contains `authorId` |

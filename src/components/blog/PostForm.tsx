@@ -138,7 +138,6 @@ export default function PostForm({
       const v = { ...values, ...override };
       const problems: Record<string, string> = {};
       if (!v.title.trim()) problems.title = 'Add a title.';
-      if (!v.category) problems.category = 'Choose a category.';
       if (v.status === 'published' && !v.publishedAt)
         problems.publishedAt = 'Choose a publication date.';
       setErrors(problems);
@@ -153,7 +152,7 @@ export default function PostForm({
         excerpt: v.excerpt,
         content: content.current as { type: 'doc' },
         coverImage: v.coverImage,
-        category: v.category as Category,
+        category: v.category || undefined,
         tagIds: v.tagIds,
         contributorIds: v.contributorIds,
         status: v.status,
@@ -373,10 +372,12 @@ export default function PostForm({
             <SegmentedControl
               label="Category"
               value={values.category}
-              onChange={(c) => set('category', c as Category)}
-              items={CATEGORIES.map((c) => ({ value: c.id, label: c.label }))}
+              onChange={(c) => set('category', c as Category | '')}
+              items={[
+                { value: '', label: 'None' },
+                ...CATEGORIES.map((c) => ({ value: c.id, label: c.label })),
+              ]}
             />
-            {errors.category && <span className="field__error">{errors.category}</span>}
             <Combobox
               label="Tags"
               options={tags}

@@ -28,7 +28,7 @@ export function progressStats(input: {
 export interface WeekPost {
   title: string;
   slug: string;
-  category: Category;
+  category?: Category;
 }
 
 export interface WeekActivity {

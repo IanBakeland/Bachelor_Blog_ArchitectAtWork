@@ -50,7 +50,7 @@ export async function postFormProps(authorId: string, post?: Post) {
       title: post.title,
       excerpt: post.excerpt,
       content: post.content,
-      category: post.category,
+      category: post.category ?? ('' as const),
       tagIds: post.tagIds,
       contributorIds: post.contributorIds,
       status: post.status,

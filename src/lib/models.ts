@@ -43,7 +43,7 @@ export interface PostMeta {
   slug: string;
   excerpt: string;
   coverImage?: { url: string; path: string; alt: string };
-  category: Category;
+  category?: Category;
   tagIds: string[];
   authorId: string;
   contributorIds: string[];

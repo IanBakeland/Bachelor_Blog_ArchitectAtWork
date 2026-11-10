@@ -47,7 +47,7 @@ service cloud.firestore {
     // ---------- posts ----------
     function validPost(d) {
       return d.keys().hasAll(['title', 'slug', 'excerpt', 'content', 'contentMarkdown', 'searchText',
-          'category', 'tagIds', 'authorId', 'contributorIds', 'status', 'aiUsed',
+          'tagIds', 'authorId', 'contributorIds', 'status', 'aiUsed',
           'createdAt', 'updatedAt', 'updatedBy'])
         && d.keys().hasOnly(['title', 'slug', 'excerpt', 'content', 'contentMarkdown', 'searchText',
           'coverImage', 'category', 'tagIds', 'authorId', 'contributorIds', 'status', 'publishedAt',
@@ -58,7 +58,7 @@ service cloud.firestore {
         && d.content is map
         && d.contentMarkdown is string
         && d.searchText is string
-        && isCategory(d.category)
+        && optional(d, 'category', isCategory(d.category))
         && d.tagIds is list
         && d.contributorIds is list
         && d.status in ['draft', 'published']

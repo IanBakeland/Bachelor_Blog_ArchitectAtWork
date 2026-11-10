@@ -7,7 +7,7 @@ export interface OverviewPost {
   slug: string;
   title: string;
   excerpt: string;
-  category: Category;
+  category?: Category;
   tagIds: string[];
   authorId: string;
   contributorIds: string[];
@@ -54,7 +54,7 @@ const words = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean);
 export function filterPosts(posts: OverviewPost[], f: Filters): OverviewPost[] {
   const terms = words(f.q);
   const result = posts.filter((p) => {
-    if (f.categories.length && !f.categories.includes(p.category)) return false;
+    if (f.categories.length && !(p.category && f.categories.includes(p.category))) return false;
     if (f.tags.length) {
       const has = (t: string) => p.tagIds.includes(t);
       if (f.tagMode === 'and' ? !f.tags.every(has) : !f.tags.some(has)) return false;

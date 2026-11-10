@@ -46,7 +46,7 @@ export function entryCategory(
 
 export function totalsByCategory(
   entries: EntryLike[],
-  posts: { id: string; category: Category }[],
+  posts: { id: string; category?: Category }[],
   tasks: { id: string; category?: Category }[],
 ): Map<CategoryKey, number> {
   const postCat = new Map(posts.map((p) => [p.id, p.category]));

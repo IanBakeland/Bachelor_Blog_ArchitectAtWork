@@ -189,6 +189,11 @@ describe('posts', () => {
   it('an editor creates a valid post as themselves', async () => {
     await assertSucceeds(setDoc(doc(editorDb(), 'posts/new'), post({ slug: 'new' })));
   });
+  it('the category is optional (e.g. a coach meeting)', async () => {
+    const uncategorised: Record<string, unknown> = post({ slug: 'meeting' });
+    delete uncategorised.category;
+    await assertSucceeds(setDoc(doc(editorDb(), 'posts/meeting'), uncategorised));
+  });
   it('rejects impersonation, bad enums, missing publish date and unknown fields', async () => {
     const db = editorDb();
     await assertFails(setDoc(doc(db, 'posts/a'), post({ authorId: OTHER_EDITOR })));

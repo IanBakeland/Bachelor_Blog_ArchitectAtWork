@@ -10,7 +10,7 @@ export function postToMarkdownFile(post: Post, people: User[], tags: Tag[]): str
     '---',
     `title: ${yaml(post.title)}`,
     ...(post.publishedAt ? [`date: ${toDay(post.publishedAt)}`] : []),
-    `category: ${post.category}`,
+    ...(post.category ? [`category: ${post.category}`] : []),
     `author: ${yaml(name(post.authorId))}`,
     ...(post.contributorIds.length
       ? [`contributors: [${post.contributorIds.map((id) => yaml(name(id))).join(', ')}]`]

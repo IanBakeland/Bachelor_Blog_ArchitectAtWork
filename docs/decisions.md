@@ -250,3 +250,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Decision:** tasks get an optional `week` field (Monday of the planning week). The planning shows one week at a time; unfinished tasks from earlier weeks are carried over into the current week at read time (no writes), done tasks stay in their own week.
 - **Reason:** the team plans week by week (they used 'Week N' tags in Notion); automatic carry-over means nothing open gets lost and no weekly 'move everything' step is needed.
 - **Alternatives:** derive the week from due dates only (tasks without a due date would vanish); explicit 'move unfinished to next week' button (extra writes, easy to forget); keep 'Week N' tags (not navigable, no carry-over).
+
+## 2026-11-10 — Post category optional
+- **Decision:** a post has at most one primary category; 'None' is allowed.
+- **Reason:** posts such as a coach meeting fit none of UX / Design / Development; forcing one makes the category filter and the time-per-category numbers misleading.
+- **Alternatives:** a fourth category 'General' (changes the fixed category set, colours and the hero/legends); keeping it required (team asked to drop it). Meetings can still be grouped with a free tag such as 'Coach'.

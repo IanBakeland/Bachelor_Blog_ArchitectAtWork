@@ -86,7 +86,7 @@ export async function createPost(data: PostWrite, id?: string): Promise<string> 
 }
 
 /** Optional fields that must be removed (not kept) when the editor clears them. */
-const CLEARABLE = ['coverImage', 'publishedAt', 'aiNotes'] as const;
+const CLEARABLE = ['coverImage', 'publishedAt', 'aiNotes', 'category'] as const;
 
 /** authorId and createdAt are never updated here (immutable, AGENTS.md §5). */
 export async function updatePost(

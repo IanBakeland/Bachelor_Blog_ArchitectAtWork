@@ -9,7 +9,7 @@ export interface PostCardData {
   slug: string;
   title: string;
   excerpt: string;
-  category: Category;
+  category?: Category;
   date: string;
   readingMinutes?: number;
   coverUrl?: string;

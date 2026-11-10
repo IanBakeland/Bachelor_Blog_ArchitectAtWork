@@ -8,7 +8,8 @@ export const postInputSchema = z
     excerpt: z.string().trim().max(300).default(''),
     content: z.object({ type: z.literal('doc') }).loose(),
     coverImage: z.object({ url: z.url(), path: z.string(), alt: z.string().max(300) }).optional(),
-    category: categorySchema,
+    /** Optional: a coach meeting or admin post fits none of the three. */
+    category: categorySchema.optional(),
     tagIds: z.array(docIdSchema).max(30).default([]),
     contributorIds: z.array(docIdSchema).max(10).default([]),
     status: postStatusSchema,

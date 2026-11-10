@@ -32,7 +32,7 @@ import './time-overview.css';
 interface Props {
   entries: TimeEntryDTO[];
   people: (AvatarPerson & { id: string; active: boolean })[];
-  posts: { id: string; title: string; slug?: string; category: Category }[];
+  posts: { id: string; title: string; slug?: string; category?: Category }[];
   tasks: { id: string; title: string; category?: Category }[];
   isEditor: boolean;
   today: string;

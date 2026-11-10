@@ -146,7 +146,7 @@ posts/{postId}
   contentMarkdown: string    // derived on save
   searchText: string         // derived, lowercased plain text (title + excerpt + body)
   coverImage?: { url, path, alt }
-  category: Category         // exactly one primary category
+  category?: Category        // at most one primary category (optional since 2026-11-10)
   tagIds: string[]
   authorId: uid              // set server-side from the session; immutable
   contributorIds: uid[]
@@ -252,7 +252,7 @@ View state (filters, view mode, search) lives in **URL query params**, so links 
 
 **Editor (Notion-like):** H1–H3, paragraph, bold, italic, underline, strike, bullet/numbered/check lists, quote, code block with syntax highlighting, inline code, links, images with captions, tables, divider, undo/redo. Also: drag-and-drop/paste image upload, image resize, a `/` slash-command menu, block drag handles, and a floating bubble menu for inline marks. Markdown import (paste or upload `.md`) and export. Autosave a local draft plus an explicit Save. An unsaved-changes indicator and a `beforeunload` guard.
 
-**Post form:** title, excerpt, cover image, category (required, exactly one), tags (multi-select with **create-new inline**, without leaving the page), author (auto, read-only), contributors, publication date, status (Draft/Published). Side panels: **Time** (add/list entries linked to this post) and **Tasks** (link existing tasks, or create new ones with assignees and status).
+**Post form:** title, excerpt, cover image, category (optional, at most one; "None" for e.g. a coach meeting), tags (multi-select with **create-new inline**, without leaving the page), author (auto, read-only), contributors, publication date, status (Draft/Published). Side panels: **Time** (add/list entries linked to this post) and **Tasks** (link existing tasks, or create new ones with assignees and status).
 
 **Time tracking:** a quick-add form (member defaults to self, date defaults to today, hours + minutes, description, optional post/task) reachable from the header in **one click** on every page. Entries work without any post. The overview shows totals per member, a team total, per day (activity table), per week (bar chart), per month, per category, and a member comparison. Filter by member and date range. Editors can edit and delete entries, with a confirmation dialog.
 
