@@ -20,6 +20,7 @@ const PAD = { top: 24, right: 8, bottom: 28, left: 40 };
 const GAP = 2; // surface gap between stacked segments
 
 const isMonday = (day: string) => new Date(`${day}T12:00:00Z`).getUTCDay() === 1;
+const WEEKDAY = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' });
 
 /** Stacked bars per day, one segment per person. Hover = tooltip; table view for screen readers. */
 export function DailyChart({ days, series }: Props) {
@@ -108,8 +109,18 @@ export function DailyChart({ days, series }: Props) {
                   </text>
                 )}
                 {(few || isMonday(w.day)) && (
-                  <text x={cx} y={H - 8} className="chart__tick" textAnchor="middle">
-                    {formatDay(w.day).replace(/ \d{4}$/, '')}
+                  <text
+                    x={cx}
+                    y={H - 8}
+                    className={`chart__tick${days.length <= 10 ? ' chart__tick--day' : ''}`}
+                    textAnchor="middle"
+                  >
+                    {days.length <= 10 && (
+                      <tspan className="chart__weekday">
+                        {WEEKDAY.format(new Date(`${w.day}T12:00:00Z`))}{' '}
+                      </tspan>
+                    )}
+                    <tspan className="chart__date">{formatDay(w.day).replace(/ \d{4}$/, '')}</tspan>
                   </text>
                 )}
               </g>

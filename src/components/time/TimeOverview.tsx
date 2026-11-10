@@ -117,8 +117,9 @@ export default function TimeOverview({
   const matrix = [...byDay].sort(([a], [b]) => b.localeCompare(a));
 
   // Chart: every day in the range (or since the first entry), at most the last 62 days.
+  // Week and month show all their days, also the ones still to come, so the shape is clear.
   const firstDay = from || visible.reduce((m, e) => (e.date < m ? e.date : m), today);
-  const lastDay = to && to < today ? to : today;
+  const lastDay = to && (range === 'week' || range === 'month' || to < today) ? to : today;
   const dayList: string[] = [];
   for (let d = firstDay; d <= lastDay; d = addDays(d, 1)) dayList.push(d);
   const days = dayList

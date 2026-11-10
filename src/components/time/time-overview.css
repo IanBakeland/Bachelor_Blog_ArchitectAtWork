@@ -201,6 +201,15 @@
   font-size: 12px;
   fill: var(--color-text-muted);
 }
+/* Phones: the chart scales down, so a week shows just big weekday labels (Mon, Tue …). */
+@media (max-width: 40rem) {
+  .chart__tick--day {
+    font-size: 22px;
+  }
+  .chart__tick--day .chart__date {
+    display: none;
+  }
+}
 .chart__value {
   fill: var(--color-text);
 }
