@@ -5,7 +5,6 @@ import { emit, on, type TimeEntryDTO } from '../../lib/client/events';
 import {
   dailyMatrix,
   entryCategory,
-  groupByMonth,
   inRange,
   totalMinutes,
   totalsByCategory,
@@ -41,13 +40,7 @@ interface Props {
   initial: { range: RangeKind; from: string; to: string; member: string; week: string };
 }
 
-const MONTH = new Intl.DateTimeFormat('en-GB', {
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-/** The daily chart shows at most this many days (two months); longer spans: see per month. */
+/** The daily chart shows at most this many days (two months). */
 const MAX_CHART_DAYS = 62;
 
 export default function TimeOverview({
@@ -68,11 +61,10 @@ export default function TimeOverview({
     /^\d{4}-\d{2}-\d{2}$/.test(initial.week) ? weekStart(initial.week) : thisWeek,
   );
   const weekNumber = projectWeek(week, SITE.projectStart);
+  const deadlineWeek = projectWeek(SITE.deadline, SITE.projectStart);
   const [member, setMember] = useState(initial.member);
   const [deleting, setDeleting] = useState<TimeEntryDTO | null>(null);
-  const [showAll, setShowAll] = useState(false);
   const [justSaved, setJustSaved] = useState<string | null>(null);
-  const PAGE_DAYS = 14;
 
   // Live updates from the Log time dialog: no reload needed.
   useEffect(() => {
@@ -121,7 +113,6 @@ export default function TimeOverview({
   const total = totalMinutes(visible);
   const byUser = totalsByUser(visible);
   const byCategory = totalsByCategory(visible, posts, tasks);
-  const byMonth = [...groupByMonth(visible)].sort(([a], [b]) => a.localeCompare(b));
   const byDay = dailyMatrix(visible);
   const matrix = [...byDay].sort(([a], [b]) => b.localeCompare(a));
 
@@ -136,12 +127,13 @@ export default function TimeOverview({
 
   // Newest day first; within a day in team order, so the same person is always in the same place.
   const order = new Map(people.map((p, i) => [p.id, i]));
-  const sorted = [...visible].sort(
-    (a, b) =>
-      b.date.localeCompare(a.date) || (order.get(a.userId) ?? 99) - (order.get(b.userId) ?? 99),
-  );
+  const newestFirst = (a: TimeEntryDTO, b: TimeEntryDTO) =>
+    b.date.localeCompare(a.date) || (order.get(a.userId) ?? 99) - (order.get(b.userId) ?? 99);
+  const sorted = [...visible].sort(newestFirst);
+  // The entry list always shows every entry (only the member filter applies), not just the period.
+  const listed = entries.filter((e) => !member || e.userId === member).sort(newestFirst);
   const entryDays: { day: string; entries: TimeEntryDTO[]; minutes: number }[] = [];
-  for (const e of sorted) {
+  for (const e of listed) {
     const last = entryDays.at(-1);
     if (last?.day === e.date) {
       last.entries.push(e);
@@ -207,32 +199,6 @@ export default function TimeOverview({
             { value: 'custom', label: 'Custom' },
           ]}
         />
-        {range === 'week' && (
-          <span className="week-nav" role="group" aria-label="Week">
-            <IconButton
-              label="Previous week"
-              size="sm"
-              disabled={weekNumber <= 1}
-              onClick={() => setWeek(addDays(week, -7))}
-            >
-              <Icon name="chevronLeft" />
-            </IconButton>
-            <span className="week-nav__label" aria-live="polite">
-              <strong>Week {weekNumber}</strong>
-              <span className="meta">{formatWeekRange(week)}</span>
-            </span>
-            <IconButton label="Next week" size="sm" onClick={() => setWeek(addDays(week, 7))}>
-              <Icon name="chevronRight" />
-            </IconButton>
-            {week === thisWeek ? (
-              <span className="week-nav__now">Now</span>
-            ) : (
-              <button type="button" className="week-nav__today" onClick={() => setWeek(thisWeek)}>
-                This week
-              </button>
-            )}
-          </span>
-        )}
         {range === 'custom' && (
           <span className="time__dates">
             <DateInput
@@ -273,6 +239,44 @@ export default function TimeOverview({
           </Button>
         </span>
       </div>
+
+      {range === 'week' && (
+        <nav className="week-nav" aria-label="Week">
+          <IconButton
+            label="Previous week"
+            className="week-nav__arrow"
+            disabled={weekNumber <= 1}
+            onClick={() => setWeek(addDays(week, -7))}
+          >
+            <Icon name="chevronLeft" />
+          </IconButton>
+          <div className="week-nav__label" aria-live="polite">
+            <p className="week-nav__title">
+              Week {weekNumber}
+              {weekNumber >= 1 && weekNumber <= deadlineWeek && (
+                <span className="week-nav__of"> of {deadlineWeek}</span>
+              )}
+            </p>
+            <p className="week-nav__meta">
+              <span>{formatWeekRange(week)}</span>
+              {week === thisWeek ? (
+                <span className="week-nav__now">Now</span>
+              ) : (
+                <button type="button" className="week-nav__today" onClick={() => setWeek(thisWeek)}>
+                  Back to this week
+                </button>
+              )}
+            </p>
+          </div>
+          <IconButton
+            label="Next week"
+            className="week-nav__arrow"
+            onClick={() => setWeek(addDays(week, 7))}
+          >
+            <Icon name="chevronRight" />
+          </IconButton>
+        </nav>
+      )}
 
       <section className="time__totals" aria-label="Totals">
         <div className="total total--team">
@@ -336,24 +340,10 @@ export default function TimeOverview({
             <DailyChart days={days} series={series} />
           </section>
 
-          <div className="time__two">
-            <section className="time__block" aria-labelledby="category-title">
-              <h2 id="category-title">Per category</h2>
-              <BarList label="Hours per category" items={categoryItems} />
-            </section>
-            <section className="time__block" aria-labelledby="month-title">
-              <h2 id="month-title">Per month</h2>
-              <BarList
-                label="Hours per month"
-                items={byMonth.map(([m, minutes]) => ({
-                  key: m,
-                  label: MONTH.format(new Date(`${m}-01T00:00:00Z`)),
-                  minutes,
-                  color: 'var(--color-text)',
-                }))}
-              />
-            </section>
-          </div>
+          <section className="time__block" aria-labelledby="category-title">
+            <h2 id="category-title">Per category</h2>
+            <BarList label="Hours per category" items={categoryItems} />
+          </section>
 
           <section className="time__block" aria-labelledby="daily-title">
             <h2 id="daily-title">Daily activity</h2>
@@ -397,76 +387,73 @@ export default function TimeOverview({
               </table>
             </div>
           </section>
-
-          <section className="time__block" aria-labelledby="entries-title">
-            <h2 id="entries-title">Entries</h2>
-            <ol className="entry-days">
-              {(showAll ? entryDays : entryDays.slice(0, PAGE_DAYS)).map((d) => (
-                <li key={d.day} className="entry-day">
-                  <h3 className="entry-day__head">
-                    <time dateTime={d.day}>{dayLabel(d.day, today)}</time>
-                    <span className="entry-day__total">{formatDuration(d.minutes)}</span>
-                  </h3>
-                  <ul className="entry-day__list">
-                    {d.entries.map((e) => {
-                      const person = personById.get(e.userId);
-                      const post = e.postId ? postById.get(e.postId) : undefined;
-                      const task = e.taskId ? taskById.get(e.taskId) : undefined;
-                      return (
-                        <li
-                          key={e.id}
-                          data-entry={e.id}
-                          className={`entry${e.id === justSaved ? ' is-new' : ''}`}
-                        >
-                          {person && <Avatar person={person} size="sm" decorative />}
-                          <div className="entry__body">
-                            <p className="entry__who">{person?.name ?? '—'}</p>
-                            {e.description && <p className="entry__what">{e.description}</p>}
-                            {(post || task) && (
-                              <p className="entry__links">
-                                {post &&
-                                  (post.slug ? (
-                                    <a href={`/blog/${post.slug}`}>{post.title}</a>
-                                  ) : (
-                                    <span>{post.title}</span>
-                                  ))}
-                                {task && <span>Task: {task.title}</span>}
-                              </p>
-                            )}
-                          </div>
-                          <span className="entry__time">{formatDuration(e.durationMinutes)}</span>
-                          {isEditor && (
-                            <span className="entry__actions">
-                              <IconButton
-                                label="Edit entry"
-                                size="sm"
-                                onClick={() => emit('app:log-time', { entry: e })}
-                              >
-                                <Icon name="pencil" />
-                              </IconButton>
-                              <IconButton
-                                label="Delete entry"
-                                size="sm"
-                                onClick={() => setDeleting(e)}
-                              >
-                                <Icon name="trash" />
-                              </IconButton>
-                            </span>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </li>
-              ))}
-            </ol>
-            {!showAll && entryDays.length > PAGE_DAYS && (
-              <Button className="time__more" onClick={() => setShowAll(true)}>
-                Show all {entryDays.length} days
-              </Button>
-            )}
-          </section>
         </>
+      )}
+
+      {entryDays.length > 0 && (
+        <section className="time__block" aria-labelledby="entries-title">
+          <h2 id="entries-title">All entries</h2>
+          <ol className="entry-days">
+            {entryDays.map((d) => (
+              <li key={d.day} className="entry-day">
+                <h3 className="entry-day__head">
+                  <time dateTime={d.day}>{dayLabel(d.day, today)}</time>
+                  <span className="entry-day__total">{formatDuration(d.minutes)}</span>
+                </h3>
+                <ul className="entry-day__list">
+                  {d.entries.map((e) => {
+                    const person = personById.get(e.userId);
+                    const post = e.postId ? postById.get(e.postId) : undefined;
+                    const task = e.taskId ? taskById.get(e.taskId) : undefined;
+                    return (
+                      <li
+                        key={e.id}
+                        data-entry={e.id}
+                        className={`entry${e.id === justSaved ? ' is-new' : ''}`}
+                      >
+                        {person && <Avatar person={person} size="sm" decorative />}
+                        <div className="entry__body">
+                          <p className="entry__who">{person?.name ?? '—'}</p>
+                          {e.description && <p className="entry__what">{e.description}</p>}
+                          {(post || task) && (
+                            <p className="entry__links">
+                              {post &&
+                                (post.slug ? (
+                                  <a href={`/blog/${post.slug}`}>{post.title}</a>
+                                ) : (
+                                  <span>{post.title}</span>
+                                ))}
+                              {task && <span>Task: {task.title}</span>}
+                            </p>
+                          )}
+                        </div>
+                        <span className="entry__time">{formatDuration(e.durationMinutes)}</span>
+                        {isEditor && (
+                          <span className="entry__actions">
+                            <IconButton
+                              label="Edit entry"
+                              size="sm"
+                              onClick={() => emit('app:log-time', { entry: e })}
+                            >
+                              <Icon name="pencil" />
+                            </IconButton>
+                            <IconButton
+                              label="Delete entry"
+                              size="sm"
+                              onClick={() => setDeleting(e)}
+                            >
+                              <Icon name="trash" />
+                            </IconButton>
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
 
       <ConfirmDialog

@@ -89,9 +89,6 @@ test('every displayed total matches the seeded entries', async ({ page }, info) 
   await expect(bars.locator('li', { hasText: 'Design' })).toContainText('30m');
   await expect(bars.locator('li', { hasText: 'Development' })).toContainText('45m');
   await expect(bars.locator('li', { hasText: 'Uncategorised' })).toContainText('1h');
-  const months = page.getByRole('list', { name: 'Hours per month' });
-  await expect(months.locator('li', { hasText: 'Jan 2020' })).toContainText('3h 45m');
-  await expect(months.locator('li', { hasText: 'Feb 2020' })).toContainText('15m');
 
   const daily = page.locator('table.daily');
   await expect(daily.locator('tr', { hasText: '7 Jan 2020' }).locator('.daily__sum')).toHaveText(
@@ -176,14 +173,16 @@ test.describe('as editor', () => {
     await dialog.getByRole('button', { name: 'Log time' }).click();
     await expect(page.locator('[data-total="team"]')).toHaveText('1h 30m');
 
-    await page.getByRole('button', { name: 'Edit entry' }).click();
+    // The entry list shows every entry, so act on the one this test created.
+    const row = page.locator('.entry', { hasText: `${RUN} added` });
+    await row.getByRole('button', { name: 'Edit entry' }).click();
     const edit = page.getByRole('dialog', { name: 'Edit time entry' });
     await edit.getByLabel('Hours').fill('0');
     await edit.getByLabel('Minutes').fill('45');
     await edit.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.locator('[data-total="team"]')).toHaveText('45m');
 
-    await page.getByRole('button', { name: 'Delete entry' }).click();
+    await row.getByRole('button', { name: 'Delete entry' }).click();
     const confirm = page.getByRole('dialog', { name: 'Delete this time entry?' });
     await confirm.getByRole('button', { name: 'Delete' }).click();
     await expect(page.locator('[data-total="team"]')).toHaveText('0m');
