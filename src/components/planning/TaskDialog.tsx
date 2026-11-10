@@ -10,12 +10,21 @@ import { Button } from '../ui/Button';
 import { Combobox, type ComboOption } from '../ui/Combobox';
 import { ConfirmDialog, Dialog } from '../ui/Dialog';
 import { DurationInput } from '../ui/DurationInput';
-import { DateInput, Field, Input, Textarea } from '../ui/Field';
+import { DateInput, Field, Input, Select, Textarea } from '../ui/Field';
 import { Icon } from '../ui/Icon';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { toast } from '../ui/Toast';
 import type { Person, PostOption, TagOption, TaskEntry } from './types';
-import { formatDay } from '../../lib/time/dates';
+import { formatDay, formatWeekRange } from '../../lib/time/dates';
+import { SITE } from '../../config/site';
+import { projectWeek } from '../../lib/stats';
+import { addDays, weekStart } from '../../lib/time/weeks';
+
+/** Mondays of the project weeks, week 1 up to two weeks past the deadline. */
+const FIRST = weekStart(SITE.projectStart);
+const WEEKS = Array.from({ length: projectWeek(SITE.deadline, SITE.projectStart) + 2 }, (_, i) =>
+  addDays(FIRST, 7 * i),
+);
 
 interface Props {
   open: boolean;
@@ -23,6 +32,8 @@ interface Props {
   me: string;
   task: TaskDTO | null;
   defaultStatus: TaskStatus;
+  /** Planning week for a new task (Monday). */
+  defaultWeek: string;
   people: Person[];
   tags: TagOption[];
   posts: PostOption[];
@@ -43,11 +54,12 @@ interface Form {
   tagIds: string[];
   startDate: string;
   dueDate: string;
+  week: string;
   relatedPostId: string;
   estimatedMinutes: number;
 }
 
-const toForm = (t: TaskDTO | null, status: TaskStatus): Form => ({
+const toForm = (t: TaskDTO | null, status: TaskStatus, week: string): Form => ({
   title: t?.title ?? '',
   description: t?.description ?? '',
   status: t?.status ?? status,
@@ -56,6 +68,7 @@ const toForm = (t: TaskDTO | null, status: TaskStatus): Form => ({
   tagIds: t?.tagIds ?? [],
   startDate: t?.startDate ?? '',
   dueDate: t?.dueDate ?? '',
+  week: t ? (t.week ?? '') : week,
   relatedPostId: t?.relatedPostId ?? '',
   estimatedMinutes: t?.estimatedMinutes ?? 0,
 });
@@ -65,6 +78,7 @@ export function TaskDialog({
   me,
   task,
   defaultStatus,
+  defaultWeek,
   people,
   tags,
   posts,
@@ -75,17 +89,17 @@ export function TaskDialog({
   onDeleted,
   onTagCreated,
 }: Props) {
-  const [form, setForm] = useState<Form>(() => toForm(task, defaultStatus));
+  const [form, setForm] = useState<Form>(() => toForm(task, defaultStatus, defaultWeek));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     if (open) {
-      setForm(toForm(task, defaultStatus));
+      setForm(toForm(task, defaultStatus, defaultWeek));
       setErrors({});
     }
-  }, [open, task, defaultStatus]);
+  }, [open, task, defaultStatus, defaultWeek]);
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -112,6 +126,7 @@ export function TaskDialog({
       category: form.category || undefined,
       startDate: form.startDate || undefined,
       dueDate: form.dueDate || undefined,
+      week: form.week || undefined,
       relatedPostId: form.relatedPostId || undefined,
       estimatedMinutes: form.estimatedMinutes || undefined,
     };
@@ -242,6 +257,17 @@ export function TaskDialog({
                 })}
             </div>
           </fieldset>
+
+          <Field label="Week" optional>
+            <Select value={form.week} onChange={(e) => set('week', e.currentTarget.value)}>
+              <option value="">No week</option>
+              {[...new Set([...WEEKS, form.week].filter(Boolean))].sort().map((w) => (
+                <option key={w} value={w}>
+                  Week {projectWeek(w, SITE.projectStart)} · {formatWeekRange(w)}
+                </option>
+              ))}
+            </Select>
+          </Field>
 
           <Combobox
             label="Tags"

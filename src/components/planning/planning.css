@@ -180,6 +180,14 @@ button.task-card__title:hover {
 .task-card__post a {
   color: inherit;
 }
+/* Open task carried over from an earlier week. */
+.task-card__carried {
+  justify-self: start;
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-sunken);
+  border: var(--border);
+}
 .is-overdue {
   color: var(--color-danger);
   font-weight: 500;

@@ -7,6 +7,7 @@ import { db } from '../lib/server/firebase-admin';
 import { getPost } from '../lib/server/repos/posts';
 import { createTask, deleteTask, getTask, listTasks, updateTask } from '../lib/server/repos/tasks';
 import { listUsers } from '../lib/server/repos/users';
+import { weekStart } from '../lib/time/weeks';
 import { docIdSchema, taskStatusSchema } from '../lib/validation/common';
 import { taskInputSchema, type TaskInput } from '../lib/validation/task';
 import { requireEditor } from './guard';
@@ -26,6 +27,7 @@ export const toTaskDTO = (
   ...(t.startDate ? { startDate: t.startDate } : {}),
   ...(t.relatedPostId ? { relatedPostId: t.relatedPostId } : {}),
   ...(t.estimatedMinutes ? { estimatedMinutes: t.estimatedMinutes } : {}),
+  ...(t.week ? { week: t.week } : {}),
 });
 
 async function check(input: TaskInput) {
@@ -49,6 +51,7 @@ async function check(input: TaskInput) {
     startDate: input.startDate,
     relatedPostId: input.relatedPostId,
     estimatedMinutes: input.estimatedMinutes,
+    week: input.week ? weekStart(input.week) : undefined,
   };
 }
 

@@ -11,6 +11,7 @@ export const taskInputSchema = z
     tagIds: z.array(docIdSchema).max(30).default([]),
     dueDate: daySchema.optional(),
     startDate: daySchema.optional(),
+    week: daySchema.optional(),
     relatedPostId: docIdSchema.optional(),
     estimatedMinutes: z.number().int().positive().optional(),
   })

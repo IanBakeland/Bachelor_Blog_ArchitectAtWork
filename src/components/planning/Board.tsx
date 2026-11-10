@@ -34,6 +34,8 @@ interface Props {
   posts: Map<string, PostOption>;
   minutesByTask: Map<string, number>;
   today: string;
+  /** Monday of the shown planning week; marks carried-over cards. */
+  week?: string;
   isEditor: boolean;
   onOpen: (task: TaskDTO) => void;
   onMove: (id: string, status: TaskStatus, order: number) => void;
@@ -59,6 +61,7 @@ export function Board({
   posts,
   minutesByTask,
   today,
+  week,
   isEditor,
   onOpen,
   onMove,
@@ -135,6 +138,7 @@ export function Board({
       posts={posts}
       minutes={minutesByTask.get(task.id) ?? 0}
       today={today}
+      week={week}
       onOpen={isEditor ? () => onOpen(task) : undefined}
     />
   );
@@ -164,6 +168,7 @@ export function Board({
                       posts={posts}
                       minutes={minutesByTask.get(id) ?? 0}
                       today={today}
+                      week={week}
                       onOpen={() => onOpen(task)}
                     />
                   )}

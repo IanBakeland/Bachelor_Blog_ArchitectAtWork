@@ -248,11 +248,17 @@ describe('tasks', () => {
     await assertSucceeds(
       setDoc(
         doc(db, 'tasks/new'),
-        task({ dueDate: '2026-11-10', category: 'design', estimatedMinutes: 60 }),
+        task({
+          dueDate: '2026-11-10',
+          week: '2026-11-09',
+          category: 'design',
+          estimatedMinutes: 60,
+        }),
       ),
     );
     await assertFails(setDoc(doc(db, 'tasks/a'), task({ status: 'blocked' })));
     await assertFails(setDoc(doc(db, 'tasks/b'), task({ dueDate: '10/11/2026' })));
+    await assertFails(setDoc(doc(db, 'tasks/w'), task({ week: 46 })));
     await assertFails(setDoc(doc(db, 'tasks/c'), task({ createdBy: OTHER_EDITOR })));
     await assertFails(setDoc(doc(db, 'tasks/d'), task({ estimatedMinutes: -5 })));
     await assertFails(setDoc(doc(anonDb(), 'tasks/e'), task()));

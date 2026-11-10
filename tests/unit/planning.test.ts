@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EMPTY_TASK_FILTERS,
   filterTasks,
+  inWeek,
   isOverdue,
   orderBetween,
   planningFromParams,
@@ -115,17 +116,40 @@ describe('planning URL params', () => {
       assignees: ['me'],
       statuses: ['done' as const],
     };
-    const p = planningToParams('list', filters);
+    const p = planningToParams('list', filters, '2026-11-02');
     expect(
       planningFromParams(
         p,
         ['ux', 'design', 'development'],
         ['not_started', 'in_progress', 'done'],
       ),
-    ).toEqual({ view: 'list', filters });
+    ).toEqual({ view: 'list', week: '2026-11-02', filters });
     expect(planningToParams('board', EMPTY_TASK_FILTERS).toString()).toBe('');
     expect(
       planningFromParams(new URLSearchParams('view=gantt&cat=x&status=blocked'), ['ux'], ['done']),
-    ).toEqual({ view: 'board', filters: EMPTY_TASK_FILTERS });
+    ).toEqual({ view: 'board', week: '', filters: EMPTY_TASK_FILTERS });
+  });
+});
+
+describe('inWeek', () => {
+  const now = '2026-11-09';
+  const titles = (week: string) =>
+    [
+      t({ title: 'planned now', week: now }),
+      t({ title: 'open from last week', week: '2026-11-02', status: 'in_progress' }),
+      t({ title: 'done last week', week: '2026-11-02', status: 'done' }),
+      t({ title: 'due next week', dueDate: '2026-11-18' }),
+      t({ title: 'no week', status: 'not_started' }),
+      t({ title: 'no week, done', status: 'done' }),
+    ]
+      .filter((x) => inWeek(x, week, now))
+      .map((x) => x.title);
+
+  it('the current week carries over unfinished earlier and unplanned tasks', () => {
+    expect(titles(now)).toEqual(['planned now', 'open from last week', 'no week']);
+  });
+  it('past weeks keep their own plan; future weeks use the due date as fallback', () => {
+    expect(titles('2026-11-02')).toEqual(['open from last week', 'done last week']);
+    expect(titles('2026-11-16')).toEqual(['due next week']);
   });
 });

@@ -5,11 +5,13 @@ import { TASK_STATUSES, type TaskStatus } from '../../config/statuses';
 import { on } from '../../lib/client/events';
 import {
   filterTasks,
+  inWeek,
   planningToParams,
   type PlanningView,
   type TaskDTO,
   type TaskFilters,
 } from '../../lib/planning/tasks';
+import { weekStart } from '../../lib/time/weeks';
 import { Button } from '../ui/Button';
 import { Combobox } from '../ui/Combobox';
 import { EmptyState } from '../ui/EmptyState';
@@ -17,6 +19,7 @@ import { Input } from '../ui/Field';
 import { Icon } from '../ui/Icon';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { toast } from '../ui/Toast';
+import { WeekNav } from '../ui/WeekNav';
 import { Board } from './Board';
 import { TaskCalendar } from './TaskCalendar';
 import { TaskDialog } from './TaskDialog';
@@ -33,7 +36,7 @@ interface Props {
   entriesByTask: Record<string, TaskEntry[]>;
   me: string | null;
   today: string;
-  initial: { view: PlanningView; filters: TaskFilters };
+  initial: { view: PlanningView; week: string; filters: TaskFilters };
 }
 
 export default function PlanningApp({
@@ -54,13 +57,24 @@ export default function PlanningApp({
   const [taskEntries, setTaskEntries] = useState(initialEntries);
   const [view, setView] = useState<PlanningView>(initial.view);
   const [filters, setFilters] = useState<TaskFilters>(initial.filters);
+  // Planning week: a Monday, or 'all'. Defaults to the current week.
+  const thisWeek = weekStart(today);
+  const [week, setWeek] = useState(
+    initial.week === 'all'
+      ? 'all'
+      : /^\d{4}-\d{2}-\d{2}$/.test(initial.week)
+        ? weekStart(initial.week)
+        : thisWeek,
+  );
+  const allWeeks = week === 'all' || view === 'calendar';
+  const planWeek = week === 'all' ? thisWeek : week;
   const [dialog, setDialog] = useState<{ task: TaskDTO | null; status: TaskStatus } | null>(null);
   const update = (patch: Partial<TaskFilters>) => setFilters((f) => ({ ...f, ...patch }));
 
   useEffect(() => {
-    const qs = planningToParams(view, filters).toString();
+    const qs = planningToParams(view, filters, week === thisWeek ? '' : week).toString();
     window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
-  }, [view, filters]);
+  }, [view, filters, week, thisWeek]);
 
   // Time logged on a task (from the dialog) updates its total and entry list without reload.
   useEffect(
@@ -81,7 +95,8 @@ export default function PlanningApp({
     ...filters,
     assignees: filters.assignees.map((a) => (a === 'me' && me ? me : a)),
   };
-  const visible = filterTasks(tasks, resolved);
+  const weekTasks = allWeeks ? tasks : tasks.filter((t) => inWeek(t, week, thisWeek));
+  const visible = filterTasks(weekTasks, resolved);
   const mine = filters.assignees.includes('me');
   const activeCount =
     filters.categories.length +
@@ -112,6 +127,7 @@ export default function PlanningApp({
       description: '',
       assigneeIds: me ? [me] : [],
       tagIds: [],
+      week: planWeek,
     });
     if (error) return void toast(error.message, 'error');
     setTasks((list) => [...list, data]);
@@ -153,6 +169,16 @@ export default function PlanningApp({
       </div>
 
       <div className="planning__filters" role="group" aria-label="Filters">
+        {view !== 'calendar' && (
+          <button
+            type="button"
+            className="chip-toggle"
+            aria-pressed={week === 'all'}
+            onClick={() => setWeek(week === 'all' ? thisWeek : 'all')}
+          >
+            All weeks
+          </button>
+        )}
         {isEditor && (
           <button
             type="button"
@@ -227,10 +253,12 @@ export default function PlanningApp({
               setFilters({ q: '', categories: [], tags: [], assignees: [], statuses: [] })
             }
           >
-            Clear filters ({visible.length} of {tasks.length})
+            Clear filters ({visible.length} of {weekTasks.length})
           </button>
         )}
       </div>
+
+      {!allWeeks && <WeekNav week={week} thisWeek={thisWeek} onChange={setWeek} />}
 
       {tasks.length === 0 ? (
         <EmptyState
@@ -256,6 +284,7 @@ export default function PlanningApp({
           posts={postsById}
           minutesByTask={minutes}
           today={today}
+          week={allWeeks ? undefined : week}
           isEditor={isEditor}
           onOpen={(t) => setDialog({ task: t, status: t.status })}
           onMove={move}
@@ -294,6 +323,7 @@ export default function PlanningApp({
           open={dialog !== null}
           task={dialog?.task ?? null}
           defaultStatus={dialog?.status ?? 'not_started'}
+          defaultWeek={planWeek}
           people={people}
           tags={tags}
           posts={posts}

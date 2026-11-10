@@ -76,6 +76,8 @@ export interface Task {
   startDate?: string;
   relatedPostId?: string;
   estimatedMinutes?: number;
+  /** Monday of the planning week. */
+  week?: string;
   order: number;
   source?: NotionSource;
   notionExtra?: Record<string, unknown>;

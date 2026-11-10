@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { formatDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
-import { isOverdue, type TaskDTO } from '../../lib/planning/tasks';
+import { SITE } from '../../config/site';
+import { isOverdue, taskWeek, type TaskDTO } from '../../lib/planning/tasks';
+import { projectWeek } from '../../lib/stats';
 import { AvatarStack } from '../ui/Avatar';
 import { TagChip } from '../ui/Badges';
 import type { Person, PostOption, TagOption } from './types';
@@ -13,6 +15,8 @@ interface Props {
   posts: Map<string, PostOption>;
   minutes: number;
   today: string;
+  /** Monday of the shown planning week: cards planned earlier get a "From week N" note. */
+  week?: string;
   onOpen?: () => void;
   /** Drag handle props etc. from the board. */
   dragProps?: Record<string, unknown>;
@@ -30,6 +34,7 @@ export function TaskCard({
   posts,
   minutes,
   today,
+  week,
   onOpen,
   dragProps,
   style,
@@ -39,6 +44,8 @@ export function TaskCard({
   const overdue = isOverdue(task, today);
   const assignees = task.assigneeIds.map((id) => people.get(id)).filter((p) => p !== undefined);
   const post = task.relatedPostId ? posts.get(task.relatedPostId) : undefined;
+  const planned = taskWeek(task);
+  const carried = week !== undefined && planned !== undefined && planned < week;
   return (
     <div
       ref={innerRef}
@@ -53,6 +60,11 @@ export function TaskCard({
         </button>
       ) : (
         <h3 className="task-card__title">{task.title}</h3>
+      )}
+      {carried && (
+        <span className="task-card__carried meta">
+          From week {projectWeek(planned, SITE.projectStart)}
+        </span>
       )}
       {task.tagIds.length > 0 && (
         <span className="task-card__tags">

@@ -42,6 +42,7 @@ const CLEARABLE = [
   'startDate',
   'relatedPostId',
   'estimatedMinutes',
+  'week',
 ] as const;
 
 export async function updateTask(

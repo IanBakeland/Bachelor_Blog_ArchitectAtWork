@@ -87,7 +87,7 @@ service cloud.firestore {
       return d.keys().hasAll(['title', 'description', 'status', 'assigneeIds', 'tagIds', 'order',
           'createdBy', 'createdAt', 'updatedAt'])
         && d.keys().hasOnly(['title', 'description', 'status', 'assigneeIds', 'category', 'tagIds',
-          'dueDate', 'startDate', 'relatedPostId', 'estimatedMinutes', 'order', 'source', 'notionExtra',
+          'dueDate', 'startDate', 'week', 'relatedPostId', 'estimatedMinutes', 'order', 'source', 'notionExtra',
           'createdBy', 'createdAt', 'updatedAt'])
         && d.title is string && d.title.size() > 0 && d.title.size() <= 200
         && isText(d.description, 5000)
@@ -98,6 +98,7 @@ service cloud.firestore {
         && optional(d, 'category', isCategory(d.category))
         && optional(d, 'dueDate', isDay(d.dueDate))
         && optional(d, 'startDate', isDay(d.startDate))
+        && optional(d, 'week', isDay(d.week))
         && optional(d, 'relatedPostId', d.relatedPostId is string)
         && optional(d, 'estimatedMinutes', d.estimatedMinutes is int && d.estimatedMinutes > 0)
         && d.updatedAt == request.time;

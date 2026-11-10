@@ -1,6 +1,7 @@
 // Planning logic: pure, shared by the board/list/calendar island and unit tests.
 import type { Category } from '../../config/categories';
 import type { TaskStatus } from '../../config/statuses';
+import { weekStart } from '../time/weeks';
 
 export interface TaskDTO {
   id: string;
@@ -14,6 +15,8 @@ export interface TaskDTO {
   startDate?: string;
   relatedPostId?: string;
   estimatedMinutes?: number;
+  /** Planning week: the Monday ('YYYY-MM-DD') of the week the task is planned in. */
+  week?: string;
   order: number;
 }
 
@@ -46,6 +49,21 @@ export function filterTasks(tasks: TaskDTO[], f: TaskFilters): TaskDTO[] {
       (!words.length ||
         words.every((w) => `${t.title} ${t.description}`.toLowerCase().includes(w))),
   );
+}
+
+/** The week a task is planned in: its own week, else the week of its due date. */
+export function taskWeek(t: Pick<TaskDTO, 'week' | 'dueDate'>): string | undefined {
+  return t.week ?? (t.dueDate ? weekStart(t.dueDate) : undefined);
+}
+
+/**
+ * Tasks on the plan of `week`. The current week also carries over every unfinished task from
+ * earlier weeks (or without a week), so nothing open gets lost when a new week starts.
+ */
+export function inWeek(t: TaskDTO, week: string, thisWeek: string): boolean {
+  const w = taskWeek(t);
+  if (w === week) return true;
+  return week === thisWeek && t.status !== 'done' && (w === undefined || w < thisWeek);
 }
 
 /** Fractional ordering: a value strictly between the neighbours, so other cards never need renumbering. */
@@ -92,10 +110,11 @@ export function planningFromParams(
   p: URLSearchParams,
   categories: readonly string[],
   statuses: readonly string[],
-): { view: PlanningView; filters: TaskFilters } {
+): { view: PlanningView; week: string; filters: TaskFilters } {
   const view = p.get('view');
   return {
     view: view === 'list' || view === 'calendar' ? view : 'board',
+    week: p.get('week') ?? '',
     filters: {
       q: p.get('q') ?? '',
       categories: list(p.get('cat')).filter((c) => categories.includes(c)) as Category[],
@@ -106,9 +125,11 @@ export function planningFromParams(
   };
 }
 
-export function planningToParams(view: PlanningView, f: TaskFilters): URLSearchParams {
+/** `week` is a Monday, 'all', or '' for the current week. */
+export function planningToParams(view: PlanningView, f: TaskFilters, week = ''): URLSearchParams {
   const p = new URLSearchParams();
   if (view !== 'board') p.set('view', view);
+  if (week) p.set('week', week);
   if (f.q) p.set('q', f.q);
   if (f.categories.length) p.set('cat', f.categories.join(','));
   if (f.tags.length) p.set('tag', f.tags.join(','));

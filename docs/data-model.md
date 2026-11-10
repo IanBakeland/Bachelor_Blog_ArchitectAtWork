@@ -69,6 +69,7 @@ Invariants:
 | category? | Category | |
 | tagIds | string[] | Tag slugs |
 | dueDate?, startDate? | `'YYYY-MM-DD'` | `startDate ≤ dueDate` when both set |
+| week? | `'YYYY-MM-DD'` | Planning week: the Monday of the week the task is planned in (normalised server-side). Without it the due date's week is used |
 | relatedPostId? | string | Post ID |
 | estimatedMinutes? | integer > 0 | |
 | order | number | Position within its status column (fractional ordering: insert between neighbours) |
@@ -77,6 +78,7 @@ Invariants:
 | createdAt, updatedAt | Timestamp | |
 
 - Actual time spent is derived from `timeEntries` (`taskId`), never stored.
+- Week view: a task shows in its `week` (fallback: due date's week). The current week also shows every unfinished task from an earlier week or without a week (carry-over, derived, never written).
 
 ### `timeEntries/{entryId}` — public read
 

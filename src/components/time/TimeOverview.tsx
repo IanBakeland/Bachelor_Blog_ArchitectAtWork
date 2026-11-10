@@ -11,9 +11,7 @@ import {
   totalsByUser,
 } from '../../lib/time/aggregate';
 import { toCsv } from '../../lib/time/csv';
-import { SITE } from '../../config/site';
-import { projectWeek } from '../../lib/stats';
-import { formatDay, formatWeekRange } from '../../lib/time/dates';
+import { formatDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
 import { resolveRange, type RangeKind } from '../../lib/time/range';
 import { addDays, weekStart } from '../../lib/time/weeks';
@@ -24,6 +22,7 @@ import { EmptyState } from '../ui/EmptyState';
 import { DateInput, Select } from '../ui/Field';
 import { Icon } from '../ui/Icon';
 import { SegmentedControl } from '../ui/SegmentedControl';
+import { WeekNav } from '../ui/WeekNav';
 import { toast } from '../ui/Toast';
 import { AnimatedDuration } from './AnimatedDuration';
 import { BarList } from './BarList';
@@ -60,8 +59,6 @@ export default function TimeOverview({
   const [week, setWeek] = useState(
     /^\d{4}-\d{2}-\d{2}$/.test(initial.week) ? weekStart(initial.week) : thisWeek,
   );
-  const weekNumber = projectWeek(week, SITE.projectStart);
-  const deadlineWeek = projectWeek(SITE.deadline, SITE.projectStart);
   const [member, setMember] = useState(initial.member);
   const [deleting, setDeleting] = useState<TimeEntryDTO | null>(null);
   const [justSaved, setJustSaved] = useState<string | null>(null);
@@ -257,43 +254,7 @@ export default function TimeOverview({
         </span>
       </div>
 
-      {range === 'week' && (
-        <nav className="week-nav" aria-label="Week">
-          <IconButton
-            label="Previous week"
-            className="week-nav__arrow"
-            disabled={weekNumber <= 1}
-            onClick={() => setWeek(addDays(week, -7))}
-          >
-            <Icon name="chevronLeft" />
-          </IconButton>
-          <div className="week-nav__label" aria-live="polite">
-            <p className="week-nav__title">
-              Week {weekNumber}
-              {weekNumber >= 1 && weekNumber <= deadlineWeek && (
-                <span className="week-nav__of"> of {deadlineWeek}</span>
-              )}
-            </p>
-            <p className="week-nav__meta">
-              <span>{formatWeekRange(week)}</span>
-              {week === thisWeek ? (
-                <span className="week-nav__now">Now</span>
-              ) : (
-                <button type="button" className="week-nav__today" onClick={() => setWeek(thisWeek)}>
-                  Back to this week
-                </button>
-              )}
-            </p>
-          </div>
-          <IconButton
-            label="Next week"
-            className="week-nav__arrow"
-            onClick={() => setWeek(addDays(week, 7))}
-          >
-            <Icon name="chevronRight" />
-          </IconButton>
-        </nav>
-      )}
+      {range === 'week' && <WeekNav week={week} thisWeek={thisWeek} onChange={setWeek} />}
 
       <section className="time__totals" aria-label="Totals">
         <div className="total total--team">

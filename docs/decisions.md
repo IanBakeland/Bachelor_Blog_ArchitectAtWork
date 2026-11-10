@@ -245,3 +245,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Decision:** project week 1 = the week containing `SITE.projectStart` (2026-10-28), used by the homepage timeline and the blog week groups.
 - **Reason:** week numbers derived from the first activity shift when someone backdates an entry; the team gave a fixed start.
 - **Alternatives:** first-activity week (previous behaviour), ISO calendar weeks.
+
+## 2026-11-10 — Planning per week
+- **Decision:** tasks get an optional `week` field (Monday of the planning week). The planning shows one week at a time; unfinished tasks from earlier weeks are carried over into the current week at read time (no writes), done tasks stay in their own week.
+- **Reason:** the team plans week by week (they used 'Week N' tags in Notion); automatic carry-over means nothing open gets lost and no weekly 'move everything' step is needed.
+- **Alternatives:** derive the week from due dates only (tasks without a due date would vanish); explicit 'move unfinished to next week' button (extra writes, easy to forget); keep 'Week N' tags (not navigable, no carry-over).
