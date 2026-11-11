@@ -34,6 +34,7 @@ const ogImage = new URL('/og.png', Astro.url).href;
     <meta property="og:url" content={Astro.url.href} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <title>{fullTitle}</title>

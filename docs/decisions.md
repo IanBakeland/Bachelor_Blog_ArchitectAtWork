@@ -255,3 +255,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Decision:** a post has at most one primary category; 'None' is allowed.
 - **Reason:** posts such as a coach meeting fit none of UX / Design / Development; forcing one makes the category filter and the time-per-category numbers misleading.
 - **Alternatives:** a fourth category 'General' (changes the fixed category set, colours and the hero/legends); keeping it required (team asked to drop it). Meetings can still be grouped with a free tag such as 'Coach'.
+
+## 2026-11-11 — RSS feed at /rss.xml, hand-written
+- **Decision:** public RSS 2.0 feed of the 50 newest published posts, built by a small pure function (`src/lib/content/rss.ts`, unit-tested). No mailing.
+- **Reason:** lets anyone (coach included) follow new posts in a feed reader or a free RSS-to-email service. About 40 lines, so no extra dependency.
+- **Alternatives:** `@astrojs/rss` (extra dependency for the same output); email notifications via Gmail SMTP (needs an app password; not wanted for now).
