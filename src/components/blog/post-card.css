@@ -42,27 +42,64 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
-.post-card__cover {
-  inline-size: 100%;
+.post-card__media {
+  --tone: var(--color-text-muted);
+  --tint: var(--color-sunken);
+  position: relative;
+  display: block;
+  overflow: hidden;
   aspect-ratio: 16 / 10;
-  object-fit: cover;
   background-color: var(--color-sunken);
+}
+.post-card__media[data-category='ux'] {
+  --tone: var(--cat-ux);
+  --tint: var(--cat-ux-tint);
+}
+.post-card__media[data-category='design'] {
+  --tone: var(--cat-design);
+  --tint: var(--cat-design-tint);
+}
+.post-card__media[data-category='development'] {
+  --tone: var(--cat-development);
+  --tint: var(--cat-development-tint);
+}
+/* Absolutely positioned, so the image's own resolution never affects the card size. */
+.post-card__cover {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
   transition: scale 400ms var(--ease);
 }
 .post-card:hover .post-card__cover {
   scale: 1.03;
 }
+/* No cover: category-tinted dot grid with the title's first letter. */
 .post-card__cover--empty {
   display: block;
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    color-mix(in srgb, var(--color-text) 16%, transparent) 1px,
-    transparent 0
-  );
-  background-size: 14px 14px;
+  background:
+    radial-gradient(
+        circle at 1px 1px,
+        color-mix(in srgb, var(--tone) 28%, transparent) 1px,
+        transparent 0
+      )
+      0 0 / 14px 14px,
+    linear-gradient(135deg, var(--tint), var(--color-surface));
+}
+.post-card__initial {
+  position: absolute;
+  inset-inline-start: var(--space-5);
+  inset-block-end: var(--space-2);
+  color: color-mix(in srgb, var(--tone) 40%, transparent);
+  font-family: var(--font-display);
+  font-size: var(--step-6);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+  text-transform: uppercase;
 }
 .post-card__body {
-  position: relative; /* above the zooming cover */
   display: grid;
   gap: var(--space-3);
   align-content: start;
@@ -118,11 +155,13 @@
   grid-column: 1 / -1;
   grid-row: 1 / -1;
 }
-.post-card--featured .post-card__cover {
+.post-card--featured .post-card__media {
   grid-row: 1 / -1;
-  block-size: 100%;
   aspect-ratio: auto;
   min-block-size: 20rem;
+}
+.post-card--featured .post-card__initial {
+  font-size: calc(var(--step-6) * 2);
 }
 .post-card--featured .post-card__body {
   align-content: center;
@@ -150,7 +189,7 @@
   .post-card--featured .post-card__link {
     grid-row: span 2;
   }
-  .post-card--featured .post-card__cover {
+  .post-card--featured .post-card__media {
     grid-row: auto;
     aspect-ratio: 16 / 10;
     min-block-size: 0;

@@ -33,16 +33,21 @@ export function PostCard({
   return (
     <article className={featured ? 'post-card post-card--featured' : 'post-card'}>
       <a href={`/blog/${post.slug}`} className="post-card__link">
-        {post.coverUrl ? (
-          <img
-            className="post-card__cover"
-            src={post.coverUrl}
-            alt={post.coverAlt ?? ''}
-            loading="lazy"
-          />
-        ) : (
-          <span className="post-card__cover post-card__cover--empty" aria-hidden="true" />
-        )}
+        {/* The frame clips the hover zoom and keeps huge images from sizing the card. */}
+        <span className="post-card__media" data-category={post.category}>
+          {post.coverUrl ? (
+            <img
+              className="post-card__cover"
+              src={post.coverUrl}
+              alt={post.coverAlt ?? ''}
+              loading="lazy"
+            />
+          ) : (
+            <span className="post-card__cover post-card__cover--empty" aria-hidden="true">
+              <span className="post-card__initial">{post.title.trim().charAt(0)}</span>
+            </span>
+          )}
+        </span>
         <span className="post-card__body">
           <span className="post-card__kicker">
             <CategoryBadge category={post.category} />
