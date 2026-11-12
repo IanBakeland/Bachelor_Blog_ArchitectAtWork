@@ -260,3 +260,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Decision:** public RSS 2.0 feed of the 50 newest published posts, built by a small pure function (`src/lib/content/rss.ts`, unit-tested). No mailing.
 - **Reason:** lets anyone (coach included) follow new posts in a feed reader or a free RSS-to-email service. About 40 lines, so no extra dependency.
 - **Alternatives:** `@astrojs/rss` (extra dependency for the same output); email notifications via Gmail SMTP (needs an app password; not wanted for now).
+
+## 2026-11-12 — Mail to the team when a post is published
+- **Decision:** when a post goes from draft (or new) to published, `notifyPostPublished` (`src/lib/server/notify.ts`) sends one plain-text mail (BCC) to every active member via Gmail SMTP with `nodemailer` 8. Recipients come from Firebase Auth, so no emails are stored in Firestore or the repo. Edits to an already published post send nothing. Needs `GMAIL_USER` + `GMAIL_APP_PASSWORD` (server secrets); unset = no mail. A failed mail is logged and never fails the publish.
+- **Reason:** team request. Gmail chosen by the team: no own domain is needed.
+- **Alternatives:** Resend via the Vercel Marketplace (needs a verified domain to mail anyone but the account owner); RSS-to-email (already possible via /rss.xml, but every member must set it up).

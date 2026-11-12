@@ -6,6 +6,7 @@ import { toMarkdown } from '../lib/content/markdown';
 import { toSearchText } from '../lib/content/search-text';
 import { isValidDoc } from '../lib/content/validate';
 import { createPost, deletePost, getPost, slugExists, updatePost } from '../lib/server/repos/posts';
+import { notifyPostPublished } from '../lib/server/notify';
 import { uniqueSlug } from '../lib/slug';
 import { dayToDate } from '../lib/time/dates';
 import type { PostInput } from '../lib/validation/post';
@@ -50,6 +51,8 @@ export const posts = {
         authorId: user.uid,
         updatedBy: user.uid,
       });
+      if (input.status === 'published')
+        await notifyPostPublished({ ...input, slug, authorId: user.uid }, context.url.origin);
       return { id, slug };
     },
   }),
@@ -67,6 +70,11 @@ export const posts = {
         ? await uniqueSlug(post.title, (s) => slugExists(s, id))
         : existing.slug;
       await updatePost(id, { ...derive(post, existing.authorId), slug, updatedBy: user.uid });
+      if (existing.status !== 'published' && post.status === 'published')
+        await notifyPostPublished(
+          { ...post, slug, authorId: existing.authorId },
+          context.url.origin,
+        );
       return { id, slug };
     },
   }),
