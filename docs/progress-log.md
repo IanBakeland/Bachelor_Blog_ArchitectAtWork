@@ -93,3 +93,4 @@
 - 2026-11-11: post cards — cover in a clipping frame (huge images no longer stretch the featured card, hover zoom stays inside the image), cover-less posts get a category-tinted dot grid with the title's initial.
 - 2026-11-11: RSS feed at /rss.xml (published posts only), linked in <head> and the footer.
 - 2026-11-12: team mail on publish (draft/new → published) via Gmail SMTP, recipients from Firebase Auth. check/lint/unit/build green. Not yet tested with a real Gmail app password: set GMAIL_USER + GMAIL_APP_PASSWORD on Vercel and publish a post to confirm.
+- 2026-11-14: planning — task description preview on Kanban cards (max 3 lines, then …) and in the list view (1 line); full text as tooltip and in the dialog. check/lint/unit green, screenshots 1440/390 OK.

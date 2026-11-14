@@ -58,6 +58,11 @@ export function TaskList({ tasks, people, tags, today, isEditor, onOpen, onStatu
                   )}
                   {t.category && <CategoryBadge category={t.category} />}
                 </span>
+                {t.description.trim() && (
+                  <p className="task-card__desc task-table__desc" title={t.description}>
+                    {t.description}
+                  </p>
+                )}
               </td>
               <td>
                 {isEditor ? (

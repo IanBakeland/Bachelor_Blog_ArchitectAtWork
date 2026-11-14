@@ -161,6 +161,26 @@
   text-align: start;
   overflow-wrap: anywhere; /* file names like BAP_TeamNR_…zip must not widen the column */
 }
+/* Description preview: max 3 lines, then "…" (full text in the title tooltip / task dialog). */
+.task-card__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--step--2);
+  line-height: var(--leading-snug);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.task-table__desc {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  max-inline-size: 48ch;
+  margin-block-start: var(--space-1);
+}
 button.task-card__title {
   min-block-size: 1.5rem; /* WCAG 2.2 target size (24px) */
 }

@@ -61,6 +61,11 @@ export function TaskCard({
       ) : (
         <h3 className="task-card__title">{task.title}</h3>
       )}
+      {task.description.trim() && (
+        <p className="task-card__desc" title={task.description}>
+          {task.description}
+        </p>
+      )}
       {carried && (
         <span className="task-card__carried meta">
           From week {projectWeek(planned, SITE.projectStart)}
