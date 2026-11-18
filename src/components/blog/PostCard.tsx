@@ -3,6 +3,7 @@ import type { TagColor } from '../../config/site';
 import { formatDay } from '../../lib/time/dates';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { CategoryBadge, TagChip } from '../ui/Badges';
+import { Icon } from '../ui/Icon';
 import './post-card.css';
 
 export interface PostCardData {
@@ -14,6 +15,8 @@ export interface PostCardData {
   readingMinutes?: number;
   coverUrl?: string;
   coverAlt?: string;
+  /** Number of downloadable documents. */
+  files?: number;
   author?: AvatarPerson;
   tags: { id: string; name: string; color: TagColor }[];
 }
@@ -55,6 +58,12 @@ export function PostCard({
               <time dateTime={post.date}>{formatDay(post.date)}</time>
               {post.readingMinutes ? ` · ${post.readingMinutes} min read` : ''}
             </span>
+            {post.files ? (
+              <span className="post-card__files" title="Includes a downloadable document">
+                <Icon name="paperclip" />
+                {post.files === 1 ? 'PDF' : `${post.files} PDFs`}
+              </span>
+            ) : null}
           </span>
           <Heading className="post-card__title">{post.title}</Heading>
           {post.excerpt && <span className="post-card__excerpt">{post.excerpt}</span>}

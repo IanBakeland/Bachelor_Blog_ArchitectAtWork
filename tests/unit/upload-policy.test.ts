@@ -53,6 +53,29 @@ describe('uploadPolicy', () => {
   });
 });
 
+describe('uploadPolicy: post documents (files/)', () => {
+  it('allows a PDF up to 25 MB', () => {
+    const decision = uploadPolicy(editor, 'files/thesis-plan.pdf');
+    expect(decision.ok && decision.options).toEqual({
+      allowedContentTypes: ['application/pdf'],
+      maximumSizeInBytes: 25 * 1024 * 1024,
+      addRandomSuffix: true,
+    });
+  });
+  it('rejects anonymous visitors', () => {
+    expect(uploadPolicy(null, 'files/a.pdf')).toMatchObject({ ok: false, status: 401 });
+  });
+  it.each(['files/a.png', 'files/run.html', 'files/a.pdf.exe', 'files/.pdf'])(
+    'rejects non-PDFs: %s',
+    (p) => {
+      expect(uploadPolicy(editor, p)).toMatchObject({ ok: false, status: 400 });
+    },
+  );
+  it('rejects nested paths', () => {
+    expect(uploadPolicy(editor, 'files/x/a.pdf')).toMatchObject({ ok: false, status: 403 });
+  });
+});
+
 describe('isOwnAvatarUrl', () => {
   const base = 'https://abc123.public.blob.vercel-storage.com';
   it('accepts a blob file in the own avatar folder', () => {

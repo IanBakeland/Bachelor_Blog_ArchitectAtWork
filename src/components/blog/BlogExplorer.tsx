@@ -358,6 +358,15 @@ export default function BlogExplorer({
                       <li key={p.id} className="post-row">
                         <a href={`/blog/${p.slug}`} className="post-row__title">
                           {p.title}
+                          {p.files ? (
+                            <span
+                              className="post-row__files"
+                              title="Includes a downloadable document"
+                            >
+                              <Icon name="paperclip" />
+                              <span className="visually-hidden">(has download)</span>
+                            </span>
+                          ) : null}
                         </a>
                         <CategoryBadge category={p.category} />
                         <span className="post-row__author">{author?.name ?? '—'}</span>

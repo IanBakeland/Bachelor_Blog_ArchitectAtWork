@@ -11,6 +11,7 @@ const META_FIELDS = [
   'slug',
   'excerpt',
   'coverImage',
+  'attachments',
   'category',
   'tagIds',
   'authorId',

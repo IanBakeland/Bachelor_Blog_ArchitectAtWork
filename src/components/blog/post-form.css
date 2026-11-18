@@ -136,3 +136,59 @@
   padding-block: var(--space-1);
   font-size: var(--step--1);
 }
+.post-form__files {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.post-form__file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  background: var(--color-sunken);
+  border-radius: var(--radius-2);
+  font-size: var(--step--1);
+}
+.post-form__file-icon {
+  flex: none;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  color: var(--accent-text);
+}
+.post-form__file-name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+}
+.post-form__file-remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.post-form__file-remove:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.post-form__file-remove svg,
+.post-form__file-add svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.post-form__file-add {
+  justify-self: start;
+  gap: var(--space-2);
+}

@@ -36,6 +36,14 @@ export interface Tag {
   createdAt: Date;
 }
 
+export interface PostAttachment {
+  url: string;
+  path: string;
+  name: string;
+  /** Bytes. */
+  size: number;
+}
+
 /** Everything except the heavy content fields, for lists and filters. */
 export interface PostMeta {
   id: string;
@@ -43,6 +51,8 @@ export interface PostMeta {
   slug: string;
   excerpt: string;
   coverImage?: { url: string; path: string; alt: string };
+  /** Downloadable PDFs (Vercel Blob, files/). Missing on older posts. */
+  attachments?: PostAttachment[];
   category?: Category;
   tagIds: string[];
   authorId: string;

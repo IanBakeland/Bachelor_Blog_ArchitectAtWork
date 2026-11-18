@@ -1,6 +1,6 @@
 // Browser → Vercel Blob upload via /api/upload (token is issued only to editors).
 import { upload } from '@vercel/blob/client';
-import { MAX_IMAGE_BYTES, MAX_IMAGE_MB } from '../../config/uploads';
+import { MAX_FILE_BYTES, MAX_FILE_MB, MAX_IMAGE_BYTES, MAX_IMAGE_MB } from '../../config/uploads';
 import { slugify } from '../slug';
 
 const TYPES: Record<string, string> = {
@@ -63,4 +63,26 @@ export async function uploadImage(
     onUploadProgress: (e) => onProgress?.(Math.round(e.percentage)),
   });
   return { url: blob.url, pathname: blob.pathname };
+}
+
+export const DOCUMENT_ACCEPT = 'application/pdf,.pdf';
+export const DOCUMENT_HINT = `PDF · max ${MAX_FILE_MB} MB`;
+
+/** Uploads a downloadable PDF to files/; keeps the original file name for display. */
+export async function uploadDocument(
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<{ url: string; path: string; name: string; size: number }> {
+  if (file.type !== 'application/pdf') throw new ImageProblem(`${file.name}: only PDF documents.`);
+  if (file.size > MAX_FILE_BYTES)
+    throw new ImageProblem(
+      `${file.name} is ${(file.size / 1024 / 1024).toFixed(1)} MB. Documents can be at most ${MAX_FILE_MB} MB.`,
+    );
+  const base = slugify(file.name.replace(/\.[^.]+$/, '')) || 'document';
+  const blob = await upload(`files/${base}.pdf`, file, {
+    access: 'public',
+    handleUploadUrl: '/api/upload',
+    onUploadProgress: (e) => onProgress?.(Math.round(e.percentage)),
+  });
+  return { url: blob.url, path: blob.pathname, name: file.name, size: file.size };
 }

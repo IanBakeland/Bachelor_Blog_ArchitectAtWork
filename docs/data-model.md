@@ -40,6 +40,7 @@ General rules:
 | contentMarkdown | string | Derived on save |
 | searchText | string | Derived: lowercased title + excerpt + body text |
 | coverImage? | `{ url, path, alt }` | `path` = Blob pathname under `covers/` |
+| attachments? | `{ url, path, name, size }[]` | Downloadable PDFs, max 5, each ≤ 25 MB, Blob pathname under `files/`; `url` must be our public Blob host; `name` = original file name; `size` in bytes. Missing on older posts = none |
 | category? | Category | At most one: `ux` \| `design` \| `development`; empty for posts that fit none (e.g. a coach meeting) |
 | tagIds | string[] | Tag doc IDs (= slugs) |
 | authorId | uid | Set from the session on create, immutable |

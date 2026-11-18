@@ -265,3 +265,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Decision:** when a post goes from draft (or new) to published, `notifyPostPublished` (`src/lib/server/notify.ts`) sends one plain-text mail (BCC) to every active member via Gmail SMTP with `nodemailer` 8. Recipients come from Firebase Auth, so no emails are stored in Firestore or the repo. Edits to an already published post send nothing. Needs `GMAIL_USER` + `GMAIL_APP_PASSWORD` (server secrets); unset = no mail. A failed mail is logged and never fails the publish.
 - **Reason:** team request. Gmail chosen by the team: no own domain is needed.
 - **Alternatives:** Resend via the Vercel Marketplace (needs a verified domain to mail anyone but the account owner); RSS-to-email (already possible via /rss.xml, but every member must set it up).
+
+## 2026-11-18 — Downloadable PDFs on a post
+- **Decision:** a post can carry up to 5 PDFs (`attachments`), uploaded like covers: browser → Vercel Blob (`files/`, PDF only, ≤ 25 MB, token from `/api/upload`). The post shows them in a "Documents for this post" card under the cover with a Download button (`?download=1`, Blob sends `Content-Disposition: attachment`), plus "N downloads" in the byline and a "PDF" pill on overview cards. The URL must point to our own Blob host under `files/` (Zod), never an arbitrary link.
+- **Reason:** team request: share a paper or document readers should read with the post.
+- **Alternatives:** a PDF link inside the body (not clearly visible, no file card); allowing any file type (Office/zip files add risk for little gain; easy to extend in `upload-policy.ts`).

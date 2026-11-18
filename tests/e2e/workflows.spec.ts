@@ -62,7 +62,7 @@ test.describe('post form', () => {
       .png()
       .toBuffer();
     await page
-      .locator('.post-form__panel input[type=file]')
+      .locator('.post-form__panel input[type=file][accept^="image"]')
       .setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: png });
     const hasBlob = await page
       .locator('img.post-form__cover')
@@ -75,6 +75,16 @@ test.describe('post form', () => {
       test
         .info()
         .annotations.push({ type: 'note', description: 'Cover upload skipped: no Blob token' });
+
+    if (hasBlob) {
+      const pdf = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
+      await page
+        .locator('.post-form__panel input[type=file][accept^="application/pdf"]')
+        .setInputFiles({ name: 'Reading list.pdf', mimeType: 'application/pdf', buffer: pdf });
+      await expect(page.locator('.post-form__file-name')).toHaveText('Reading list.pdf', {
+        timeout: 20000,
+      });
+    }
 
     await page.getByRole('button', { name: 'Published' }).click();
     await page.getByRole('button', { name: 'Save & publish' }).click();
@@ -100,6 +110,12 @@ test.describe('post form', () => {
     await page.goto(`/blog/${post?.slug}`);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await expect(page.getByText(tagName)).toBeVisible();
+    if (hasBlob) {
+      expect(post?.attachments?.[0]).toMatchObject({ name: 'Reading list.pdf' });
+      const download = page.locator('#downloads').getByRole('link', { name: 'Download' });
+      await expect(download).toHaveAttribute('href', /\/files\/.+\.pdf\?download=1$/);
+      await expect(page.getByRole('link', { name: '1 download' })).toBeVisible();
+    }
   });
 });
 

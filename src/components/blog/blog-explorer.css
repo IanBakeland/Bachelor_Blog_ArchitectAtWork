@@ -316,3 +316,13 @@
   margin: 0;
   font-size: var(--step-2);
 }
+.post-row__files {
+  display: inline-flex;
+  margin-inline-start: var(--space-2);
+  vertical-align: -0.1em;
+  color: var(--accent-text);
+}
+.post-row__files svg {
+  inline-size: 0.9em;
+  block-size: 0.9em;
+}

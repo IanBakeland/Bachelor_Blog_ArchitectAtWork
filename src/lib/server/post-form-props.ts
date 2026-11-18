@@ -58,6 +58,7 @@ export async function postFormProps(authorId: string, post?: Post) {
       aiUsed: post.aiUsed,
       aiNotes: post.aiNotes ?? '',
       coverImage: post.coverImage,
+      attachments: post.attachments ?? [],
       updatedAt: post.updatedAt.toISOString(),
     },
   };

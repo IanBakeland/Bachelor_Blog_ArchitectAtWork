@@ -29,6 +29,7 @@ function derive(input: PostInput, authorId: string) {
     contentMarkdown: toMarkdown(input.content),
     searchText: toSearchText(input.content, input.title, input.excerpt),
     coverImage: input.coverImage,
+    attachments: input.attachments,
     category: input.category,
     tagIds: [...new Set(input.tagIds)],
     contributorIds: [...new Set(input.contributorIds)].filter((id) => id !== authorId),

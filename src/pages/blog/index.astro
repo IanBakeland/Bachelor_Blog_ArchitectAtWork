@@ -37,6 +37,7 @@ const posts: OverviewPost[] = metas.map((p) => ({
   minutes: minutesByPost.get(p.id) ?? 0,
   readingMinutes: readingMinutes(p.searchText),
   ...(p.coverImage ? { coverUrl: p.coverImage.url, coverAlt: p.coverImage.alt } : {}),
+  files: p.attachments?.length ?? 0,
 }));
 
 // Only people who actually wrote or contributed to a published post are filter options.

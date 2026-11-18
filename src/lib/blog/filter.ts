@@ -18,6 +18,8 @@ export interface OverviewPost {
   readingMinutes?: number;
   coverUrl?: string;
   coverAlt?: string;
+  /** Number of downloadable documents. */
+  files?: number;
 }
 
 export type Sort = 'newest' | 'oldest' | 'title';

@@ -2,13 +2,25 @@ import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core';
 import { actions, isInputError } from 'astro:actions';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { CATEGORIES, type Category } from '../../config/categories';
-import { IMAGE_ACCEPT, IMAGE_HINT, uploadError, uploadImage } from '../../lib/client/upload';
+import { MAX_POST_FILES } from '../../config/uploads';
+import {
+  DOCUMENT_ACCEPT,
+  DOCUMENT_HINT,
+  IMAGE_ACCEPT,
+  IMAGE_HINT,
+  uploadDocument,
+  uploadError,
+  uploadImage,
+} from '../../lib/client/upload';
+import { formatBytes } from '../../lib/files';
+import type { PostAttachment } from '../../lib/models';
 import { formatTime, today } from '../../lib/time/dates';
 import { Avatar, type AvatarPerson } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Combobox, type ComboOption } from '../ui/Combobox';
 import { ConfirmDialog } from '../ui/Dialog';
 import { Checkbox, DateInput, Field, Input, Textarea } from '../ui/Field';
+import { Icon } from '../ui/Icon';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { Skeleton } from '../ui/Skeleton';
 import { toast } from '../ui/Toast';
@@ -29,6 +41,7 @@ export interface PostFormValues {
   aiUsed: boolean;
   aiNotes: string;
   coverImage?: { url: string; path: string; alt: string };
+  attachments: PostAttachment[];
 }
 
 interface PostFormProps {
@@ -53,6 +66,7 @@ const EMPTY: PostFormValues = {
   publishedAt: '',
   aiUsed: false,
   aiNotes: '',
+  attachments: [],
 };
 
 interface Backup {
@@ -84,6 +98,7 @@ export default function PostForm({
   const [backup, setBackup] = useState<Backup | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [coverBusy, setCoverBusy] = useState(false);
+  const [fileProgress, setFileProgress] = useState<number | null>(null);
 
   const backupKey = `post-backup:${postId ?? 'new'}`;
 
@@ -152,6 +167,7 @@ export default function PostForm({
         excerpt: v.excerpt,
         content: content.current as { type: 'doc' },
         coverImage: v.coverImage,
+        attachments: v.attachments,
         category: v.category || undefined,
         tagIds: v.tagIds,
         contributorIds: v.contributorIds,
@@ -235,6 +251,21 @@ export default function PostForm({
     }
   }
 
+  async function onDocument(file: File | undefined) {
+    if (!file) return;
+    setFileProgress(0);
+    try {
+      const doc = await uploadDocument(file, setFileProgress);
+      setValues((v) => ({ ...v, attachments: [...v.attachments, doc] }));
+      setDirty(true);
+    } catch (err) {
+      const [message, link] = uploadError(err);
+      toast(message, 'error', link);
+    } finally {
+      setFileProgress(null);
+    }
+  }
+
   function setStatus(status: 'draft' | 'published') {
     setValues((v) => ({
       ...v,
@@ -286,7 +317,7 @@ export default function PostForm({
           <Button
             size="sm"
             onClick={() => {
-              setValues(backup.values);
+              setValues({ ...EMPTY, ...backup.values });
               content.current = backup.content;
               setEditorKey((k) => k + 1);
               setDirty(true);
@@ -457,6 +488,54 @@ export default function PostForm({
                 />
               </Field>
             )}
+          </section>
+
+          <section className="post-form__panel">
+            <p className="field__label">Downloads</p>
+            {values.attachments.length > 0 && (
+              <ul className="post-form__files">
+                {values.attachments.map((a) => (
+                  <li key={a.url} className="post-form__file">
+                    <Icon name="file" className="post-form__file-icon" />
+                    <a href={a.url} target="_blank" rel="noopener" className="post-form__file-name">
+                      {a.name}
+                    </a>
+                    <span className="meta">{formatBytes(a.size)}</span>
+                    <button
+                      type="button"
+                      className="post-form__file-remove"
+                      aria-label={`Remove ${a.name}`}
+                      title="Remove"
+                      onClick={() =>
+                        set(
+                          'attachments',
+                          values.attachments.filter((x) => x.url !== a.url),
+                        )
+                      }
+                    >
+                      <Icon name="x" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {values.attachments.length < MAX_POST_FILES && (
+              <label className="btn btn--secondary btn--sm post-form__file-add">
+                <Icon name="paperclip" />
+                {fileProgress !== null ? `Uploading… ${fileProgress}%` : 'Attach PDF'}
+                <input
+                  type="file"
+                  accept={DOCUMENT_ACCEPT}
+                  hidden
+                  onChange={(e) => {
+                    void onDocument(e.currentTarget.files?.[0]);
+                    e.currentTarget.value = '';
+                  }}
+                  disabled={fileProgress !== null}
+                />
+              </label>
+            )}
+            <p className="meta">{DOCUMENT_HINT} · readers can download it from the post.</p>
           </section>
 
           <section className="post-form__panel">
