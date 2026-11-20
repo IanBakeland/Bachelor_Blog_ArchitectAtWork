@@ -15,6 +15,7 @@ import {
 import { slugify } from '../../lib/slug';
 import { IconButton } from '../ui/Button';
 import { toast } from '../ui/Toast';
+import { UploadProgress } from '../ui/UploadProgress';
 import { editorExtensions } from './editor-extensions';
 import { TableMenu, TextBubbleMenu } from './Menus';
 import './editor.css';
@@ -204,12 +205,7 @@ export default function Editor({ content, onChange, title }: EditorProps) {
         <button type="button" className="menu-btn" onClick={exportMarkdown}>
           Export .md
         </button>
-        {uploading && (
-          <span className="editor__upload meta" role="status">
-            Uploading {uploading.name}… {uploading.percent}%
-            <progress max={100} value={uploading.percent} />
-          </span>
-        )}
+        {uploading && <UploadProgress name={uploading.name} percent={uploading.percent} />}
       </div>
 
       {editor && (

@@ -24,6 +24,7 @@ import { Icon } from '../ui/Icon';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { Skeleton } from '../ui/Skeleton';
 import { toast } from '../ui/Toast';
+import { UploadProgress } from '../ui/UploadProgress';
 import type { TimeEntryDTO } from '../../lib/client/events';
 import { PostLinks, type LinkTask } from './PostLinks';
 import './post-form.css';
@@ -97,8 +98,8 @@ export default function PostForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [backup, setBackup] = useState<Backup | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [coverBusy, setCoverBusy] = useState(false);
-  const [fileProgress, setFileProgress] = useState<number | null>(null);
+  const [coverUpload, setCoverUpload] = useState<{ name: string; percent: number } | null>(null);
+  const [fileUpload, setFileUpload] = useState<{ name: string; percent: number } | null>(null);
 
   const backupKey = `post-backup:${postId ?? 'new'}`;
 
@@ -239,30 +240,34 @@ export default function PostForm({
 
   async function onCover(file: File | undefined) {
     if (!file) return;
-    setCoverBusy(true);
+    setCoverUpload({ name: file.name, percent: 0 });
     try {
-      const { url, pathname } = await uploadImage(file, 'covers');
+      const { url, pathname } = await uploadImage(file, 'covers', (percent) =>
+        setCoverUpload({ name: file.name, percent }),
+      );
       set('coverImage', { url, path: pathname, alt: values.coverImage?.alt || values.title });
     } catch (err) {
       const [message, link] = uploadError(err);
       toast(message, 'error', link);
     } finally {
-      setCoverBusy(false);
+      setCoverUpload(null);
     }
   }
 
   async function onDocument(file: File | undefined) {
     if (!file) return;
-    setFileProgress(0);
+    setFileUpload({ name: file.name, percent: 0 });
     try {
-      const doc = await uploadDocument(file, setFileProgress);
+      const doc = await uploadDocument(file, (percent) =>
+        setFileUpload({ name: file.name, percent }),
+      );
       setValues((v) => ({ ...v, attachments: [...v.attachments, doc] }));
       setDirty(true);
     } catch (err) {
       const [message, link] = uploadError(err);
       toast(message, 'error', link);
     } finally {
-      setFileProgress(null);
+      setFileUpload(null);
     }
   }
 
@@ -461,13 +466,13 @@ export default function PostForm({
             )}
             <div className="post-form__row">
               <label className="btn btn--secondary btn--sm">
-                {coverBusy ? 'Uploading…' : values.coverImage ? 'Replace' : 'Upload cover'}
+                {values.coverImage ? 'Replace' : 'Upload cover'}
                 <input
                   type="file"
                   accept={IMAGE_ACCEPT}
                   hidden
                   onChange={(e) => void onCover(e.currentTarget.files?.[0])}
-                  disabled={coverBusy}
+                  disabled={coverUpload !== null}
                 />
               </label>
               {values.coverImage && (
@@ -476,6 +481,7 @@ export default function PostForm({
                 </Button>
               )}
             </div>
+            {coverUpload && <UploadProgress {...coverUpload} />}
             <p className="meta">{IMAGE_HINT}</p>
             {values.coverImage && (
               <Field label="Cover alt text">
@@ -522,7 +528,7 @@ export default function PostForm({
             {values.attachments.length < MAX_POST_FILES && (
               <label className="btn btn--secondary btn--sm post-form__file-add">
                 <Icon name="paperclip" />
-                {fileProgress !== null ? `Uploading… ${fileProgress}%` : 'Attach PDF'}
+                Attach PDF
                 <input
                   type="file"
                   accept={DOCUMENT_ACCEPT}
@@ -531,10 +537,11 @@ export default function PostForm({
                     void onDocument(e.currentTarget.files?.[0]);
                     e.currentTarget.value = '';
                   }}
-                  disabled={fileProgress !== null}
+                  disabled={fileUpload !== null}
                 />
               </label>
             )}
+            {fileUpload && <UploadProgress {...fileUpload} />}
             <p className="meta">{DOCUMENT_HINT} · readers can download it from the post.</p>
           </section>
 

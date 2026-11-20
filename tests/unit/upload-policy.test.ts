@@ -95,11 +95,11 @@ describe('isOwnAvatarUrl', () => {
 });
 
 describe('uploadPolicy: post videos (videos/)', () => {
-  it('allows MP4/WebM/MOV up to 50 MB', () => {
+  it('allows MP4/WebM/MOV up to 20 MB', () => {
     const decision = uploadPolicy(editor, 'videos/demo.mp4');
     expect(decision.ok && decision.options).toEqual({
       allowedContentTypes: ['video/mp4', 'video/webm', 'video/quicktime'],
-      maximumSizeInBytes: 50 * 1024 * 1024,
+      maximumSizeInBytes: 20 * 1024 * 1024,
       addRandomSuffix: true,
     });
     expect(uploadPolicy(editor, 'videos/clip.MOV').ok).toBe(true);

@@ -102,3 +102,41 @@
 .tooltip:focus-within .tooltip__bubble {
   opacity: 1;
 }
+
+/* Upload progress: label + thin accent bar. */
+.upload-progress {
+  display: grid;
+  gap: var(--space-1);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.upload-progress__label {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: space-between;
+}
+.upload-progress__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.upload-progress progress {
+  appearance: none;
+  inline-size: 100%;
+  block-size: 0.375rem;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-sunken);
+}
+.upload-progress progress::-webkit-progress-bar {
+  background: var(--color-sunken);
+}
+.upload-progress progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+}
+.upload-progress progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 999px;
+}

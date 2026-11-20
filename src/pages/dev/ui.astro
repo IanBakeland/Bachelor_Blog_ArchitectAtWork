@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Icon } from '../../components/ui/Icon';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { UploadProgress } from '../../components/ui/UploadProgress';
 import { CATEGORIES } from '../../config/categories';
 import { TAG_COLORS } from '../../config/site';
 import { TASK_STATUSES } from '../../config/statuses';
@@ -303,6 +304,9 @@ const currentWeek = 2;
         <Skeleton width="80%" />
       </div>
     </div>
+
+    <h3 class="sub">Upload progress</h3>
+    <UploadProgress name="prototype-walkthrough.mp4" percent={42} />
 
     <div class="playground-wrap">
       <UiPlayground client:load />
