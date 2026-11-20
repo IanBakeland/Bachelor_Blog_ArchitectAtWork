@@ -1,5 +1,5 @@
 import type { Editor, Range } from '@tiptap/core';
-import { MAX_IMAGE_MB } from '../../config/uploads';
+import { MAX_IMAGE_MB, MAX_VIDEO_MB } from '../../config/uploads';
 import type { IconName } from '../ui/Icon';
 
 export interface SlashItem {
@@ -10,8 +10,8 @@ export interface SlashItem {
   run: (editor: Editor, range: Range) => void;
 }
 
-/** The "/" menu. `onImage` opens the file picker (set by the Editor). */
-export function slashItems(onImage: () => void): SlashItem[] {
+/** The "/" menu. `onImage`/`onVideo` open the file pickers (set by the Editor). */
+export function slashItems(onImage: () => void, onVideo: () => void): SlashItem[] {
   const block = (editor: Editor, range: Range) => editor.chain().focus().deleteRange(range);
   return [
     {
@@ -79,6 +79,12 @@ export function slashItems(onImage: () => void): SlashItem[] {
       hint: `Upload a picture (max ${MAX_IMAGE_MB} MB)`,
       keywords: 'photo picture figure img',
       run: (e, r) => (block(e, r).run(), onImage()),
+    },
+    {
+      title: 'Video',
+      hint: `Upload a video (max ${MAX_VIDEO_MB} MB)`,
+      keywords: 'movie clip mp4 film recording',
+      run: (e, r) => (block(e, r).run(), onVideo()),
     },
     {
       title: 'Figma',

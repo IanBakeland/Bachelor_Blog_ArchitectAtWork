@@ -270,3 +270,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Decision:** a post can carry up to 5 PDFs (`attachments`), uploaded like covers: browser → Vercel Blob (`files/`, PDF only, ≤ 25 MB, token from `/api/upload`). The post shows them in a "Documents for this post" card under the cover with a Download button (`?download=1`, Blob sends `Content-Disposition: attachment`), plus "N downloads" in the byline and a "PDF" pill on overview cards. The URL must point to our own Blob host under `files/` (Zod), never an arbitrary link.
 - **Reason:** team request: share a paper or document readers should read with the post.
 - **Alternatives:** a PDF link inside the body (not clearly visible, no file card); allowing any file type (Office/zip files add risk for little gain; easy to extend in `upload-policy.ts`).
+
+## 2026-11-20 — Video block in the editor
+- **Decision:** new TipTap node `video` (`src/lib/content/video.ts`, attr `src`), inserted from the `/` menu ("Video") or the toolbar. Upload like images: browser → Vercel Blob (`videos/`, MP4/WebM/MOV, ≤ 50 MB, token from `/api/upload`). Readers get a native `<video controls preload="metadata">` (nothing downloads until they press play). Markdown: `[▶ Video](url)` on its own line, round-trips. Sanitizer drops non-https sources.
+- **Reason:** team request: show screen recordings and prototype walkthroughs in a post.
+- **Alternatives:** YouTube/Vimeo embeds (no upload limit, but another account and tracking); a video service like Mux (costs money; overkill for a few clips). Note: the Blob Hobby plan has 1 GB storage, so 50 MB clips fill it quickly. Compress first (e.g. HandBrake).

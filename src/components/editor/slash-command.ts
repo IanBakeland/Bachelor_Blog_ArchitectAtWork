@@ -6,15 +6,18 @@ import { filterItems, slashItems, type SlashItem } from './slash-items';
 import { SlashMenu, type SlashMenuHandle } from './SlashMenu';
 
 /** "/" opens a filterable block menu (built on @tiptap/suggestion). */
-export const SlashCommand = Extension.create<{ onImage: () => void }>({
+export const SlashCommand = Extension.create<{ onImage: () => void; onVideo: () => void }>({
   name: 'slashCommand',
 
   addOptions() {
-    return { onImage: () => undefined };
+    return { onImage: () => undefined, onVideo: () => undefined };
   },
 
   addProseMirrorPlugins() {
-    const all = slashItems(() => this.options.onImage());
+    const all = slashItems(
+      () => this.options.onImage(),
+      () => this.options.onVideo(),
+    );
     return [
       Suggestion<SlashItem, SlashItem>({
         editor: this.editor,

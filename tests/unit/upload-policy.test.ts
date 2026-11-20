@@ -93,3 +93,27 @@ describe('isOwnAvatarUrl', () => {
     expect(isOwnAvatarUrl(url, 'u1')).toBe(false);
   });
 });
+
+describe('uploadPolicy: post videos (videos/)', () => {
+  it('allows MP4/WebM/MOV up to 50 MB', () => {
+    const decision = uploadPolicy(editor, 'videos/demo.mp4');
+    expect(decision.ok && decision.options).toEqual({
+      allowedContentTypes: ['video/mp4', 'video/webm', 'video/quicktime'],
+      maximumSizeInBytes: 50 * 1024 * 1024,
+      addRandomSuffix: true,
+    });
+    expect(uploadPolicy(editor, 'videos/clip.MOV').ok).toBe(true);
+  });
+  it('rejects anonymous visitors', () => {
+    expect(uploadPolicy(null, 'videos/a.mp4')).toMatchObject({ ok: false, status: 401 });
+  });
+  it.each(['videos/a.png', 'videos/a.mp4.exe', 'videos/.mp4', 'posts/a.mp4'])(
+    'rejects non-videos: %s',
+    (p) => {
+      expect(uploadPolicy(editor, p)).toMatchObject({ ok: false, status: 400 });
+    },
+  );
+  it('rejects nested paths', () => {
+    expect(uploadPolicy(editor, 'videos/x/a.mp4')).toMatchObject({ ok: false, status: 403 });
+  });
+});

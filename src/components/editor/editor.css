@@ -166,6 +166,12 @@
   inset-inline-end: var(--space-2);
 }
 
+/* Video block: selected outline like other embeds. */
+.editor-content .embed--video.ProseMirror-selectednode video {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 /* Code block node view */
 .code-block {
   position: relative;

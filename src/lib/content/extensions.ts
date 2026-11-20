@@ -8,6 +8,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { common, createLowlight } from 'lowlight';
 import { FigmaEmbed } from './figma';
 import { Figure } from './figure';
+import { Video } from './video';
 
 /** Same highlighter in the editor and in published posts. */
 export const lowlight = createLowlight(common);
@@ -29,4 +30,5 @@ export const contentExtensions = [
   TableKit.configure({ table: { resizable: false } }),
   Figure,
   FigmaEmbed,
+  Video,
 ];

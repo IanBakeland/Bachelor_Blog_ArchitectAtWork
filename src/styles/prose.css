@@ -178,6 +178,15 @@
   text-align: end;
 }
 
+/* Uploaded video: native player, never wider than the column. */
+.prose .embed video {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 80vh;
+  background: var(--color-sunken);
+  border-radius: var(--radius-md);
+}
+
 /* Code highlighting (lowlight / highlight.js classes), token colours = AA in both themes. */
 .prose .hljs-keyword,
 .prose .hljs-selector-tag,

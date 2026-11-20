@@ -69,7 +69,11 @@ export function TextBubbleMenu({ editor }: { editor: Editor }) {
       editor={editor}
       pluginKey="textMenu"
       shouldShow={({ editor: e, state }) =>
-        !state.selection.empty && !e.isActive('codeBlock') && !e.isActive('figure') && e.isEditable
+        !state.selection.empty &&
+        !e.isActive('codeBlock') &&
+        !e.isActive('figure') &&
+        !e.isActive('video') &&
+        e.isEditable
       }
       className="bubble-menu"
     >

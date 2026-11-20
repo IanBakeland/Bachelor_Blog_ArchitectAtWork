@@ -11,7 +11,7 @@ import { FigureView } from './FigureView';
 import { SlashCommand } from './slash-command';
 
 /** Shared schema + editor-only behaviour. Node views replace the plain versions by name. */
-export function editorExtensions(options: { onImage: () => void }) {
+export function editorExtensions(options: { onImage: () => void; onVideo: () => void }) {
   const FigureEditor = Figure.extend({ addNodeView: () => ReactNodeViewRenderer(FigureView) });
   const FigmaEditor = FigmaEmbed.extend({ addNodeView: () => ReactNodeViewRenderer(FigmaView) });
   const CodeBlockEditor = CodeBlockLowlight.extend({
@@ -31,6 +31,6 @@ export function editorExtensions(options: { onImage: () => void }) {
       includeChildren: false,
     }),
     Markdown,
-    SlashCommand.configure({ onImage: options.onImage }),
+    SlashCommand.configure({ onImage: options.onImage, onVideo: options.onVideo }),
   ];
 }

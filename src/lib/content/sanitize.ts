@@ -6,10 +6,13 @@ const SAFE_IMAGE = /^https:\/\//i;
 
 /**
  * Defence in depth before rendering stored JSON: drop links with unsafe
- * protocols (javascript:, data:, …), images that aren't https, and embeds that aren't Figma links.
+ * protocols (javascript:, data:, …), images/videos that aren't https, and embeds that aren't Figma links.
  */
 export function sanitizeDoc(node: JSONContent): JSONContent {
   if (node.type === 'figmaEmbed' && !figmaEmbedSrc(String(node.attrs?.url ?? ''))) {
+    return { type: 'paragraph' };
+  }
+  if (node.type === 'video' && !SAFE_IMAGE.test(String(node.attrs?.src ?? ''))) {
     return { type: 'paragraph' };
   }
   if (node.type === 'figure' && !SAFE_IMAGE.test(String(node.attrs?.src ?? ''))) {

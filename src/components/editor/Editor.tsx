@@ -8,6 +8,9 @@ import {
   imageProblem,
   uploadError,
   uploadImage,
+  uploadVideo,
+  VIDEO_ACCEPT,
+  VIDEO_HINT,
 } from '../../lib/client/upload';
 import { slugify } from '../../lib/slug';
 import { IconButton } from '../ui/Button';
@@ -35,6 +38,7 @@ const looksLikeMarkdown = (text: string) =>
 export default function Editor({ content, onChange, title }: EditorProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const mdInput = useRef<HTMLInputElement>(null);
+  const videoInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState<{ name: string; percent: number } | null>(null);
   const editorRef = useRef<TiptapEditor | null>(null);
 
@@ -67,8 +71,32 @@ export default function Editor({ content, onChange, title }: EditorProps) {
     }
   }
 
+  async function insertVideo(file: File | undefined) {
+    const editor = editorRef.current;
+    if (!file || !editor) return;
+    setUploading({ name: file.name, percent: 0 });
+    try {
+      const { url } = await uploadVideo(file, (percent) =>
+        setUploading({ name: file.name, percent }),
+      );
+      editor
+        .chain()
+        .focus()
+        .insertContent({ type: 'video', attrs: { src: url } })
+        .run();
+    } catch (err) {
+      const [message, link] = uploadError(err);
+      toast(message, 'error', link);
+    } finally {
+      setUploading(null);
+    }
+  }
+
   const editor = useEditor({
-    extensions: editorExtensions({ onImage: () => fileInput.current?.click() }),
+    extensions: editorExtensions({
+      onImage: () => fileInput.current?.click(),
+      onVideo: () => videoInput.current?.click(),
+    }),
     content,
     immediatelyRender: false,
     editorProps: {
@@ -162,6 +190,14 @@ export default function Editor({ content, onChange, title }: EditorProps) {
         >
           Image
         </button>
+        <button
+          type="button"
+          className="menu-btn"
+          title={VIDEO_HINT}
+          onClick={() => videoInput.current?.click()}
+        >
+          Video
+        </button>
         <button type="button" className="menu-btn" onClick={() => mdInput.current?.click()}>
           Import .md
         </button>
@@ -197,6 +233,16 @@ export default function Editor({ content, onChange, title }: EditorProps) {
         hidden
         onChange={(e) => {
           void insertImages([...(e.currentTarget.files ?? [])]);
+          e.currentTarget.value = '';
+        }}
+      />
+      <input
+        ref={videoInput}
+        type="file"
+        accept={VIDEO_ACCEPT}
+        hidden
+        onChange={(e) => {
+          void insertVideo(e.currentTarget.files?.[0]);
           e.currentTarget.value = '';
         }}
       />

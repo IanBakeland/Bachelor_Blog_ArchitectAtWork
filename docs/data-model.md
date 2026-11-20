@@ -36,7 +36,7 @@ General rules:
 | title | string | Required, 1–200 chars |
 | slug | string | Unique across posts, `[a-z0-9-]+` |
 | excerpt | string | ≤ 300 chars |
-| content | map | TipTap JSON, source of truth |
+| content | map | TipTap JSON, source of truth. Custom blocks: `figure`, `figmaEmbed`, `video` (`src` = Blob URL under `videos/`) |
 | contentMarkdown | string | Derived on save |
 | searchText | string | Derived: lowercased title + excerpt + body text |
 | coverImage? | `{ url, path, alt }` | `path` = Blob pathname under `covers/` |

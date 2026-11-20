@@ -234,6 +234,37 @@ test.describe('editor (as editor)', () => {
     expect(html).toContain('Open in Figma');
     await anon.close();
   });
+
+  test('a video from the / menu is uploaded and plays for readers', async ({ page, browser }) => {
+    await page.goto(`/blog/${postId}/edit`);
+    await ready(page);
+    await page.locator('.editor-content > *').last().click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('/video');
+    await expect(page.getByRole('option', { name: /Video/ })).toBeVisible();
+    const chooser = page.waitForEvent('filechooser');
+    await page.keyboard.press('Enter');
+    // Blob checks type + size, not the bytes, so a stub file is enough here.
+    await (
+      await chooser
+    ).setFiles({ name: 'walkthrough.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(2048) });
+    const video = page.locator('.editor-content video');
+    await expect(video).toHaveAttribute(
+      'src',
+      /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/videos\/walkthrough-/,
+      { timeout: 30000 },
+    );
+    await page.keyboard.press('ControlOrMeta+s');
+    await expect(page.getByText(/^Saved · /)).toBeVisible();
+
+    const stored = (await db().doc(`posts/${postId}`).get()).data();
+    expect(stored?.contentMarkdown).toMatch(/\[▶ Video\]\(https:\/\/\S+\/videos\/walkthrough-/);
+    const anon = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    const html = await (await anon.request.get(`/blog/${stored?.slug as string}`)).text();
+    expect(html).toMatch(/<video src="https:\/\/\S+\/videos\/walkthrough-[^"]+" controls/);
+    await anon.close();
+  });
 });
 
 test.describe('editor (anonymous)', () => {

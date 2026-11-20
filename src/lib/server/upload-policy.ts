@@ -1,5 +1,5 @@
 // Who may upload what, where (AGENTS.md §5). Pure: unit-tested in tests/unit/upload-policy.test.ts.
-import { MAX_FILE_BYTES, MAX_IMAGE_BYTES } from '../../config/uploads';
+import { MAX_FILE_BYTES, MAX_IMAGE_BYTES, MAX_VIDEO_BYTES } from '../../config/uploads';
 import type { SessionUser } from '../types';
 
 export const MAX_UPLOAD_BYTES = MAX_IMAGE_BYTES;
@@ -8,6 +8,8 @@ export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'
 const IMAGE_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.(jpe?g|png|webp|gif|avif)$/i;
 export const DOCUMENT_TYPES = ['application/pdf'];
 const DOCUMENT_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.pdf$/i;
+export const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+const VIDEO_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.(mp4|webm|mov)$/i;
 
 export type UploadDecision =
   | {
@@ -39,13 +41,28 @@ export function uploadPolicy(
     };
   }
 
+  // Videos in a post body: MP4/WebM/MOV, larger limit.
+  if (folder === 'videos' && parts.length === 2) {
+    if (!second || !VIDEO_FILE.test(second))
+      return { ok: false, status: 400, error: 'Only MP4, WebM or MOV videos can be uploaded.' };
+    return {
+      ok: true,
+      options: {
+        allowedContentTypes: VIDEO_TYPES,
+        maximumSizeInBytes: MAX_VIDEO_BYTES,
+        addRandomSuffix: true,
+      },
+    };
+  }
+
   const inSharedFolder = (folder === 'posts' || folder === 'covers') && parts.length === 2;
   const inOwnAvatarFolder = folder === 'avatars' && second === user.uid && parts.length === 3;
   if (!inSharedFolder && !inOwnAvatarFolder) {
     return {
       ok: false,
       status: 403,
-      error: 'Uploads are only allowed in posts/, covers/, files/ or your own avatars/ folder.',
+      error:
+        'Uploads are only allowed in posts/, covers/, files/, videos/ or your own avatars/ folder.',
     };
   }
 
