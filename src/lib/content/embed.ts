@@ -17,6 +17,12 @@ export interface LinkEmbed {
   error: string;
 }
 
+/** A pasted share link, or the `src` of a pasted `<iframe>` embed code (Vimeo/Figma "Embed"). */
+export function linkFromPaste(text: string): string {
+  const src = /<iframe\b[^>]*\ssrc="([^"]+)"/i.exec(text)?.[1];
+  return (src ? src.replace(/&amp;/g, '&') : text).trim();
+}
+
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export function linkEmbedNode(e: LinkEmbed) {

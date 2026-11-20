@@ -1,6 +1,6 @@
 import { NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react';
 import { useId, useState } from 'react';
-import type { LinkEmbed } from '../../lib/content/embed';
+import { linkFromPaste, type LinkEmbed } from '../../lib/content/embed';
 
 /** Link-embed block in the editor: paste a link, see a preview. Readers get the interactive frame. */
 export function embedView(e: LinkEmbed) {
@@ -13,11 +13,12 @@ export function embedView(e: LinkEmbed) {
     const [error, setError] = useState<string | null>(null);
 
     function save() {
-      if (!e.toSrc(draft)) {
+      const link = linkFromPaste(draft);
+      if (!e.toSrc(link)) {
         setError(e.error);
         return;
       }
-      updateAttributes({ url: draft.trim() });
+      updateAttributes({ url: link });
       setError(null);
       setEditing(false);
     }

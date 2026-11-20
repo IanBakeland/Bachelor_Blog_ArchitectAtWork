@@ -29,8 +29,8 @@ export const VIMEO: LinkEmbed = {
   markdownLabel: 'Watch on Vimeo',
   iframe: { title: 'Vimeo video', allow: 'autoplay; fullscreen; picture-in-picture' },
   placeholder: 'https://vimeo.com/123456789',
-  hint: 'In Vimeo: Share → Copy link. The video must be Public or Unlisted, otherwise readers see an error.',
-  error: 'Paste a vimeo.com link to a video.',
+  hint: 'Paste the video link or the embed code. In Vimeo, set "Who can watch" to Anyone or Unlisted: private videos ask readers to sign in.',
+  error: 'Paste a vimeo.com link or Vimeo embed code.',
 };
 
 export const VimeoEmbed = linkEmbedNode(VIMEO);

@@ -2,6 +2,7 @@ import type { JSONContent } from '@tiptap/core';
 import { describe, expect, it } from 'vitest';
 import { fromMarkdown, toMarkdown } from '../../src/lib/content/markdown';
 import { toHtml } from '../../src/lib/content/render';
+import { linkFromPaste } from '../../src/lib/content/embed';
 import { isValidDoc } from '../../src/lib/content/validate';
 import { vimeoEmbedSrc } from '../../src/lib/content/vimeo';
 
@@ -62,5 +63,19 @@ describe('Vimeo embed block', () => {
       type: 'vimeoEmbed',
       attrs: { url: LINK },
     });
+  });
+});
+
+describe('linkFromPaste', () => {
+  it('takes the src out of pasted embed code, or keeps a plain link', () => {
+    const code =
+      '<div style="padding:56.25% 0 0 0;position:relative;"><iframe src="https://player.vimeo.com/video/1248659696?autopause=0&amp;player_id=0&amp;app_id=58479" frameborder="0"></iframe></div><script src="https://player.vimeo.com/api/player.js"></script>';
+    expect(linkFromPaste(code)).toBe(
+      'https://player.vimeo.com/video/1248659696?autopause=0&player_id=0&app_id=58479',
+    );
+    expect(vimeoEmbedSrc(linkFromPaste(code))).toBe(
+      'https://player.vimeo.com/video/1248659696?dnt=1',
+    );
+    expect(linkFromPaste('  https://vimeo.com/76979871 ')).toBe('https://vimeo.com/76979871');
   });
 });
