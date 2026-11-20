@@ -1,4 +1,4 @@
-import { Node } from '@tiptap/core';
+import { linkEmbedNode, type LinkEmbed } from './embed';
 
 // Figma embed block. Stores the normal Figma link (as copied from Figma's "Share" dialog);
 // the iframe src is derived from it, and only figma.com links are accepted.
@@ -22,65 +22,15 @@ export function figmaEmbedSrc(link: string): string | null {
   return `https://embed.figma.com/${type}/${m[2]}?${params}`;
 }
 
-// Markdown: a link labelled "View in Figma" on its own line (readable anywhere, round-trips back).
-const MARKDOWN_LINE = /^\[View in Figma\]\((\S+?)\)[ \t]*(?:\n+|$)/;
-
-export const FigmaEmbed = Node.create({
+export const FIGMA: LinkEmbed = {
   name: 'figmaEmbed',
-  group: 'block',
-  atom: true,
-  draggable: true,
+  provider: 'Figma',
+  toSrc: figmaEmbedSrc,
+  markdownLabel: 'View in Figma',
+  iframe: { title: 'Figma design (interactive)' },
+  placeholder: 'https://www.figma.com/design/…',
+  hint: 'In Figma: Share → "Anyone with the link can view" → Copy link. Otherwise readers see a login screen.',
+  error: 'Paste a figma.com link to a design, prototype, board or slides.',
+};
 
-  addAttributes() {
-    return { url: { default: '' } };
-  },
-
-  parseHTML() {
-    return [
-      {
-        tag: 'figure[data-figma]',
-        getAttrs: (el) => ({ url: el.getAttribute('data-figma') ?? '' }),
-      },
-    ];
-  },
-
-  renderHTML({ node }) {
-    const url = String(node.attrs.url ?? '');
-    const src = figmaEmbedSrc(url) ?? 'about:blank';
-    return [
-      'figure',
-      { class: 'embed embed--figma', 'data-figma': url },
-      [
-        'iframe',
-        {
-          src,
-          title: 'Figma design (interactive)',
-          loading: 'lazy', // only loads when the reader scrolls near it
-          allowfullscreen: 'true',
-          referrerpolicy: 'strict-origin-when-cross-origin',
-          sandbox: 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox',
-        },
-      ],
-      ['figcaption', ['a', { href: url, rel: 'noopener noreferrer nofollow' }, 'Open in Figma ↗']],
-    ];
-  },
-
-  markdownTokenizer: {
-    name: 'figmaEmbed',
-    level: 'block',
-    start: (src: string) => src.indexOf('[View in Figma]'),
-    tokenize: (src: string) => {
-      const m = MARKDOWN_LINE.exec(src);
-      return m?.[1] && figmaEmbedSrc(m[1])
-        ? { type: 'figmaEmbed', raw: m[0], url: m[1] }
-        : undefined;
-    },
-  },
-
-  parseMarkdown: (token) => ({ type: 'figmaEmbed', attrs: { url: String(token.url ?? '') } }),
-
-  renderMarkdown: (node) => {
-    const url = String(node.attrs?.url ?? '');
-    return url ? `[View in Figma](${url})` : '';
-  },
-});
+export const FigmaEmbed = linkEmbedNode(FIGMA);

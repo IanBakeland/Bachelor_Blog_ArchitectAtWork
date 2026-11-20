@@ -9,6 +9,7 @@ import { common, createLowlight } from 'lowlight';
 import { FigmaEmbed } from './figma';
 import { Figure } from './figure';
 import { Video } from './video';
+import { VimeoEmbed } from './vimeo';
 
 /** Same highlighter in the editor and in published posts. */
 export const lowlight = createLowlight(common);
@@ -31,4 +32,5 @@ export const contentExtensions = [
   Figure,
   FigmaEmbed,
   Video,
+  VimeoEmbed,
 ];

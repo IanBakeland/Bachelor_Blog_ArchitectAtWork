@@ -158,7 +158,7 @@
   margin: 0;
 }
 
-/* Figma embed: interactive frame, loads lazily; link underneath. */
+/* Link embeds (Figma, Vimeo): interactive frame, loads lazily; link underneath. */
 .prose .embed {
   margin-block: var(--space-6);
 }
@@ -176,6 +176,12 @@
   font-family: var(--font-mono);
   font-size: var(--step--2);
   text-align: end;
+}
+
+/* Vimeo: plain 16:9 player. */
+.prose .embed--vimeo iframe {
+  aspect-ratio: 16 / 9;
+  min-block-size: 0;
 }
 
 /* Uploaded video: native player, never wider than the column. */

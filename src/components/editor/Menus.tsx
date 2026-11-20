@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/core';
+import { NodeSelection } from '@tiptap/pm/state';
 import { BubbleMenu } from '@tiptap/react/menus';
 import { useState, type ReactNode } from 'react';
 
@@ -72,7 +73,7 @@ export function TextBubbleMenu({ editor }: { editor: Editor }) {
         !state.selection.empty &&
         !e.isActive('codeBlock') &&
         !e.isActive('figure') &&
-        !e.isActive('video') &&
+        !(state.selection instanceof NodeSelection) && // whole blocks (video, embeds…): no text marks
         e.isEditable
       }
       className="bubble-menu"

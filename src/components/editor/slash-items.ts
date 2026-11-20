@@ -87,6 +87,15 @@ export function slashItems(onImage: () => void, onVideo: () => void): SlashItem[
       run: (e, r) => (block(e, r).run(), onVideo()),
     },
     {
+      title: 'Vimeo',
+      hint: 'Embed a Vimeo video (no size limit)',
+      keywords: 'video embed movie film clip',
+      run: (e, r) =>
+        block(e, r)
+          .insertContent({ type: 'vimeoEmbed', attrs: { url: '' } })
+          .run(),
+    },
+    {
       title: 'Figma',
       hint: 'Embed a design, prototype or board',
       keywords: 'embed iframe prototype design board figjam',

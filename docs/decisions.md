@@ -275,3 +275,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Decision:** new TipTap node `video` (`src/lib/content/video.ts`, attr `src`), inserted from the `/` menu ("Video") or the toolbar. Upload like images: browser → Vercel Blob (`videos/`, MP4/WebM/MOV, ≤ 50 MB, token from `/api/upload`). Readers get a native `<video controls preload="metadata">` (nothing downloads until they press play). Markdown: `[▶ Video](url)` on its own line, round-trips. Sanitizer drops non-https sources.
 - **Reason:** team request: show screen recordings and prototype walkthroughs in a post.
 - **Alternatives:** YouTube/Vimeo embeds (no upload limit, but another account and tracking); a video service like Mux (costs money; overkill for a few clips). Note: the Blob Hobby plan has 1 GB storage, so 50 MB clips fill it quickly. Compress first (e.g. HandBrake).
+
+## 2026-11-20 — Vimeo embed block
+- **Decision:** new block `vimeoEmbed` (`/vimeo`), next to the uploaded `video` block. It stores the normal Vimeo link; the player URL (`player.vimeo.com/video/<id>?h=<hash>&dnt=1`) is derived from it, and only vimeo.com links are accepted (sanitizer + editor). `dnt=1` = no Vimeo tracking cookies for readers. Figma and Vimeo now share one node factory (`src/lib/content/embed.ts`) and one editor view (`EmbedView.tsx`); a new provider = one config object.
+- **Reason:** team request: longer videos without filling the 1 GB Blob storage.
+- **Alternatives:** replacing the upload block (short clips are easier to upload directly); YouTube (more tracking, ads).

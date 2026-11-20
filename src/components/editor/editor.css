@@ -132,14 +132,14 @@
   color: var(--color-text-faint);
 }
 
-/* Figma node view: link form, then a non-interactive preview (clicks select the block). */
-.editor-content .embed--figma {
+/* Link embeds (Figma, Vimeo): link form, then a non-interactive preview (clicks select the block). */
+.editor-content .embed {
   position: relative;
 }
-.editor-content .embed--figma iframe {
+.editor-content .embed iframe {
   pointer-events: none;
 }
-.editor-content .embed--figma.is-selected iframe,
+.editor-content .embed.is-selected iframe,
 .embed__form {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;

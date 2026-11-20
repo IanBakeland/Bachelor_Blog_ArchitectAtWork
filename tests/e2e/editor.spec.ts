@@ -235,6 +235,38 @@ test.describe('editor (as editor)', () => {
     await anon.close();
   });
 
+  test('a Vimeo link from the / menu becomes a player for readers', async ({ page, browser }) => {
+    const link = 'https://vimeo.com/76979871';
+    await page.goto(`/blog/${postId}/edit`);
+    await ready(page);
+    await page.locator('.editor-content > *').last().click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('/vimeo');
+    await expect(page.getByRole('option', { name: /Vimeo/ })).toBeVisible();
+    await page.keyboard.press('Enter');
+
+    const input = page.getByLabel('Vimeo link');
+    await input.fill('https://evil.com/76979871');
+    await input.press('Enter');
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await input.fill(link);
+    await input.press('Enter');
+    await expect(page.locator('.editor-content .embed--vimeo iframe')).toHaveAttribute(
+      'src',
+      'https://player.vimeo.com/video/76979871?dnt=1',
+    );
+    await page.keyboard.press('ControlOrMeta+s');
+    await expect(page.getByText(/^Saved · /)).toBeVisible();
+
+    const stored = (await db().doc(`posts/${postId}`).get()).data();
+    expect(stored?.contentMarkdown).toContain(`[Watch on Vimeo](${link})`);
+    const anon = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    const html = await (await anon.request.get(`/blog/${stored?.slug as string}`)).text();
+    expect(html).toContain('src="https://player.vimeo.com/video/76979871?dnt=1"');
+    await anon.close();
+  });
+
   test('a video from the / menu is uploaded and plays for readers', async ({ page, browser }) => {
     await page.goto(`/blog/${postId}/edit`);
     await ready(page);
