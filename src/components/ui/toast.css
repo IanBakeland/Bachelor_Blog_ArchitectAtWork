@@ -22,7 +22,11 @@
   border-inline-start: 4px solid var(--toast-accent, var(--color-text-inverse));
   font-size: var(--step--1);
   pointer-events: auto;
-  animation: toast-in var(--dur) var(--ease);
+  animation: toast-in calc(var(--dur) * 2) var(--ease) both;
+}
+.toast.is-leaving {
+  animation: toast-out calc(var(--dur) * 1.5) cubic-bezier(0.55, 0, 1, 0.45) both;
+  pointer-events: none;
 }
 .toast--success {
   --toast-accent: var(--status-done-tint);
@@ -71,9 +75,16 @@
     scale: 0;
   }
 }
+/* Slides up from below the screen edge, and back down when it leaves. */
 @keyframes toast-in {
   from {
     opacity: 0;
-    translate: 0 0.5rem;
+    translate: 0 calc(100% + var(--space-5));
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    translate: 0 calc(100% + var(--space-5));
   }
 }

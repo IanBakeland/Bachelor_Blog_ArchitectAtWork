@@ -215,7 +215,7 @@ export default function PostForm({
           'Your post is online',
           'success',
           { href: `/blog/${result.data.slug}`, label: 'View post' },
-          3000,
+          10_000,
         );
       else toast('Draft saved');
     },

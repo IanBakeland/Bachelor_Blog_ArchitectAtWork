@@ -14,6 +14,8 @@ interface ToastItem {
   tone: Tone;
   link?: ToastLink;
   ms?: number;
+  /** Sliding out; removed when the animation ends. */
+  leaving?: boolean;
 }
 
 const EVENT = 'app:toast';
@@ -36,13 +38,17 @@ const DURATION_MS = { success: 4000, info: 5000, error: 8000 } as const;
 /** Mounted once per page by AppLayout (client:load). Never mount a second one. */
 export function Toaster() {
   const [items, setItems] = useState<ToastItem[]>([]);
+  // Slide out first (CSS), remove on animationend.
+  const dismiss = (id: number) =>
+    setItems((list) => list.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+  const remove = (id: number) => setItems((list) => list.filter((t) => t.id !== id));
 
   useEffect(() => {
     const onToast = (e: Event) => {
       const item = (e as CustomEvent<ToastItem>).detail;
       setItems((list) => [...list, item]);
       window.setTimeout(
-        () => setItems((list) => list.filter((t) => t.id !== item.id)),
+        () => dismiss(item.id),
         item.ms ?? DURATION_MS[item.tone] * (item.link ? 2 : 1), // time to read and click the link
       );
     };
@@ -50,16 +56,15 @@ export function Toaster() {
     return () => window.removeEventListener(EVENT, onToast);
   }, []);
 
-  const dismiss = (id: number) => setItems((list) => list.filter((t) => t.id !== id));
-
   return (
     // Live region stays mounted so screen readers announce new toasts.
     <ol className="toaster" aria-live="polite" aria-label="Notifications">
       {items.map((t) => (
         <li
           key={t.id}
-          className={`toast toast--${t.tone}`}
+          className={`toast toast--${t.tone}${t.leaving ? ' is-leaving' : ''}`}
           role={t.tone === 'error' ? 'alert' : 'status'}
+          onAnimationEnd={(e) => e.animationName === 'toast-out' && remove(t.id)}
         >
           {t.tone === 'success' && (
             <span className="toast__check" aria-hidden="true">
