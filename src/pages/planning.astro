@@ -11,6 +11,7 @@ import { listTags } from '../lib/server/repos/tags';
 import { listTasks } from '../lib/server/repos/tasks';
 import { listEntries } from '../lib/server/repos/timeEntries';
 import { listUsers } from '../lib/server/repos/users';
+import { personMinutes } from '../lib/time/aggregate';
 import { today } from '../lib/time/dates';
 
 const user = Astro.locals.user ?? null;
@@ -24,14 +25,14 @@ const [tasks, users, tags, entries, posts] = await Promise.all([
 const minutesByTask: Record<string, number> = {};
 const entriesByTask: Record<
   string,
-  { id: string; userId: string; date: string; durationMinutes: number; description: string }[]
+  { id: string; userIds: string[]; date: string; durationMinutes: number; description: string }[]
 > = {};
 for (const e of entries) {
   if (!e.taskId) continue;
-  minutesByTask[e.taskId] = (minutesByTask[e.taskId] ?? 0) + e.durationMinutes;
+  minutesByTask[e.taskId] = (minutesByTask[e.taskId] ?? 0) + personMinutes(e);
   (entriesByTask[e.taskId] ??= []).push({
     id: e.id,
-    userId: e.userId,
+    userIds: e.userIds,
     date: e.date,
     durationMinutes: e.durationMinutes,
     description: e.description,

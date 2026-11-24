@@ -2,6 +2,7 @@ import { actions } from 'astro:actions';
 import { useEffect, useState } from 'react';
 import { statusLabel, type TaskStatus } from '../../config/statuses';
 import { emit, on, type TimeEntryDTO } from '../../lib/client/events';
+import { personMinutes } from '../../lib/time/aggregate';
 import { formatDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
 import { Button, IconButton } from '../ui/Button';
@@ -65,7 +66,7 @@ export function PostLinks({
 
   const linked = tasks.filter((t) => t.relatedPostId === postId);
   const linkable = tasks.filter((t) => t.relatedPostId !== postId);
-  const total = entries.reduce((s, e) => s + e.durationMinutes, 0);
+  const total = entries.reduce((s, e) => s + personMinutes(e), 0);
 
   async function link(id: string, to: string | null) {
     const { data, error } = await actions.tasks.link({ id, postId: to });
@@ -107,8 +108,11 @@ export function PostLinks({
             {entries.map((e) => (
               <li key={e.id}>
                 <span className="meta">{formatDay(e.date).replace(/ \d{4}$/, '')}</span>
-                <span>{names[e.userId] ?? '—'}</span>
-                <span className="meta">{formatDuration(e.durationMinutes)}</span>
+                <span>{e.userIds.map((id) => names[id] ?? '—').join(', ')}</span>
+                <span className="meta">
+                  {formatDuration(e.durationMinutes)}
+                  {e.userIds.length > 1 && ' each'}
+                </span>
                 <IconButton
                   label="Edit time entry"
                   size="sm"

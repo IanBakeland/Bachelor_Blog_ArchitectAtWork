@@ -5,7 +5,7 @@ import type { TimeEntry } from '../lib/models';
 import { db } from '../lib/server/firebase-admin';
 import { getPost } from '../lib/server/repos/posts';
 import { getTask, listTasks } from '../lib/server/repos/tasks';
-import { createEntries, deleteEntry, getEntry, updateEntry } from '../lib/server/repos/timeEntries';
+import { createEntry, deleteEntry, getEntry, updateEntry } from '../lib/server/repos/timeEntries';
 import { getUser, listActiveUsers } from '../lib/server/repos/users';
 import { today } from '../lib/time/dates';
 import { docIdSchema } from '../lib/validation/common';
@@ -18,12 +18,12 @@ export const FUTURE_DATE = 'FUTURE_DATE';
 const dto = (
   e: Pick<
     TimeEntry,
-    'userId' | 'date' | 'durationMinutes' | 'description' | 'postId' | 'taskId' | 'category'
+    'userIds' | 'date' | 'durationMinutes' | 'description' | 'postId' | 'taskId' | 'category'
   >,
   id: string,
 ): TimeEntryDTO => ({
   id,
-  userId: e.userId,
+  userIds: e.userIds,
   date: e.date,
   durationMinutes: e.durationMinutes,
   description: e.description,
@@ -36,19 +36,19 @@ const dto = (
 async function check(input: TimeEntryInput, allowFuture: boolean) {
   if (input.date > today() && !allowFuture)
     throw new ActionError({ code: 'BAD_REQUEST', message: FUTURE_DATE });
-  const [person, post, task] = await Promise.all([
-    getUser(input.userId),
+  const [people, post, task] = await Promise.all([
+    Promise.all(input.userIds.map(getUser)),
     input.postId ? getPost(input.postId) : null,
     input.taskId ? getTask(input.taskId) : null,
   ]);
-  if (!person)
+  if (people.some((p) => !p))
     throw new ActionError({ code: 'BAD_REQUEST', message: 'That team member does not exist.' });
   if (input.postId && !post)
     throw new ActionError({ code: 'BAD_REQUEST', message: 'The linked post no longer exists.' });
   if (input.taskId && !task)
     throw new ActionError({ code: 'BAD_REQUEST', message: 'The linked task no longer exists.' });
   return {
-    userId: input.userId,
+    userIds: input.userIds,
     date: input.date,
     durationMinutes: input.durationMinutes,
     description: input.description,
@@ -91,23 +91,13 @@ export const timeEntries = {
     },
   }),
 
-  /** One entry per person, so per-member totals stay true. */
+  /** One entry, also when several people worked together; each of them gets the full time. */
   create: defineAction({
-    input: timeEntryInputSchema.omit({ userId: true }).extend({
-      userIds: z
-        .array(docIdSchema)
-        .min(1, 'Pick at least one team member.')
-        .max(20)
-        .transform((ids) => [...new Set(ids)]),
-      allowFuture: z.boolean().default(false),
-    }),
-    handler: async ({ allowFuture, userIds, ...input }, context) => {
+    input: timeEntryInputSchema.extend({ allowFuture: z.boolean().default(false) }),
+    handler: async ({ allowFuture, ...input }, context) => {
       const user = requireEditor(context);
-      const rows = await Promise.all(
-        userIds.map((userId) => check({ ...input, userId }, allowFuture)),
-      );
-      const ids = await createEntries(rows.map((r) => ({ ...r, createdBy: user.uid })));
-      return rows.map((r, i) => dto(r, ids[i] ?? ''));
+      const data = await check(input, allowFuture);
+      return dto(data, await createEntry({ ...data, createdBy: user.uid }));
     },
   }),
 

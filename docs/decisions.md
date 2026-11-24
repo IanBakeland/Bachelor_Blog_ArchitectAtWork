@@ -280,3 +280,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Decision:** new block `vimeoEmbed` (`/vimeo`), next to the uploaded `video` block. It stores the normal Vimeo link; the player URL (`player.vimeo.com/video/<id>?h=<hash>&dnt=1`) is derived from it, and only vimeo.com links are accepted (sanitizer + editor). `dnt=1` = no Vimeo tracking cookies for readers. Figma and Vimeo now share one node factory (`src/lib/content/embed.ts`) and one editor view (`EmbedView.tsx`); a new provider = one config object.
 - **Reason:** team request: longer videos without filling the 1 GB Blob storage.
 - **Alternatives:** replacing the upload block (short clips are easier to upload directly); YouTube (more tracking, ads).
+
+## 2026-11-24 — Shared time entries (several people, one entry)
+- **Decision:** a time entry has `userIds: uid[]` instead of one `userId`. Logging time together creates one entry; editing it can add or remove people. Every person is credited the full duration, so all totals stay person-hours (a 1h30 meeting for two = 3h team time, as before with two entries). Old entries are **not migrated**: the repo reads `userIds ?? [userId]`, and every save also writes `userId = userIds[0]` so older code (or a rollback) keeps working. Rules check up to 5 people (each is one `exists()` lookup).
+- **Reason:** team request: joint work (coach meetings, workshops) appeared as several identical rows.
+- **Alternatives:** a backfill script that adds `userIds` to every old entry (touches production data for no gain); splitting the duration between people (wrong for the mandatory per-person hours); merging old duplicate entries automatically (risky guessing which rows belong together).

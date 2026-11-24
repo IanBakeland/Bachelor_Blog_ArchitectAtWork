@@ -8,7 +8,7 @@ import { Button } from '../ui/Button';
 import { Combobox } from '../ui/Combobox';
 import { Dialog } from '../ui/Dialog';
 import { DurationInput } from '../ui/DurationInput';
-import { DateInput, Field, Input, Select } from '../ui/Field';
+import { DateInput, Field, Input } from '../ui/Field';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { toast } from '../ui/Toast';
 import './quick-log.css';
@@ -16,7 +16,7 @@ import './quick-log.css';
 type Options = Awaited<ReturnType<typeof actions.timeEntries.options.orThrow>>;
 
 interface Form {
-  /** One id when editing; several when logging for more people at once. */
+  /** Everyone who worked this time together. */
   userIds: string[];
   date: string;
   minutes: number;
@@ -67,7 +67,7 @@ export default function QuickLogTime({ me }: { me: string }) {
         setForm(
           entry
             ? {
-                userIds: [entry.userId],
+                userIds: entry.userIds,
                 date: entry.date,
                 minutes: entry.durationMinutes,
                 description: entry.description,
@@ -151,6 +151,7 @@ export default function QuickLogTime({ me }: { me: string }) {
     setBusy(true);
     setError(null);
     const entry = {
+      userIds: form.userIds,
       date: form.date,
       durationMinutes: form.minutes,
       description: form.description,
@@ -159,21 +160,17 @@ export default function QuickLogTime({ me }: { me: string }) {
       category: form.category || undefined,
     };
     const result = editing
-      ? await actions.timeEntries.update({
-          id: editing.id,
-          entry: { ...entry, userId: form.userIds[0] ?? me },
-          allowFuture,
-        })
-      : await actions.timeEntries.create({ ...entry, userIds: form.userIds, allowFuture });
+      ? await actions.timeEntries.update({ id: editing.id, entry, allowFuture })
+      : await actions.timeEntries.create({ ...entry, allowFuture });
     setBusy(false);
     if (result.error) {
       if (result.error.message === FUTURE_DATE) setConfirmFuture(true);
       else setError(result.error.message);
       return;
     }
-    const saved = Array.isArray(result.data) ? result.data : [result.data];
-    saved.forEach((entry) => emit('app:time-saved', { entry, created: !editing }));
-    const people = saved.length > 1 ? ` for ${saved.length} people` : '';
+    emit('app:time-saved', { entry: result.data, created: !editing });
+    const n = result.data.userIds.length;
+    const people = n > 1 ? ` for ${n} people` : '';
     toast(editing ? 'Entry updated' : `Logged ${formatDuration(form.minutes)}${people}`);
     setOpen(false);
   }
@@ -233,29 +230,14 @@ export default function QuickLogTime({ me }: { me: string }) {
         >
           <summary>Person, post, task and category</summary>
           <div className="quick-log__grid">
-            {editing ? (
-              <Field label="Team member">
-                <Select
-                  value={form.userIds[0] ?? me}
-                  onChange={(e) => set('userIds', [e.currentTarget.value])}
-                >
-                  {people.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {personLabel(p)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            ) : (
-              <Combobox
-                label="Team members"
-                options={people.map((p) => ({ id: p.id, label: personLabel(p) }))}
-                value={form.userIds}
-                onChange={(ids) => set('userIds', ids)}
-                placeholder="Add a team member…"
-                hint="Each person gets their own entry with this time."
-              />
-            )}
+            <Combobox
+              label="Team members"
+              options={people.map((p) => ({ id: p.id, label: personLabel(p) }))}
+              value={form.userIds}
+              onChange={(ids) => set('userIds', ids)}
+              placeholder="Add a team member…"
+              hint="Worked on this together? Add everyone: one entry, the full time counts for each person."
+            />
             <Combobox
               single
               label="Post"

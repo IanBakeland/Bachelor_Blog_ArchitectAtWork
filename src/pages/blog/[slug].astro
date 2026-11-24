@@ -16,6 +16,7 @@ import { listUsers } from '../../lib/server/repos/users';
 import { downloadUrl, formatBytes } from '../../lib/files';
 import { formatDay, toDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
+import { personMinutes } from '../../lib/time/aggregate';
 
 const { slug } = Astro.params;
 const editor = Astro.locals.user;
@@ -43,7 +44,7 @@ const contributors = post.contributorIds
 const tags = post.tagIds
   .map((id) => allTags.find((t) => t.id === id))
   .filter((t) => t !== undefined);
-const totalMinutes = entries.reduce((sum, e) => sum + e.durationMinutes, 0);
+const totalMinutes = entries.reduce((sum, e) => sum + personMinutes(e), 0);
 const files = post.attachments ?? [];
 const html = toHtml(post.content);
 const toc = tableOfContents(post.content);
@@ -191,8 +192,11 @@ const updatedLater = post.publishedAt && toDay(post.updatedAt) !== toDay(post.pu
               {entries.map((e) => (
                 <tr>
                   <td class="meta">{formatDay(e.date)}</td>
-                  <td>{userById.get(e.userId)?.displayName ?? '—'}</td>
-                  <td class="meta">{formatDuration(e.durationMinutes)}</td>
+                  <td>{e.userIds.map((id) => userById.get(id)?.displayName ?? '—').join(', ')}</td>
+                  <td class="meta">
+                    {formatDuration(e.durationMinutes)}
+                    {e.userIds.length > 1 && ' each'}
+                  </td>
                   <td>{e.description}</td>
                 </tr>
               ))}

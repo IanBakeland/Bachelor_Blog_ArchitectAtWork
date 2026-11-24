@@ -6,6 +6,8 @@ import {
   dailyMatrix,
   entryCategory,
   inRange,
+  perPerson,
+  personMinutes,
   totalMinutes,
   totalsByCategory,
   totalsByUser,
@@ -15,7 +17,7 @@ import { formatDay } from '../../lib/time/dates';
 import { formatDuration } from '../../lib/time/duration';
 import { resolveRange, type RangeKind } from '../../lib/time/range';
 import { addDays, weekStart } from '../../lib/time/weeks';
-import { Avatar, type AvatarPerson } from '../ui/Avatar';
+import { Avatar, AvatarStack, type AvatarPerson } from '../ui/Avatar';
 import { Button, IconButton } from '../ui/Button';
 import { ConfirmDialog } from '../ui/Dialog';
 import { EmptyState } from '../ui/EmptyState';
@@ -91,10 +93,12 @@ export default function TimeOverview({
   }, [range, custom, member, week, thisWeek]);
 
   const { from, to } = resolveRange(range, range === 'week' ? week : today, custom.from, custom.to);
+  // Totals and charts work per person: a shared entry becomes one row for each person in it.
   const visible = useMemo(
-    () => inRange(entries, from, to).filter((e) => !member || e.userId === member),
+    () => perPerson(inRange(entries, from, to)).filter((e) => !member || e.userId === member),
     [entries, from, to, member],
   );
+  const entryCount = new Set(visible.map((e) => e.id)).size;
 
   const personById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const postById = useMemo(() => new Map(posts.map((p) => [p.id, p])), [posts]);
@@ -124,7 +128,7 @@ export default function TimeOverview({
     .map((day) => ({ day, values: byDay.get(day) ?? new Map<string, number>() }));
 
   // Hover details per chart segment: that person's entries on that day.
-  const byDayPerson = new Map<string, TimeEntryDTO[]>();
+  const byDayPerson = new Map<string, typeof visible>();
   for (const e of visible) {
     const key = `${e.date}|${e.userId}`;
     byDayPerson.set(key, [...(byDayPerson.get(key) ?? []), e]);
@@ -141,18 +145,24 @@ export default function TimeOverview({
 
   // Newest day first; within a day in team order, so the same person is always in the same place.
   const order = new Map(people.map((p, i) => [p.id, i]));
-  const newestFirst = (a: TimeEntryDTO, b: TimeEntryDTO) =>
+  const newestFirst = (a: { date: string; userId: string }, b: { date: string; userId: string }) =>
     b.date.localeCompare(a.date) || (order.get(a.userId) ?? 99) - (order.get(b.userId) ?? 99);
   const sorted = [...visible].sort(newestFirst);
   // The entry list always shows every entry (only the member filter applies), not just the period.
-  const listed = entries.filter((e) => !member || e.userId === member).sort(newestFirst);
+  // Shared entries show once, with everyone in them.
+  const listed = entries
+    .filter((e) => !member || e.userIds.includes(member))
+    .map((e) => ({ ...e, userId: e.userIds[0] ?? '' }))
+    .sort(newestFirst);
+  // Day totals match the totals above: one member's own time, or everyone's (person-minutes).
+  const minutesOf = (e: TimeEntryDTO) => (member ? e.durationMinutes : personMinutes(e));
   const entryDays: { day: string; entries: TimeEntryDTO[]; minutes: number }[] = [];
   for (const e of listed) {
     const last = entryDays.at(-1);
     if (last?.day === e.date) {
       last.entries.push(e);
-      last.minutes += e.durationMinutes;
-    } else entryDays.push({ day: e.date, entries: [e], minutes: e.durationMinutes });
+      last.minutes += minutesOf(e);
+    } else entryDays.push({ day: e.date, entries: [e], minutes: minutesOf(e) });
   }
 
   function exportCsv() {
@@ -235,7 +245,7 @@ export default function TimeOverview({
         >
           <option value="">Everyone</option>
           {people
-            .filter((p) => p.active || entries.some((e) => e.userId === p.id))
+            .filter((p) => p.active || entries.some((e) => e.userIds.includes(p.id)))
             .map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -263,7 +273,7 @@ export default function TimeOverview({
             <AnimatedDuration minutes={total} />
           </span>
           <span className="meta">
-            {visible.length} {visible.length === 1 ? 'entry' : 'entries'}
+            {entryCount} {entryCount === 1 ? 'entry' : 'entries'}
             {from || to ? ` · ${from ? formatDay(from) : '…'} – ${to ? formatDay(to) : '…'}` : ''}
           </span>
         </div>
@@ -380,7 +390,9 @@ export default function TimeOverview({
                 </h3>
                 <ul className="entry-day__list">
                   {d.entries.map((e) => {
-                    const person = personById.get(e.userId);
+                    const who = e.userIds
+                      .map((id) => personById.get(id))
+                      .filter((p) => p !== undefined);
                     const post = e.postId ? postById.get(e.postId) : undefined;
                     const task = e.taskId ? taskById.get(e.taskId) : undefined;
                     return (
@@ -389,9 +401,13 @@ export default function TimeOverview({
                         data-entry={e.id}
                         className={`entry${e.id === justSaved ? ' is-new' : ''}`}
                       >
-                        {person && <Avatar person={person} size="sm" decorative />}
+                        {who.length > 1 ? (
+                          <AvatarStack people={who} />
+                        ) : (
+                          who[0] && <Avatar person={who[0]} size="sm" decorative />
+                        )}
                         <div className="entry__body">
-                          <p className="entry__who">{person?.name ?? '—'}</p>
+                          <p className="entry__who">{who.map((p) => p.name).join(', ') || '—'}</p>
                           {e.description && <p className="entry__what">{e.description}</p>}
                           {(post || task) && (
                             <p className="entry__links">
@@ -405,7 +421,10 @@ export default function TimeOverview({
                             </p>
                           )}
                         </div>
-                        <span className="entry__time">{formatDuration(e.durationMinutes)}</span>
+                        <span className="entry__time">
+                          {formatDuration(e.durationMinutes)}
+                          {who.length > 1 && <span className="entry__each"> each</span>}
+                        </span>
                         {isEditor && (
                           <span className="entry__actions">
                             <IconButton
@@ -439,7 +458,7 @@ export default function TimeOverview({
         title="Delete this time entry?"
         message={
           deleting
-            ? `${formatDuration(deleting.durationMinutes)} on ${formatDay(deleting.date)} will be removed from all totals.`
+            ? `${formatDuration(deleting.durationMinutes)} on ${formatDay(deleting.date)}${deleting.userIds.length > 1 ? ` for ${deleting.userIds.length} people` : ''} will be removed from all totals.`
             : ''
         }
         confirmLabel="Delete"

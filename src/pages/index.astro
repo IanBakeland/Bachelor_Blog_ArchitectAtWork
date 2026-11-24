@@ -15,6 +15,7 @@ import { listTasks } from '../lib/server/repos/tasks';
 import { listEntries } from '../lib/server/repos/timeEntries';
 import { listActiveUsers, listUsers } from '../lib/server/repos/users';
 import { progressStats, weeklyActivity } from '../lib/stats';
+import { perPerson, personMinutes } from '../lib/time/aggregate';
 import { toDay, today } from '../lib/time/dates';
 
 // Everything below is computed from the database on each request; drafts never count.
@@ -27,11 +28,11 @@ const [team, everyone, published, tasks, entries, tags] = await Promise.all([
   listTags(),
 ]);
 
-const stats = progressStats({ entries, posts: published, tasks });
+const stats = progressStats({ entries: perPerson(entries), posts: published, tasks });
 const hours = Math.floor(stats.totalMinutes / 60);
 const restMinutes = stats.totalMinutes % 60;
 const weeks = weeklyActivity({
-  entryDays: entries.map((e) => ({ day: e.date, minutes: e.durationMinutes })),
+  entryDays: entries.map((e) => ({ day: e.date, minutes: personMinutes(e) })),
   posts: published.map((p) => ({
     day: toDay(p.publishedAt ?? p.createdAt),
     title: p.title,

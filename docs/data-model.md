@@ -85,7 +85,8 @@ Invariants:
 
 | Field | Type | Notes |
 |---|---|---|
-| userId | uid | Whose time; defaults to the logged-in editor, may be another active editor |
+| userIds | uid[] | Everyone who did this work together (1–5, unique); defaults to the logged-in editor. Each person is credited the full `durationMinutes` |
+| userId | uid | Legacy: `userIds[0]`, written on every save so code that predates `userIds` still works. Entries from before 2026-11-24 have **only** this field; the repo reads them as `userIds: [userId]` |
 | date | `'YYYY-MM-DD'` | Brussels day |
 | durationMinutes | integer | 1 … 1440 |
 | description | string | May be empty |
@@ -95,6 +96,8 @@ Invariants:
 | createdAt, updatedAt | Timestamp | |
 
 - All totals (homepage, time overview, post/task time spent) are computed from these docs.
+- Totals are **person-hours**: a shared entry counts once per person (`perPerson` / `personMinutes` in `src/lib/time/aggregate.ts`). 1h30 for Ian + Luna = 1h30 each, 3h team total, the same as two separate entries.
+- The `userId`+`date` index is no longer queried (no member filter on the server); kept so deploying indexes does not ask to delete it.
 
 ### `tags/{slug}` — public read
 

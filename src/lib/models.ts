@@ -98,7 +98,8 @@ export interface Task {
 
 export interface TimeEntry {
   id: string;
-  userId: string;
+  /** Everyone who worked this time together; each of them gets the full duration. */
+  userIds: string[];
   date: string;
   durationMinutes: number;
   description: string;

@@ -228,10 +228,16 @@ test.describe('as editor', () => {
       .collection('timeEntries')
       .where('description', '==', `${RUN} together`)
       .get();
+    // One shared entry (not one per person); userId = first person, for older code.
     const me = (await getAuth(app()).getUserByEmail(E2E_EDITOR_EMAIL)).uid;
-    const expected = [me, mate].sort();
-    expect(snap.docs.map((d) => d.get('userId')).sort()).toEqual(expected);
-    expect(snap.docs.every((d) => d.get('durationMinutes') === 60)).toBe(true);
+    expect(snap.size).toBe(1);
+    const saved = snap.docs[0];
+    expect([...(saved?.get('userIds') as string[])].sort()).toEqual([me, mate].sort());
+    expect(saved?.get('userId')).toBe((saved?.get('userIds') as string[])[0]);
+    expect(saved?.get('durationMinutes')).toBe(60);
+    const row = page.locator(`[data-entry="${saved?.id}"]`);
+    await expect(row).toContainText(`${RUN} Mate`);
+    await expect(row).toContainText('1h each');
   });
 
   test('a future date needs confirmation', async ({ page }) => {
@@ -254,12 +260,8 @@ test.describe('as editor', () => {
 });
 
 test('anonymous visitors cannot call the time actions', async ({ request }) => {
-  const entry = { userId: 'x', date: '2020-01-01', durationMinutes: 10, description: '' };
-  expect(
-    (
-      await request.post('/_actions/timeEntries.create', { data: { ...entry, userIds: ['x'] } })
-    ).status(),
-  ).toBe(401);
+  const entry = { userIds: ['x'], date: '2020-01-01', durationMinutes: 10, description: '' };
+  expect((await request.post('/_actions/timeEntries.create', { data: entry })).status()).toBe(401);
   expect(
     (await request.post('/_actions/timeEntries.update', { data: { id: 'x', entry } })).status(),
   ).toBe(401);

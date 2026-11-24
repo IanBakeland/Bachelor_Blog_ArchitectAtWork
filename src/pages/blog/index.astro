@@ -10,6 +10,7 @@ import { listPublishedForOverview } from '../../lib/server/repos/posts';
 import { listTags } from '../../lib/server/repos/tags';
 import { listEntries } from '../../lib/server/repos/timeEntries';
 import { listUsers } from '../../lib/server/repos/users';
+import { personMinutes } from '../../lib/time/aggregate';
 import { toDay, today } from '../../lib/time/dates';
 
 // Metadata only (never the content JSON); filtering happens in the island.
@@ -21,7 +22,7 @@ const [metas, tags, users, entries] = await Promise.all([
 ]);
 const minutesByPost = new Map<string, number>();
 for (const e of entries)
-  if (e.postId) minutesByPost.set(e.postId, (minutesByPost.get(e.postId) ?? 0) + e.durationMinutes);
+  if (e.postId) minutesByPost.set(e.postId, (minutesByPost.get(e.postId) ?? 0) + personMinutes(e));
 
 const posts: OverviewPost[] = metas.map((p) => ({
   id: p.id,

@@ -6,7 +6,7 @@ export type TagOption = { id: string; name: string; color: TagColor };
 export type PostOption = { id: string; title: string; slug?: string };
 export type TaskEntry = {
   id: string;
-  userId: string;
+  userIds: string[];
   date: string;
   durationMinutes: number;
   description: string;

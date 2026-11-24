@@ -11,6 +11,7 @@ import {
   type TaskDTO,
   type TaskFilters,
 } from '../../lib/planning/tasks';
+import { personMinutes } from '../../lib/time/aggregate';
 import { weekStart } from '../../lib/time/weeks';
 import { Button } from '../ui/Button';
 import { Combobox } from '../ui/Combobox';
@@ -82,7 +83,7 @@ export default function PlanningApp({
       on('app:time-saved', ({ entry, created }) => {
         if (!created || !entry.taskId) return;
         const taskId = entry.taskId;
-        setMinutes((m) => new Map(m).set(taskId, (m.get(taskId) ?? 0) + entry.durationMinutes));
+        setMinutes((m) => new Map(m).set(taskId, (m.get(taskId) ?? 0) + personMinutes(entry)));
         setTaskEntries((all) => ({ ...all, [taskId]: [entry, ...(all[taskId] ?? [])] }));
       }),
     [],

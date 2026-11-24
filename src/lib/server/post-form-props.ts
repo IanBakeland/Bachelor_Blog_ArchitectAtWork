@@ -36,7 +36,7 @@ export async function postFormProps(authorId: string, post?: Post) {
     })),
     entries: entries.map((e) => ({
       id: e.id,
-      userId: e.userId,
+      userIds: e.userIds,
       date: e.date,
       durationMinutes: e.durationMinutes,
       description: e.description,

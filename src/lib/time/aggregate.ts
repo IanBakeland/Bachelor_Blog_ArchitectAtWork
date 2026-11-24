@@ -11,6 +11,21 @@ export interface EntryLike {
   taskId?: string;
 }
 
+/**
+ * One row per person: an entry for Ian and Luna counts for both of them. Run entries through this
+ * before any total, so a 2h session together counts 4h of team time, exactly as two separate
+ * entries (the old way of logging it) did.
+ */
+export function perPerson<T extends { userIds: string[] }>(
+  entries: T[],
+): (T & { userId: string })[] {
+  return entries.flatMap((e) => e.userIds.map((userId) => ({ ...e, userId })));
+}
+
+/** Person-minutes of one entry (duration × people). */
+export const personMinutes = (e: { durationMinutes: number; userIds: string[] }) =>
+  e.durationMinutes * e.userIds.length;
+
 export type CategoryKey = Category | 'uncategorised';
 
 const sumBy = <K>(entries: EntryLike[], key: (e: EntryLike) => K): Map<K, number> => {

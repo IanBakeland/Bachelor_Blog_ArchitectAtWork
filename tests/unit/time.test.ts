@@ -7,6 +7,8 @@ import {
   groupByMonth,
   groupByWeek,
   inRange,
+  perPerson,
+  personMinutes,
   totalMinutes,
   totalsByCategory,
   totalsByUser,
@@ -163,6 +165,15 @@ describe('aggregation', () => {
     expect(inRange(entries, '2026-11-01', '2026-11-02')).toHaveLength(2);
     expect(inRange(entries, undefined, '2026-10-30')).toHaveLength(2);
     expect(inRange(entries)).toHaveLength(5);
+  });
+
+  it('counts a shared entry fully for every person, like separate entries did', () => {
+    const together = { userIds: ['ian', 'luna'], date: '2026-11-03', durationMinutes: 90 };
+    const shares = perPerson([together, { ...together, userIds: ['indi'] }]);
+    expect(shares.map((s) => s.userId)).toEqual(['ian', 'luna', 'indi']);
+    expect(totalMinutes(shares)).toBe(270);
+    expect(Object.fromEntries(totalsByUser(shares))).toEqual({ ian: 90, luna: 90, indi: 90 });
+    expect(personMinutes(together)).toBe(180);
   });
 
   it('copes with zero entries', () => {

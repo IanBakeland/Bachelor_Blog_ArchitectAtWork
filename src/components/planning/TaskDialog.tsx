@@ -336,8 +336,15 @@ export function TaskDialog({
                   .map((e) => (
                     <li key={e.id}>
                       <span className="meta">{formatDay(e.date)}</span>
-                      <span>{people.find((p) => p.id === e.userId)?.name ?? '—'}</span>
-                      <span className="meta">{formatDuration(e.durationMinutes)}</span>
+                      <span>
+                        {e.userIds
+                          .map((id) => people.find((p) => p.id === id)?.name ?? '—')
+                          .join(', ')}
+                      </span>
+                      <span className="meta">
+                        {formatDuration(e.durationMinutes)}
+                        {e.userIds.length > 1 && ' each'}
+                      </span>
                       <span className="task-dialog__entry-desc">{e.description}</span>
                     </li>
                   ))}

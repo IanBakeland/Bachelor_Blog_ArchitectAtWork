@@ -66,7 +66,15 @@ const task = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+/** An entry from before `userIds` existed: one `userId` only. */
+const legacyEntry = () => {
+  const { userIds, ...rest } = entry();
+  void userIds;
+  return rest;
+};
+
 const entry = (over: Record<string, unknown> = {}) => ({
+  userIds: [EDITOR],
   userId: EDITOR,
   date: '2026-11-03',
   durationMinutes: 90,
@@ -127,7 +135,8 @@ beforeEach(async () => {
       updatedAt: now,
     });
     await setDoc(doc(db, 'tasks/t1'), { ...task(), createdAt: now, updatedAt: now });
-    await setDoc(doc(db, 'timeEntries/e1'), { ...entry(), createdAt: now, updatedAt: now });
+    // e1 has the old shape: one `userId`, no `userIds`.
+    await setDoc(doc(db, 'timeEntries/e1'), { ...legacyEntry(), createdAt: now, updatedAt: now });
     await setDoc(doc(db, 'tags/pitch-deck'), { ...tag(), createdAt: now });
   });
 });
@@ -286,15 +295,42 @@ describe('timeEntries', () => {
   it('validate duration, date and that the person exists', async () => {
     const db = editorDb();
     await assertSucceeds(
-      setDoc(doc(db, 'timeEntries/new'), entry({ userId: OTHER_EDITOR, category: 'ux' })),
+      setDoc(
+        doc(db, 'timeEntries/new'),
+        entry({ userIds: [OTHER_EDITOR], userId: OTHER_EDITOR, category: 'ux' }),
+      ),
     );
     await assertFails(setDoc(doc(db, 'timeEntries/a'), entry({ durationMinutes: 0 })));
     await assertFails(setDoc(doc(db, 'timeEntries/b'), entry({ durationMinutes: 1441 })));
     await assertFails(setDoc(doc(db, 'timeEntries/c'), entry({ durationMinutes: 1.5 })));
-    await assertFails(setDoc(doc(db, 'timeEntries/d'), entry({ userId: 'ghost' })));
+    await assertFails(
+      setDoc(doc(db, 'timeEntries/d'), entry({ userIds: ['ghost'], userId: 'ghost' })),
+    );
     await assertFails(setDoc(doc(db, 'timeEntries/e'), entry({ date: '2026-11-3' })));
     await assertFails(setDoc(doc(db, 'timeEntries/f'), entry({ createdBy: OTHER_EDITOR })));
     await assertFails(setDoc(doc(anonDb(), 'timeEntries/g'), entry()));
+  });
+  it('one entry can hold several people, all real and listed once', async () => {
+    const db = editorDb();
+    await assertSucceeds(
+      setDoc(doc(db, 'timeEntries/both'), entry({ userIds: [EDITOR, OTHER_EDITOR] })),
+    );
+    await assertFails(setDoc(doc(db, 'timeEntries/h'), entry({ userIds: [EDITOR, 'ghost'] })));
+    await assertFails(setDoc(doc(db, 'timeEntries/i'), entry({ userIds: [EDITOR, EDITOR] })));
+    await assertFails(setDoc(doc(db, 'timeEntries/j'), entry({ userIds: [] })));
+    // userId must be the first person (kept for older code).
+    await assertFails(setDoc(doc(db, 'timeEntries/k'), entry({ userIds: [OTHER_EDITOR, EDITOR] })));
+    // New writes need userIds.
+    await assertFails(setDoc(doc(db, 'timeEntries/l'), legacyEntry()));
+  });
+  it('an old single-person entry can be edited into a shared one', async () => {
+    await assertSucceeds(
+      updateDoc(doc(editorDb(), 'timeEntries/e1'), {
+        userIds: [EDITOR, OTHER_EDITOR],
+        userId: EDITOR,
+        updatedAt: serverTimestamp(),
+      }),
+    );
   });
   it('editors can delete; visitors cannot', async () => {
     await assertFails(deleteDoc(doc(anonDb(), 'timeEntries/e1')));

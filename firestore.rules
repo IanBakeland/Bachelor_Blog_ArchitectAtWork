@@ -116,12 +116,26 @@ service cloud.firestore {
     }
 
     // ---------- time entries ----------
+    // Everyone who worked this time together: 1–5 real users, no duplicates.
+    // (Rules cannot loop, and each check is one lookup, so the list is capped at 5.)
+    function validPeople(ids) {
+      return ids is list && ids.size() >= 1 && ids.size() <= 5
+        && ids.toSet().size() == ids.size()
+        && isUser(ids[0])
+        && (ids.size() < 2 || isUser(ids[1]))
+        && (ids.size() < 3 || isUser(ids[2]))
+        && (ids.size() < 4 || isUser(ids[3]))
+        && (ids.size() < 5 || isUser(ids[4]));
+    }
+    // Older entries have only `userId`. Every write now sets `userIds`, plus `userId` = the first
+    // person so code that predates `userIds` still reads a valid owner.
     function validEntry(d) {
-      return d.keys().hasAll(['userId', 'date', 'durationMinutes', 'description',
+      return d.keys().hasAll(['userIds', 'userId', 'date', 'durationMinutes', 'description',
           'createdBy', 'createdAt', 'updatedAt'])
-        && d.keys().hasOnly(['userId', 'date', 'durationMinutes', 'description', 'postId', 'taskId',
-          'category', 'createdBy', 'createdAt', 'updatedAt'])
-        && isUser(d.userId)
+        && d.keys().hasOnly(['userIds', 'userId', 'date', 'durationMinutes', 'description',
+          'postId', 'taskId', 'category', 'createdBy', 'createdAt', 'updatedAt'])
+        && validPeople(d.userIds)
+        && d.userId == d.userIds[0]
         && isDay(d.date)
         && d.durationMinutes is int && d.durationMinutes > 0 && d.durationMinutes <= 1440
         && isText(d.description, 2000)

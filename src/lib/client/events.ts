@@ -3,7 +3,7 @@ import type { Category } from '../../config/categories';
 
 export interface TimeEntryDTO {
   id: string;
-  userId: string;
+  userIds: string[];
   date: string;
   durationMinutes: number;
   description: string;
