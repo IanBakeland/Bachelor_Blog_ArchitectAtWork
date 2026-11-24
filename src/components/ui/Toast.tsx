@@ -13,6 +13,7 @@ interface ToastItem {
   message: string;
   tone: Tone;
   link?: ToastLink;
+  ms?: number;
 }
 
 const EVENT = 'app:toast';
@@ -22,10 +23,10 @@ let nextId = 1;
  * Show a toast from any island. Islands are separate React roots, so this goes
  * through a window event that the single <Toaster /> listens to.
  */
-export function toast(message: string, tone: Tone = 'success', link?: ToastLink) {
+export function toast(message: string, tone: Tone = 'success', link?: ToastLink, ms?: number) {
   window.dispatchEvent(
     new CustomEvent<ToastItem>(EVENT, {
-      detail: { id: nextId++, message, tone, ...(link ? { link } : {}) },
+      detail: { id: nextId++, message, tone, ...(link ? { link } : {}), ...(ms ? { ms } : {}) },
     }),
   );
 }
@@ -42,7 +43,7 @@ export function Toaster() {
       setItems((list) => [...list, item]);
       window.setTimeout(
         () => setItems((list) => list.filter((t) => t.id !== item.id)),
-        DURATION_MS[item.tone] * (item.link ? 2 : 1), // time to read and click the link
+        item.ms ?? DURATION_MS[item.tone] * (item.link ? 2 : 1), // time to read and click the link
       );
     };
     window.addEventListener(EVENT, onToast);
@@ -60,6 +61,11 @@ export function Toaster() {
           className={`toast toast--${t.tone}`}
           role={t.tone === 'error' ? 'alert' : 'status'}
         >
+          {t.tone === 'success' && (
+            <span className="toast__check" aria-hidden="true">
+              <Icon name="check" />
+            </span>
+          )}
           <span className="toast__message">
             {t.message}
             {t.link && (

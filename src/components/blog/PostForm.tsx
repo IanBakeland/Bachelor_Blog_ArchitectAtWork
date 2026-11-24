@@ -210,7 +210,14 @@ export default function PostForm({
         setPostId(result.data.id);
         window.history.replaceState(null, '', `/blog/${result.data.id}/edit`);
       }
-      toast(v.status === 'published' ? 'Published' : 'Draft saved');
+      if (v.status === 'published')
+        toast(
+          'Your post is online',
+          'success',
+          { href: `/blog/${result.data.slug}`, label: 'View post' },
+          3000,
+        );
+      else toast('Draft saved');
     },
     [values, postId, backupKey],
   );
