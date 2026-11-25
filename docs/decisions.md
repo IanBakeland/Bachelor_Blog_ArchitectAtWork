@@ -290,3 +290,8 @@ Checked against docs.astro.build for **Astro 7.4** (latest; `@astrojs/vercel` 11
 - **Decision:** `prefetch: { prefetchAll: true, defaultStrategy: 'hover' }` in `astro.config.mjs`. Every internal link starts loading its page on hover/focus. Page transitions stay the native cross-document view transitions (`@view-transition` in `base.css`).
 - **Reason:** navigation felt like a reload because every page is server-rendered from Firestore; the wait is the server, not the missing SPA. Prefetch hides that wait with one line and no script lifecycle changes.
 - **Alternatives:** Astro `<ClientRouter />` (every script would need re-init on `astro:page-load`, the editor's `beforeunload` guard would not fire on link clicks, and it is not faster); `viewport` strategy (Firestore reads for every visible link).
+
+## 2026-11-25 — Link prefetch removed again
+- **Decision:** removed `prefetch` from `astro.config.mjs` (reverts the 2026-11-24 entry).
+- **Reason:** on 2026-11-25 production returned 500 on every page: Firestore `RESOURCE_EXHAUSTED` (Spark plan, 50k reads/day). Every page reads whole collections, so each hover-prefetch cost a full page of reads. Prefetch multiplied reads for pages nobody opened.
+- **Alternatives:** prefetch only on header links (still extra reads per hover); Blaze plan (paid above the free tier); caching collection reads (bigger change, consider if quota is hit again).
